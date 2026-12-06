@@ -151,7 +151,7 @@ export default function TodayScreen() {
 
   if (loading) {
     return (
-      <Screen banner="projects">
+      <Screen scroll banner="projects">
         <Text style={styles.loading}>Загрузка…</Text>
       </Screen>
     );
@@ -159,7 +159,13 @@ export default function TodayScreen() {
 
   if (activeProjects.length === 0) {
     return (
-      <Screen banner="projects">
+      // Scroll keeps empty Today actions above the in-flow adaptive banner
+      // when the first-run card, empty state, and CTAs exceed the viewport.
+      <Screen
+        scroll
+        banner="projects"
+        contentStyle={styles.emptyContent}
+      >
         <Text style={styles.screenTitle}>Сегодня</Text>
         {firstRunHint}
         <EmptyState
@@ -227,6 +233,10 @@ const styles = StyleSheet.create({
   loading: {
     ...typography.body,
     color: colors.textSecondary,
+  },
+  emptyContent: {
+    // Let the empty column fill the remaining viewport, then grow/scroll.
+    flexGrow: 1,
   },
   cta: {
     marginTop: spacing.lg,
