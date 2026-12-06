@@ -44,6 +44,7 @@ import {
 import {
   IN_APP_PRIVACY_HREF,
   PRIVACY_POLICY_MISMATCHES,
+  PUBLISHED_PRIVACY_POLICY_URL,
   hasPublishedPrivacyPolicyUrl,
 } from '@/privacy/policy';
 import { SettingsRepository } from '@/repositories/SettingsRepository';
@@ -323,9 +324,12 @@ describe('R3.1.1 banner slot and keyboard pending size', () => {
 });
 
 describe('R3.1.1 privacy link and version', () => {
-  it('exposes an in-app privacy link and documents missing published policy', () => {
+  it('exposes an in-app privacy link and the published ForestMusic policy URL', () => {
     expect(IN_APP_PRIVACY_HREF).toBe('/privacy');
-    expect(hasPublishedPrivacyPolicyUrl()).toBe(false);
+    expect(hasPublishedPrivacyPolicyUrl()).toBe(true);
+    expect(PUBLISHED_PRIVACY_POLICY_URL).toBe(
+      'https://forest-music.ru/privacy/knitcounter/ru.html'
+    );
     expect(PRIVACY_POLICY_MISMATCHES.length).toBeGreaterThan(0);
   });
 

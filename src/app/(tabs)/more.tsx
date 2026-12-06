@@ -11,7 +11,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
-import { IN_APP_PRIVACY_HREF } from '@/privacy/policy';
+import {
+  IN_APP_PRIVACY_HREF,
+  PUBLISHED_PRIVACY_POLICY_URL,
+} from '@/privacy/policy';
 import { APP_VERSION_NAME } from '@/release/version';
 import { colors, spacing, typography } from '@/theme/tokens';
 
@@ -67,7 +70,8 @@ export default function MoreScreen() {
       <Card style={styles.card}>
         <Text style={styles.cardTitle}>Конфиденциальность</Text>
         <Text style={styles.cardHint}>
-          Как хранятся данные и какие сервисы использует приложение
+          Как хранятся данные и какие сервисы использует приложение.
+          Публичная политика: {PUBLISHED_PRIVACY_POLICY_URL}
         </Text>
         <Button
           title="Открыть"

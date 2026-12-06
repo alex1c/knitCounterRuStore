@@ -483,24 +483,24 @@ describe('R3.1.3 privacy screen', () => {
     expect(text).toContain('https://yandex.ru/legal/confidential/');
     expect(text).toContain('https://yandex.ru/legal/mobileads_sdk_agreement/');
     expect(text).toContain('AppMetrica');
+    expect(text).toContain(
+      'https://forest-music.ru/privacy/knitcounter/ru.html'
+    );
   });
 
-  it('keeps GitHub Pages HTML and Markdown aligned with vendor links', () => {
-    const html = fs.readFileSync(
-      path.join(__dirname, '../docs/privacy/index.html'),
-      'utf8'
-    );
+  it('keeps the local Markdown draft aligned with the ForestMusic policy', () => {
     const markdown = fs.readFileSync(
       path.join(__dirname, '../docs/privacy.md'),
       'utf8'
     );
-    for (const source of [html, markdown]) {
-      expect(source).toContain('рекламный идентификатор');
-      expect(source).toContain('https://yandex.ru/legal/confidential/');
-      expect(source).toContain(
-        'https://yandex.ru/legal/mobileads_sdk_agreement/'
-      );
-      expect(source).toContain('AppMetrica');
-    }
+    expect(markdown).toContain('рекламный идентификатор');
+    expect(markdown).toContain('https://yandex.ru/legal/confidential/');
+    expect(markdown).toContain(
+      'https://yandex.ru/legal/mobileads_sdk_agreement/'
+    );
+    expect(markdown).toContain('AppMetrica');
+    expect(markdown).toContain(
+      'https://forest-music.ru/privacy/knitcounter/ru.html'
+    );
   });
 });

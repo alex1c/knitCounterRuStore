@@ -1,35 +1,53 @@
 /**
- * Offline privacy screen. Opened from «Ещё» because no public policy URL is published.
+ * In-app privacy screen. Mirrors the published ForestMusic policy and
+ * remains available offline. The public URL is opened with Linking.
  */
 
+import * as Linking from 'expo-linking';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 
+import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import {
   APPMETRICA_AGREEMENT_URL,
   PRIVACY_CONTACT_EMAIL,
+  PUBLISHED_PRIVACY_POLICY_URL,
   YANDEX_MOBILE_ADS_AGREEMENT_URL,
   YANDEX_PRIVACY_POLICY_URL,
 } from '@/privacy/policy';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function PrivacyScreen() {
+  const openPublishedPolicy = () => {
+    void Linking.openURL(PUBLISHED_PRIVACY_POLICY_URL);
+  };
+
   return (
     <Screen scroll>
       <Text style={styles.title}>Конфиденциальность</Text>
       <Text style={styles.body}>
+        Публичная политика: {PUBLISHED_PRIVACY_POLICY_URL}
+      </Text>
+      <Button
+        title="Открыть опубликованную политику"
+        variant="secondary"
+        onPress={openPublishedPolicy}
+      />
+      <Text style={styles.body}>
         Проекты, счётчики, пряжа, дневник, схемы и резервные копии хранятся
         на устройстве. Аккаунт не требуется. Облачной синхронизации нет.
+        Названия проектов, заметки и значения счётчиков в пользовательские
+        события AppMetrica не отправляются.
       </Text>
       <Text style={styles.body}>
         Резервная копия создаётся и восстанавливается только по вашему действию.
+        Файл уходит только в выбранное вами системное приложение.
       </Text>
       <Text style={styles.body}>
         Приложение использует AppMetrica для обезличенных событий использования
         и Yandex Mobile Ads для баннеров и редких полноэкранных объявлений.
-        Названия проектов, заметки и значения счётчиков в аналитику не
-        отправляются.
+        Отдельных переключателей аналитики и рекламы в приложении нет.
       </Text>
       <Text style={styles.body}>
         По документации SDK Яндекса могут обрабатываться технические категории:
@@ -54,10 +72,6 @@ export default function PrivacyScreen() {
       <Text style={styles.body}>
         Вопросы по данным: {PRIVACY_CONTACT_EMAIL}
       </Text>
-      <Text style={styles.note}>
-        Публичная страница политики для Вязальни ещё не размещена. Этот экран
-        описывает текущее поведение приложения.
-      </Text>
     </Screen>
   );
 }
@@ -72,10 +86,5 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
     marginBottom: spacing.md,
-  },
-  note: {
-    ...typography.body,
-    color: colors.textSecondary,
-    marginBottom: spacing.sm,
   },
 });
