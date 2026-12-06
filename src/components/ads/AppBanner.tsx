@@ -19,7 +19,7 @@ import { BannerAdSize, BannerView } from 'yandex-mobile-ads';
 
 import {
   type BannerPlacement,
-  resolveBannerUnitId,
+  resolveRuntimeBannerUnitId,
 } from '@/monetization/config';
 import { createBannerFocusSession } from '@/monetization/ads/bannerFocusSession';
 import {
@@ -65,7 +65,7 @@ export function AppBanner({
   const [requestKey, setRequestKey] = useState(0);
   const [sdkReady, setSdkReady] = useState(InterstitialAdService.isSdkReady());
 
-  const adUnitId = resolveBannerUnitId(placement);
+  const adUnitId = resolveRuntimeBannerUnitId(placement);
   const bannerWidth = Math.max(320, Math.floor(width - 24));
 
   const canServeAdsNow = useCallback((): boolean => {

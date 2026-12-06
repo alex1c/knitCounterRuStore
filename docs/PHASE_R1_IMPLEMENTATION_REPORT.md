@@ -14,7 +14,7 @@ Raise measurable advertising revenue without interrupting knitting, import, back
 |-------|-------|
 | First cold launch | No interstitial |
 | Min app sessions | 2 |
-| Cooldown | 90 seconds |
+| Cooldown | 90 seconds, persisted in `monetization.last_interstitial_at` |
 | Session cap | 2 |
 | Startup interstitial | Never |
 | Network wait on navigation | Forbidden |
@@ -35,39 +35,43 @@ Banner refresh uses the Yandex sticky SDK. Failed loads may remount only on the 
 
 ## Full placement map
 
-| Screen | Banner | Unit now | Interstitial |
-|--------|--------|----------|--------------|
-| Сегодня | Yes, bottom | `R-M-19973799-1` | No |
-| Проекты | Yes, bottom | `R-M-19973799-1` | No |
-| Пряжа | Yes, bottom | `R-M-19973799-2` | No |
-| Расчёты (список) | Yes, bottom | `R-M-19973799-3` | No |
-| Ещё | Yes, bottom | `R-M-19973799-2` | No |
-| Карточка проекта | Yes, bottom | `R-M-19973799-1` | On leave |
-| Форма проекта | Yes, bottom; hidden with keyboard | `R-M-19973799-1` | No |
-| Дневник | Yes, bottom | `R-M-19973799-1` | No |
-| Статистика | Yes, bottom | `R-M-19973799-1` | On leave |
-| Карточка пряжи | Yes, bottom | `R-M-19973799-2` | No |
-| Форма пряжи | Yes, bottom; hidden with keyboard | `R-M-19973799-2` | No |
-| Калькулятор | Yes, bottom; hidden with keyboard | `R-M-19973799-3` | On leave after 3 calculations |
-| Действия по рядам | Yes, bottom; hidden with keyboard | `R-M-19973799-1` | No |
-| Активное вязание | Yes, reserved slot under controls | `R-M-19973799-1` | Never while knitting; `knit_leave` after exit |
-| Просмотр схемы | Yes, reserved bottom slot | `R-M-19973799-1` | On close |
-| Руководство | No — first acquaintance | — | No |
-| Резервная копия | No — import/restore | — | No |
-| Импорт документа | No overlay during picker/import | — | No |
+| Screen | Banner | Production unit | DEV/QA unit | Interstitial |
+|--------|--------|-----------------|-------------|--------------|
+| Сегодня | Yes, bottom | `R-M-19973799-1` | `demo-banner-yandex` | No |
+| Проекты | Yes, bottom | `R-M-19973799-1` | `demo-banner-yandex` | No |
+| Пряжа | Yes, bottom | `R-M-19973799-2` | `demo-banner-yandex` | No |
+| Расчёты (список) | Yes, bottom | `R-M-19973799-3` | `demo-banner-yandex` | No |
+| Ещё | Yes, bottom | `R-M-19973799-2` | `demo-banner-yandex` | No |
+| Карточка проекта | Yes, bottom | `R-M-19973799-1` | `demo-banner-yandex` | On leave |
+| Форма проекта | Yes, bottom; hidden with keyboard | `R-M-19973799-1` | `demo-banner-yandex` | No |
+| Дневник | Yes, bottom | `R-M-19973799-1` | `demo-banner-yandex` | No |
+| Статистика | Yes, bottom | `R-M-19973799-1` | `demo-banner-yandex` | On leave |
+| Карточка пряжи | Yes, bottom | `R-M-19973799-2` | `demo-banner-yandex` | No |
+| Форма пряжи | Yes, bottom; hidden with keyboard | `R-M-19973799-2` | `demo-banner-yandex` | No |
+| Калькулятор | Yes, bottom; hidden with keyboard | `R-M-19973799-3` | `demo-banner-yandex` | On leave after 3 calculations |
+| Действия по рядам | Yes, bottom; hidden with keyboard | `R-M-19973799-1` | `demo-banner-yandex` | No |
+| Активное вязание | Yes, reserved slot under controls | `R-M-19973799-5` | `demo-banner-yandex` | Never while knitting; `knit_leave` after exit |
+| Просмотр схемы | Yes, reserved bottom slot | `R-M-19973799-6` | `demo-banner-yandex` | On close |
+| Руководство | No — first acquaintance | — | — | No |
+| Резервная копия | No — import/restore | — | — | No |
+| Импорт документа | No overlay during picker/import | — | — | No |
 
-Production interstitial remains `R-M-19973799-4`.
+Production interstitial: `R-M-19973799-4`.  
+DEV/QA interstitial: `demo-interstitial-yandex`.
 
-## Proposed dedicated units
+## R1 closeout checklist
 
-These are recommendations only and are not wired:
-
-| Surface | Proposed unit | Why |
-|---------|---------------|-----|
-| Active knitting | `R-M-19973799-5` | Longest dwell time; separate reporting |
-| Pattern viewer | `R-M-19973799-6` | Long visual session; separate fill/CTR |
-
-Until the cabinet creates those blocks, knitting and documents reuse `R-M-19973799-1`.
+| Task | Status |
+|------|--------|
+| Yandex Mobile Ads RN **8.7.0**, native **8.7.0** | Done |
+| Maven repo plugin `ads.maven.yandex.net` | Done |
+| Manual SDK init plugin | Done |
+| Preload-first ready store, AppState pause/resume, cleanup | Done |
+| Fullscreen ownership and `show()` Promise handling | Done |
+| Cooldown persisted across process restart | Done |
+| Counter / usage analytics events | Done |
+| Diagnostic interstitial/banner events | Done |
+| Dedicated knitting / document production units | Done |
 
 ## Architecture reused
 
@@ -92,11 +96,11 @@ Unchanged: `knitting_session_started` / `knitting_session_finished` remain manua
 
 ## Out of scope
 
-Production AAB, store publication, merge to `main`, international adaptation, schema changes, new cabinet block creation.
+Production AAB, store publication, merge to `main`, international adaptation, schema changes.
 
 ## Remaining risks
 
 - Physical device QA of knit/document reserved slots, safe area, and interstitial lifecycle was not run in this pass.
 - Personalization is passed as `setUserConsent(false)` because this RuStore app has no consent UI.
 - Native Maven / manual-init plugins apply on the next Expo prebuild.
-- Knit and document banners currently share the projects unit, so revenue cannot yet be split by those surfaces.
+- Live fill of the new `R-M-19973799-5` / `-6` units is unverified until a release build requests them.

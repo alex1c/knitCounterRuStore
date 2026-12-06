@@ -6,7 +6,7 @@
  * Load/show generations are monotonic and never reuse after reopen.
  */
 
-import { resolveInterstitialUnitId } from '@/monetization/config';
+import { resolveRuntimeInterstitialUnitId } from '@/monetization/config';
 import { Analytics } from '@/services/AnalyticsService';
 
 import { normalizeAdErrorBucket, latencyBucketMs } from './errorBuckets';
@@ -207,7 +207,7 @@ export function preloadInterstitialAd(
     return;
   }
 
-  const unitId = resolveInterstitialUnitId();
+  const unitId = resolveRuntimeInterstitialUnitId();
   const sdk = loadYandexAds();
   if (!sdk) {
     Analytics.interstitialFailed({

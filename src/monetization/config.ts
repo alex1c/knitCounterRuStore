@@ -14,14 +14,13 @@ export const YANDEX_APP_ID = '19973799';
 
 /**
  * Banner placement groups → production unit IDs.
- * Knit and document viewers reuse the projects unit until dedicated blocks exist.
  */
 export const BANNER_PLACEMENTS = {
   projects: 'R-M-19973799-1',
   yarn: 'R-M-19973799-2',
   calculators: 'R-M-19973799-3',
-  knitting: 'R-M-19973799-1',
-  documents: 'R-M-19973799-1',
+  knitting: 'R-M-19973799-5',
+  documents: 'R-M-19973799-6',
 } as const;
 
 /** Knit-screen sticky banner. Enabled by default; layout reserves the slot. */
@@ -30,13 +29,10 @@ export const KNIT_SCREEN_BANNER_ENABLED = true;
 /** Pattern/document viewer sticky banner. Enabled by default. */
 export const DOCUMENT_VIEWER_BANNER_ENABLED = true;
 
-/**
- * Proposed dedicated production units for the longest-lived surfaces.
- * Not wired until the cabinet creates the blocks.
- */
-export const PROPOSED_BANNER_UNITS = {
-  knitting: 'R-M-19973799-5',
-  documents: 'R-M-19973799-6',
+/** Official Yandex demo units for __DEV__ / ordinary QA only. */
+export const YANDEX_DEMO_AD_UNITS = {
+  banner: 'demo-banner-yandex',
+  interstitial: 'demo-interstitial-yandex',
 } as const;
 
 export type BannerPlacement = keyof typeof BANNER_PLACEMENTS;
@@ -79,8 +75,8 @@ export function isProductionClient(): boolean {
 }
 
 /**
- * Resolves banner unit for a placement.
- * Never falls back to demo IDs in production.
+ * Resolves the production banner unit for a placement.
+ * Never falls back to demo IDs.
  */
 export function resolveBannerUnitId(placement: BannerPlacement): string {
   const unitId = BANNER_PLACEMENTS[placement];
@@ -88,10 +84,35 @@ export function resolveBannerUnitId(placement: BannerPlacement): string {
   return unitId;
 }
 
-/** Resolves interstitial unit — production ID only. */
+/** Resolves the production interstitial unit. */
 export function resolveInterstitialUnitId(): string {
   assertProductionAdUnit(INTERSTITIAL_AD_UNIT_ID);
   return INTERSTITIAL_AD_UNIT_ID;
+}
+
+/**
+ * Runtime banner unit: production IDs in release, official demo IDs in DEV/QA.
+ */
+export function resolveRuntimeBannerUnitId(
+  placement: BannerPlacement,
+  production = isProductionClient()
+): string {
+  if (!production) {
+    return YANDEX_DEMO_AD_UNITS.banner;
+  }
+  return resolveBannerUnitId(placement);
+}
+
+/**
+ * Runtime interstitial unit: production ID in release, official demo ID in DEV/QA.
+ */
+export function resolveRuntimeInterstitialUnitId(
+  production = isProductionClient()
+): string {
+  if (!production) {
+    return YANDEX_DEMO_AD_UNITS.interstitial;
+  }
+  return resolveInterstitialUnitId();
 }
 
 function assertProductionAdUnit(unitId: string): void {

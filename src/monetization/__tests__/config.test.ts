@@ -9,9 +9,11 @@ import {
   INTERSTITIAL_AD_UNIT_ID,
   INTERSTITIAL_POLICY,
   KNIT_SCREEN_BANNER_ENABLED,
-  PROPOSED_BANNER_UNITS,
+  YANDEX_DEMO_AD_UNITS,
   resolveBannerUnitId,
   resolveInterstitialUnitId,
+  resolveRuntimeBannerUnitId,
+  resolveRuntimeInterstitialUnitId,
 } from '@/monetization/config';
 import { isMonetizationSettingsKey } from '@/monetization/MonetizationSettings';
 import { __testBuckets } from '@/services/AnalyticsService';
@@ -23,16 +25,36 @@ describe('monetization production IDs', () => {
     expect(resolveBannerUnitId('projects')).toBe('R-M-19973799-1');
     expect(resolveBannerUnitId('yarn')).toBe('R-M-19973799-2');
     expect(resolveBannerUnitId('calculators')).toBe('R-M-19973799-3');
-    expect(resolveBannerUnitId('knitting')).toBe('R-M-19973799-1');
-    expect(resolveBannerUnitId('documents')).toBe('R-M-19973799-1');
+    expect(resolveBannerUnitId('knitting')).toBe('R-M-19973799-5');
+    expect(resolveBannerUnitId('documents')).toBe('R-M-19973799-6');
     expect(resolveInterstitialUnitId()).toBe('R-M-19973799-4');
   });
 
   it('keeps knit and document banners enabled by default', () => {
     expect(KNIT_SCREEN_BANNER_ENABLED).toBe(true);
     expect(DOCUMENT_VIEWER_BANNER_ENABLED).toBe(true);
-    expect(PROPOSED_BANNER_UNITS.knitting).toBe('R-M-19973799-5');
-    expect(PROPOSED_BANNER_UNITS.documents).toBe('R-M-19973799-6');
+  });
+
+  it('uses official demo units outside production and production IDs in release', () => {
+    expect(resolveRuntimeBannerUnitId('knitting', false)).toBe(
+      YANDEX_DEMO_AD_UNITS.banner
+    );
+    expect(resolveRuntimeBannerUnitId('documents', false)).toBe(
+      'demo-banner-yandex'
+    );
+    expect(resolveRuntimeInterstitialUnitId(false)).toBe(
+      'demo-interstitial-yandex'
+    );
+    expect(resolveRuntimeBannerUnitId('knitting', true)).toBe(
+      'R-M-19973799-5'
+    );
+    expect(resolveRuntimeBannerUnitId('documents', true)).toBe(
+      'R-M-19973799-6'
+    );
+    expect(resolveRuntimeBannerUnitId('projects', true)).toBe(
+      'R-M-19973799-1'
+    );
+    expect(resolveRuntimeInterstitialUnitId(true)).toBe('R-M-19973799-4');
   });
 
   it('does not use known demo unit IDs', () => {
