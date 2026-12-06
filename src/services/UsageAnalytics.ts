@@ -55,6 +55,11 @@ export function noteProjectResumed(): void {
   Analytics.projectResumed();
 }
 
+/** True after the first real counter mutation on this install. */
+export function hasCounterBeenUsed(): boolean {
+  return readFlag(KEY_COUNTER_FIRST_USED);
+}
+
 /** Marks that the user opened the in-app guide index. */
 export function noteGuideOpened(): void {
   guideOpened = true;

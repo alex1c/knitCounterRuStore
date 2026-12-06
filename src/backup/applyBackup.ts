@@ -93,7 +93,8 @@ export function sanitizeSettingsAfterRestore(db: SqlDatabase): void {
     }
     if (
       setting.key === 'activeProjectId' ||
-      setting.key === 'active_project_id'
+      setting.key === 'active_project_id' ||
+      setting.key === 'activation.last_knit_project_id'
     ) {
       const exists = db.getFirst(
         'SELECT id FROM knitting_projects WHERE id = ?',

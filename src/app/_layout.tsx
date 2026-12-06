@@ -15,9 +15,11 @@ import {
 } from 'react-native';
 import 'react-native-reanimated';
 
+import { bindActivationSettings } from '@/activation/settings';
 import { DatabaseProvider, useDatabase } from '@/providers/DatabaseProvider';
 import { bootstrapMonetization } from '@/monetization/bootstrap';
 import { InterstitialAdService } from '@/services/InterstitialAdService';
+import { bindUsageAnalytics } from '@/services/UsageAnalytics';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export { ErrorBoundary } from 'expo-router';
@@ -108,6 +110,13 @@ export default function RootLayout() {
 /** Shows loading or error state while the database initializes. */
 function DatabaseGate({ children }: { children: React.ReactNode }) {
   const { ready, error, settingsRepository, knittingSessionRepository } = useDatabase();
+
+  // Bind local settings before the first screen render so skip/resume flags
+  // and the first-counter banner gate read persisted values immediately.
+  if (ready && settingsRepository) {
+    bindActivationSettings(settingsRepository);
+    bindUsageAnalytics(settingsRepository);
+  }
 
   // Boot analytics/ads once the local DB is ready
   useEffect(() => {

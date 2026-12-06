@@ -21,6 +21,7 @@ import { RowRuleBanner } from '@/components/knitting/RowRuleBanner';
 import { KnittingDocumentPickerModal } from '@/components/knitting/KnittingDocumentPickerModal';
 import type { Counter, KnittingSession, ProjectDocument } from '@/domain/types';
 import { useProjectDetail } from '@/hooks/useProjectDetail';
+import { setLastKnitProjectId } from '@/activation/settings';
 import { KNIT_SCREEN_BANNER_ENABLED } from '@/monetization/config';
 import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
 import { useDatabase } from '@/providers/DatabaseProvider';
@@ -29,7 +30,11 @@ import {
 } from '@/repositories/KnittingSessionRepository';
 import { Analytics } from '@/services/AnalyticsService';
 import { InterstitialAdService } from '@/services/InterstitialAdService';
-import { noteCounterUsed, noteProjectResumed } from '@/services/UsageAnalytics';
+import {
+  hasCounterBeenUsed,
+  noteCounterUsed,
+  noteProjectResumed,
+} from '@/services/UsageAnalytics';
 import { colors, spacing, typography } from '@/theme/tokens';
 import {
   formatCounterProgress,
@@ -38,7 +43,7 @@ import {
   isLinkedCounter,
 } from '@/utils/counterDisplay';
 import { enqueueCounterMutation } from '@/utils/counterQueue';
-import { hapticIncrementSuccess } from '@/utils/haptics';
+import { hapticCounterAdjust, hapticIncrementSuccess } from '@/utils/haptics';
 
 const KEEP_AWAKE_TAG = 'knitting-mode';
 
@@ -58,6 +63,9 @@ export default function KnittingScreen() {
   const [activeSession, setActiveSession] = useState<KnittingSession | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [docPickerVisible, setDocPickerVisible] = useState(false);
+  const [counterAlreadyUsed, setCounterAlreadyUsed] = useState(() =>
+    hasCounterBeenUsed()
+  );
   /** Row value at session start — used only for privacy-safe rowsDelta buckets. */
   const [sessionStartRow, setSessionStartRow] = useState<number | null>(null);
 
@@ -124,10 +132,11 @@ export default function KnittingScreen() {
 
   useEffect(() => {
     KnittingActivityGate.setOnKnitScreen(true);
+    if (id) setLastKnitProjectId(id);
     return () => {
       KnittingActivityGate.setOnKnitScreen(false);
     };
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     const hasProgress =
@@ -180,6 +189,7 @@ export default function KnittingScreen() {
         await enqueueCounterMutation(resolvedCounterId, () => {
           fn();
           noteCounterUsed();
+          setCounterAlreadyUsed(true);
           const updated = counterRepository.getCounterById(resolvedCounterId);
           if (updated) setDisplayCounter(updated);
           if (project) projectService?.touchProject(project.id);
@@ -209,6 +219,7 @@ export default function KnittingScreen() {
     if (!counterRepository || !resolvedCounterId) return;
     void runMutation(() => {
       counterRepository.decrementCounter(resolvedCounterId);
+      void hapticCounterAdjust();
     });
   }, [counterRepository, resolvedCounterId, runMutation]);
 
@@ -216,6 +227,7 @@ export default function KnittingScreen() {
     if (!counterRepository || !resolvedCounterId) return;
     void runMutation(() => {
       counterRepository.undoLastChange(resolvedCounterId);
+      void hapticCounterAdjust();
     });
   }, [counterRepository, resolvedCounterId, runMutation]);
 
@@ -418,7 +430,7 @@ export default function KnittingScreen() {
         </Pressable>
       </View>
 
-      {KNIT_SCREEN_BANNER_ENABLED ? (
+      {KNIT_SCREEN_BANNER_ENABLED && counterAlreadyUsed ? (
         <View style={styles.bannerSlot}>
           <AppBanner placement="knitting" reserveSlot />
         </View>

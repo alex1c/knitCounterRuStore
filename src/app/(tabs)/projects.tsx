@@ -4,17 +4,33 @@
 
 import { router } from 'expo-router';
 import React from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { createQuickStartProject } from '@/activation/quickStart';
+import { dismissFirstRunHint } from '@/activation/settings';
 import { ProjectCard } from '@/components/project/ProjectCard';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { useProjectList } from '@/hooks/useProjectList';
+import { useDatabase } from '@/providers/DatabaseProvider';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function ProjectsScreen() {
-  const { items, loading } = useProjectList();
+  const { items, loading, reload } = useProjectList();
+  const { projectService } = useDatabase();
+
+  const startQuickKnit = () => {
+    if (!projectService) return;
+    try {
+      const created = createQuickStartProject(projectService);
+      dismissFirstRunHint();
+      reload();
+      router.push(`/project/knit/${created.project.id}`);
+    } catch {
+      Alert.alert('Ошибка', 'Не удалось начать вязание.');
+    }
+  };
 
   if (loading) {
     return (
@@ -29,11 +45,13 @@ export default function ProjectsScreen() {
       <Screen banner="projects">
         <EmptyState
           title="Пока нет проектов"
-          description="Создайте первый проект — счётчик рядов всегда будет под рукой."
+          description="Начните вязание одним нажатием. Карточку можно заполнить позже."
         />
         <View style={styles.cta}>
+          <Button title="Начать вязание" onPress={startQuickKnit} />
           <Button
             title="Создать проект"
+            variant="secondary"
             onPress={() => router.push('/project/form')}
           />
         </View>
@@ -85,5 +103,6 @@ const styles = StyleSheet.create({
   },
   cta: {
     marginTop: spacing.lg,
+    gap: spacing.sm,
   },
 });

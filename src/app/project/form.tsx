@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { dismissFirstRunHint } from '@/activation/settings';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { OptionPicker } from '@/components/ui/OptionPicker';
@@ -108,7 +109,17 @@ export default function ProjectFormScreen() {
         status,
         notes: notes.trim() || null,
       });
-      router.replace(`/project/${created.project.id}`);
+      dismissFirstRunHint();
+      Alert.alert('Проект создан', 'Можно сразу перейти к вязанию.', [
+        {
+          text: 'Карточка проекта',
+          onPress: () => router.replace(`/project/${created.project.id}`),
+        },
+        {
+          text: 'Начать вязание',
+          onPress: () => router.replace(`/project/knit/${created.project.id}`),
+        },
+      ]);
     } catch {
       Alert.alert('Ошибка', 'Не удалось сохранить проект.');
     } finally {
