@@ -6,7 +6,12 @@ import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { Screen } from '@/components/ui/Screen';
-import { PRIVACY_CONTACT_EMAIL } from '@/privacy/policy';
+import {
+  APPMETRICA_AGREEMENT_URL,
+  PRIVACY_CONTACT_EMAIL,
+  YANDEX_MOBILE_ADS_AGREEMENT_URL,
+  YANDEX_PRIVACY_POLICY_URL,
+} from '@/privacy/policy';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function PrivacyScreen() {
@@ -27,9 +32,24 @@ export default function PrivacyScreen() {
         отправляются.
       </Text>
       <Text style={styles.body}>
+        По документации SDK Яндекса могут обрабатываться технические категории:
+        рекламный идентификатор и другие идентификаторы устройства, IP-адрес,
+        версия ОС и приложения, сведения о показах рекламы, диагностика и
+        события использования. Точная геолокация приложением не запрашивается.
+      </Text>
+      <Text style={styles.body}>
         Персонализация рекламы передаётся как выключенная. Реклама при этом
         может показываться без персонализации. Геолокация приложением не
-        запрашивается.
+        запрашивается, согласие на геолокацию в рекламном SDK выключено.
+      </Text>
+      <Text style={styles.body}>
+        Политика Яндекса: {YANDEX_PRIVACY_POLICY_URL}
+      </Text>
+      <Text style={styles.body}>
+        Условия Yandex Mobile Ads SDK: {YANDEX_MOBILE_ADS_AGREEMENT_URL}
+      </Text>
+      <Text style={styles.body}>
+        Условия AppMetrica: {APPMETRICA_AGREEMENT_URL}
       </Text>
       <Text style={styles.body}>
         Вопросы по данным: {PRIVACY_CONTACT_EMAIL}

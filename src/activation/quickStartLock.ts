@@ -22,7 +22,10 @@ export function tryBeginQuickStart(): boolean {
   return true;
 }
 
-/** Release the lock after navigation has been requested. */
+/**
+ * Release the lock after the start screen is actually left.
+ * Call this from focus cleanup, not immediately after router.push.
+ */
 export function finishQuickStartNavigation(): void {
   inFlight = false;
 }

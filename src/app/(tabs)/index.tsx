@@ -2,8 +2,8 @@
  * Сегодня — quick access to active knitting projects.
  */
 
-import { type Href, router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import { type Href, router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import {
@@ -103,6 +103,16 @@ export default function TodayScreen() {
   const featured = pickContinueProject(activeProjects, getLastKnitProjectId());
   const featuredId = featured?.id;
 
+  // Hold the lock until this screen is left, so a second tap cannot
+  // create another project while navigation is still pending.
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        finishQuickStartNavigation();
+      };
+    }, [])
+  );
+
   const startQuickKnit = () => {
     if (!projectService || !tryBeginQuickStart()) return;
     try {
@@ -111,7 +121,6 @@ export default function TodayScreen() {
       setHintDismissed(true);
       reload();
       router.push(`/project/knit/${created.project.id}`);
-      finishQuickStartNavigation();
     } catch {
       failQuickStart();
       Alert.alert('Ошибка', 'Не удалось начать вязание.');

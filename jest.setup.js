@@ -23,7 +23,7 @@ jest.mock('yandex-mobile-ads', () => ({
     })),
   },
   InterstitialAd: {},
-  BannerView: () => null,
+  BannerView: jest.fn(() => null),
   BannerAdSize: {
     stickySize: jest.fn(async () => ({ width: 320, height: 50 })),
   },

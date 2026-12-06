@@ -71,6 +71,12 @@ export default function KnittingScreen() {
   const [sessionStartRow, setSessionStartRow] = useState<number | null>(null);
   /** One project_resumed event per knitting visit, not per counter/timer change. */
   const resumeNotedRef = useRef(false);
+  /**
+   * Snapshot whether the project already had progress on the first
+   * successful detail read of this visit. Later 0 → 1 → 2 reloads must
+   * not turn a new project into a resumed project.
+   */
+  const resumeEvaluatedRef = useRef(false);
 
   const counters = detail?.counters;
   const parts = detail?.parts;
@@ -143,10 +149,13 @@ export default function KnittingScreen() {
 
   useEffect(() => {
     resumeNotedRef.current = false;
+    resumeEvaluatedRef.current = false;
   }, [id]);
 
   useEffect(() => {
-    if (!detail) return;
+    if (!detail || resumeEvaluatedRef.current) return;
+    // Decide resume only from the first successful project read of this visit.
+    resumeEvaluatedRef.current = true;
     const hasProgress =
       detail.counters.some((counter) => counter.currentValue > 0) ||
       detail.totalKnittingSeconds > 0;

@@ -2,8 +2,8 @@
  * Проекты — project list with create and open.
  */
 
-import { router } from 'expo-router';
-import React from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { createQuickStartProject } from '@/activation/quickStart';
@@ -25,6 +25,16 @@ export default function ProjectsScreen() {
   const { items, loading, reload } = useProjectList();
   const { projectService } = useDatabase();
 
+  // Hold the lock until this screen is left, so a second tap cannot
+  // create another project while navigation is still pending.
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        finishQuickStartNavigation();
+      };
+    }, [])
+  );
+
   const startQuickKnit = () => {
     if (!projectService || !tryBeginQuickStart()) return;
     try {
@@ -32,7 +42,6 @@ export default function ProjectsScreen() {
       dismissFirstRunHint();
       reload();
       router.push(`/project/knit/${created.project.id}`);
-      finishQuickStartNavigation();
     } catch {
       failQuickStart();
       Alert.alert('Ошибка', 'Не удалось начать вязание.');

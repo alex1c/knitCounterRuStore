@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Политика конфиденциальности — Вязальня</title>
+  <meta
+    name="description"
+    content="Политика конфиденциальности приложения Вязальня (com.calculatorplatform.knitcounter): локальные проекты, AppMetrica и Yandex Mobile Ads."
+  />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f4ef;
+      --card: #fffdf9;
+      --text: #1c1917;
+      --muted: #57534e;
+      --line: #e7e0d6;
+      --accent: #1f5c3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    h1, h2 { font-family: "Segoe UI", sans-serif; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    h2 { font-size: 1.2rem; margin-top: 28px; }
+    .meta, .note { color: var(--muted); }
+    a { color: var(--accent); }
+    ul { padding-left: 1.2rem; }
+    code { font-family: Consolas, monospace; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 20px 16px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Политика конфиденциальности</h1>
+    <p class="meta">
+      Приложение <strong>Вязальня</strong><br />
+      Пакет: <code>com.calculatorplatform.knitcounter</code><br />
+      Версия документа: 1.1.0<br />
+      Дата: 6 декабря 2026<br />
+      Издатель: ForestMusic<br />
+      Контакт: <a href="mailto:rustore-alex1c@yandex.ru">rustore-alex1c@yandex.ru</a>
+    </p>
+    <p class="note">
+      Кандидат GitHub Pages:
+      <code>https://alex1c.github.io/knitCounterRuStore/privacy/</code>.
+      Страница подготовлена в репозитории и ещё не опубликована.
+      Документ описывает фактическое поведение приложения и SDK. Это не юридическая консультация.
+    </p>
+
+    <section>
+      <h2>1. Какие данные хранятся на устройстве</h2>
+      <p>Локально, в SQLite на устройстве, могут храниться:</p>
+      <ul>
+        <li>проекты, детали, счётчики рядов и правила убавок/прибавок;</li>
+        <li>пряжа и привязка пряжи к проектам;</li>
+        <li>дневник вязания;</li>
+        <li>схемы и документы, выбранные пользователем;</li>
+        <li>настройки активации, онбординга и служебные флаги аналитики;</li>
+        <li>резервная копия только по явному действию пользователя.</li>
+      </ul>
+      <p>
+        Аккаунта нет. Облачной синхронизации разработчика нет.
+        Названия проектов, заметки, значения счётчиков и содержимое схем
+        в AppMetrica не отправляются.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Что приложение не собирает само</h2>
+      <p>
+        Приложение не запрашивает контакты, SMS, камеру, микрофон и геолокацию.
+        GPS-координаты приложением не читаются.
+      </p>
+    </section>
+
+    <section>
+      <h2>3. Резервные копии</h2>
+      <p>
+        Резервная копия создаётся и восстанавливается только по действию пользователя.
+        Дальнейшую обработку файла контролирует выбранный системный сервис.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Аналитика — AppMetrica</h2>
+      <p>
+        Приложение инициализирует Yandex AppMetrica и отправляет allowlist-события
+        использования. Свойства — технические перечисления и версия приложения.
+        Содержимое проектов в пользовательские события не входит.
+      </p>
+      <p>По документации AppMetrica SDK при стандартной конфигурации может обрабатывать:</p>
+      <ul>
+        <li>идентификаторы устройства или рекламный идентификатор, если платформа это позволяет;</li>
+        <li>IP-адрес;</li>
+        <li>сведения об устройстве, версии ОС и версии приложения;</li>
+        <li>отчёты о сбоях и диагностику;</li>
+        <li>события использования приложения.</li>
+      </ul>
+      <p>
+        Приложение не включает отдельное отслеживание геолокации AppMetrica.
+        Поставщик может обрабатывать IP-адрес, в том числе для приблизительной локации по IP.
+      </p>
+      <p>
+        <a href="https://yandex.ru/legal/confidential/">https://yandex.ru/legal/confidential/</a><br />
+        <a href="https://yandex.ru/legal/metrica_agreement/">https://yandex.ru/legal/metrica_agreement/</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Реклама — Yandex Mobile Ads</h2>
+      <p>
+        Приложение показывает баннеры и редкие полноэкранные объявления через
+        Yandex Mobile Ads SDK 8.7.0. Персонализация передаётся как
+        <code>setUserConsent(false)</code>. Согласие на геолокацию:
+        <code>setLocationConsent(false)</code>.
+      </p>
+      <p>По документации Mobile Ads SDK при стандартной конфигурации:</p>
+      <ul>
+        <li>рекламный идентификатор и другие идентификаторы устройства могут собираться, если соответствующее разрешение есть в приложении; SDK добавляет <code>AD_ID</code> по умолчанию;</li>
+        <li>точная и приблизительная геолокация по умолчанию не собираются, пока разработчик не включит <code>locationConsent</code> и не получит согласие пользователя;</li>
+        <li>цель обработки — показ и измерение рекламы;</li>
+        <li>данные SDK шифруются при передаче.</li>
+      </ul>
+      <p>Отказ от персонализации не останавливает показ неперсонализированной рекламы.</p>
+      <p>
+        <a href="https://yandex.ru/legal/confidential/">https://yandex.ru/legal/confidential/</a><br />
+        <a href="https://yandex.ru/legal/mobileads_sdk_agreement/">https://yandex.ru/legal/mobileads_sdk_agreement/</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Передача третьим лицам</h2>
+      <p>
+        Разработчик не продаёт проекты и расчёты. Технические и рекламные данные
+        могут обрабатываться Яндексом по его политикам.
+      </p>
+    </section>
+
+    <section>
+      <h2>7. Удаление</h2>
+      <p>
+        Локальные данные удаляются при очистке данных приложения или удалении приложения.
+        Запросы по аналитике и рекламе можно направить на
+        <a href="mailto:rustore-alex1c@yandex.ru">rustore-alex1c@yandex.ru</a>.
+        Часть идентификаторов контролируется Яндексом.
+      </p>
+    </section>
+
+    <section>
+      <h2>8. Изменения</h2>
+      <p>
+        Существенные изменения SDK или состава данных требуют обновления этой политики
+        до следующего релиза.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

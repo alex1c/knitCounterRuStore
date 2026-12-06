@@ -79,6 +79,22 @@ export function AppBanner({
     );
   }, [disabled]);
 
+  /**
+   * Keyboard hid a pending size request. Reset the request key so the
+   * load effect can call stickySize again, and bump generation so a late
+   * cancelled Promise cannot apply a stale size.
+   */
+  const restartInterruptedLoad = useCallback(() => {
+    sessionRef.current.interruptPendingLoad();
+    if (!sessionRef.current.canStartLoad()) {
+      return;
+    }
+    requestedKeyRef.current = null;
+    instanceGenRef.current += 1;
+    setLoaded(false);
+    setSize(null);
+  }, []);
+
   const fireRetry = useCallback(
     (attempt: number) => {
       if (!canServeAdsNow()) {
@@ -129,19 +145,19 @@ export function AppBanner({
     const hideEvt =
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
     const showSub = Keyboard.addListener(showEvt, () => {
-      sessionRef.current.interruptPendingLoad();
+      restartInterruptedLoad();
       setKeyboardOpen(true);
     });
     const hideSub = Keyboard.addListener(hideEvt, () => {
       // Restart a size request that the keyboard cancelled; do not spend retry budget.
-      sessionRef.current.interruptPendingLoad();
+      restartInterruptedLoad();
       setKeyboardOpen(false);
     });
     return () => {
       showSub.remove();
       hideSub.remove();
     };
-  }, []);
+  }, [restartInterruptedLoad]);
 
   useEffect(() => {
     const onAppState = (next: AppStateStatus) => {
