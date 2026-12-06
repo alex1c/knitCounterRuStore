@@ -3,8 +3,8 @@
  */
 
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -35,6 +35,7 @@ import { useProjectDetail, type ProjectYarnDetail } from '@/hooks/useProjectDeta
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { formatDuration } from '@/repositories/KnittingSessionRepository';
 import { Analytics } from '@/services/AnalyticsService';
+import { InterstitialAdService } from '@/services/InterstitialAdService';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 import {
   formatCounterProgress,
@@ -64,6 +65,14 @@ export default function ProjectDetailScreen() {
 
   const showPrompt = (state: PromptState) => setPrompt(state);
   const closePrompt = () => setPrompt(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        void InterstitialAdService.onProjectMilestoneLeave();
+      };
+    }, [])
+  );
 
   if (loading || !detail) {
     return (

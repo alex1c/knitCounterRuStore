@@ -5,13 +5,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PromptModal } from '@/components/ui/PromptModal';
 import type { ProjectDocument } from '@/domain/types';
+import { CriticalOperationGate } from '@/monetization/CriticalOperationGate';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
 import { colors, spacing, typography } from '@/theme/tokens';
@@ -26,6 +27,13 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
   const { projectDocumentService } = useDatabase();
   const [renameTarget, setRenameTarget] = useState<ProjectDocument | null>(null);
   const [importing, setImporting] = useState(false);
+
+  useEffect(() => {
+    CriticalOperationGate.setImportBusy(importing);
+    return () => {
+      CriticalOperationGate.setImportBusy(false);
+    };
+  }, [importing]);
 
   const openDocument = useCallback(
     (doc: ProjectDocument) => {

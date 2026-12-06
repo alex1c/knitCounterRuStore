@@ -32,13 +32,20 @@ export const FORBIDDEN_DEMO_AD_UNIT_IDS = [
   'demo-appopen-yandex',
 ] as const;
 
-/** Interstitial eligibility policy (initial release). */
+/**
+ * Interstitial eligibility policy (Phase R1).
+ * First cold launch is protected; later natural leaves use a short cooldown.
+ */
 export const INTERSTITIAL_POLICY = {
-  minAppSessions: 3,
-  maxPerSession: 1,
-  cooldownMs: 6 * 60 * 60 * 1000,
+  minAppSessions: 2,
+  maxPerSession: 2,
+  cooldownMs: 90 * 1000,
   calculatorTriggerCount: 3,
 } as const;
+
+/** Bounded banner remount delays after a failed load. */
+export const BANNER_RETRY_DELAYS_MS = [30_000, 60_000, 120_000] as const;
+export const BANNER_MAX_AUTO_RETRIES = BANNER_RETRY_DELAYS_MS.length;
 
 /** Settings keys for monetization persistence (excluded from backup semantics). */
 export const MONETIZATION_SETTING_KEYS = {

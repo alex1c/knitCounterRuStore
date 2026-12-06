@@ -13,7 +13,18 @@ import {
   getAppVersion,
 } from '@/monetization/config';
 
-type SafeAttrs = Record<string, string | number | boolean>;
+type SafeAttrs = Record<string, string | number | boolean | undefined>;
+
+function compactAttrs(attributes?: SafeAttrs): Record<string, string | number | boolean> | undefined {
+  if (!attributes) return undefined;
+  const next: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(attributes)) {
+    if (value !== undefined) {
+      next[key] = value;
+    }
+  }
+  return next;
+}
 
 let activated = false;
 
@@ -37,7 +48,7 @@ function report(eventName: string, attributes?: SafeAttrs): void {
     if (!activated) {
       initAnalytics();
     }
-    AppMetrica.reportEvent(eventName, attributes);
+    AppMetrica.reportEvent(eventName, compactAttrs(attributes));
   } catch {
     // swallow
   }
@@ -138,12 +149,80 @@ export const Analytics = {
     report('restore_failed', { category });
   },
 
+  /** First real counter mutation on this install. */
+  counterFirstUsed(): void {
+    report('counter_first_used');
+  },
+
+  /** First real counter mutation in the current app session. */
+  counterUsed(): void {
+    report('counter_used');
+  },
+
+  /** User re-opened knitting for an existing project. */
+  projectResumed(): void {
+    report('project_resumed');
+  },
+
+  /** User completed the in-app guide visit (index + section). */
+  onboardingCompleted(): void {
+    report('onboarding_completed');
+  },
+
   adInterstitialShown(): void {
     report('ad_interstitial_shown');
   },
 
   adInterstitialFailed(): void {
     report('ad_interstitial_failed');
+  },
+
+  interstitialRequested(attrs: SafeAttrs = {}): void {
+    report('interstitial_requested', attrs);
+  },
+
+  interstitialLoaded(attrs: SafeAttrs = {}): void {
+    report('interstitial_loaded', attrs);
+  },
+
+  interstitialShown(attrs: SafeAttrs = {}): void {
+    report('interstitial_shown', attrs);
+  },
+
+  interstitialImpression(attrs: SafeAttrs = {}): void {
+    report('interstitial_impression', attrs);
+  },
+
+  interstitialDismissed(attrs: SafeAttrs = {}): void {
+    report('interstitial_dismissed', attrs);
+  },
+
+  interstitialFailed(attrs: SafeAttrs = {}): void {
+    report('interstitial_failed', attrs);
+  },
+
+  interstitialSkipped(attrs: SafeAttrs = {}): void {
+    report('interstitial_skipped', attrs);
+  },
+
+  bannerRequested(attrs: SafeAttrs = {}): void {
+    report('banner_requested', attrs);
+  },
+
+  bannerLoaded(attrs: SafeAttrs = {}): void {
+    report('banner_loaded', attrs);
+  },
+
+  bannerLoadFailed(attrs: SafeAttrs = {}): void {
+    report('banner_load_failed', attrs);
+  },
+
+  bannerImpression(attrs: SafeAttrs = {}): void {
+    report('banner_impression', attrs);
+  },
+
+  bannerRetry(attrs: SafeAttrs = {}): void {
+    report('banner_retry', attrs);
   },
 };
 

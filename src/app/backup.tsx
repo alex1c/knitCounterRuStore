@@ -3,7 +3,7 @@
  */
 
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import type { BackupPreview } from '@/backup/types';
+import { CriticalOperationGate } from '@/monetization/CriticalOperationGate';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
 import { BackupService } from '@/services/BackupService';
@@ -107,6 +108,13 @@ export default function BackupScreen() {
   const [status, setStatus] = useState<string | null>(null);
 
   const service = db ? new BackupService(db) : null;
+
+  useEffect(() => {
+    CriticalOperationGate.setBackupBusy(busy != null);
+    return () => {
+      CriticalOperationGate.setBackupBusy(false);
+    };
+  }, [busy]);
 
   const handleCreate = async () => {
     if (!service || busy) return;

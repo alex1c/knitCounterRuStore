@@ -2,7 +2,8 @@
  * Shared layout for calculator screens — inputs, result, explanation.
  */
 
-import React, { type ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
+import React, { useCallback, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -15,6 +16,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
+import { InterstitialAdService } from '@/services/InterstitialAdService';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 type Props = {
@@ -38,6 +40,14 @@ export function CalculatorLayout({
   onClear,
   error,
 }: Props) {
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        void InterstitialAdService.onCalculatorLeave();
+      };
+    }, [])
+  );
+
   return (
     <Screen banner="calculators">
       <KeyboardAvoidingView

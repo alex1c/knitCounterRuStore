@@ -4,7 +4,7 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -26,6 +26,8 @@ import {
   formatDuration,
 } from '@/repositories/KnittingSessionRepository';
 import { Analytics } from '@/services/AnalyticsService';
+import { InterstitialAdService } from '@/services/InterstitialAdService';
+import { noteCounterUsed, noteProjectResumed } from '@/services/UsageAnalytics';
 import { colors, spacing, typography } from '@/theme/tokens';
 import {
   formatCounterProgress,
@@ -126,6 +128,26 @@ export default function KnittingScreen() {
   }, []);
 
   useEffect(() => {
+    const hasProgress =
+      (displayCounter?.currentValue ?? 0) > 0 ||
+      Boolean(activeSession) ||
+      (detail?.totalKnittingSeconds ?? 0) > 0;
+    if (hasProgress) {
+      noteProjectResumed();
+    }
+  }, [activeSession, detail?.totalKnittingSeconds, displayCounter?.currentValue]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      KnittingActivityGate.setOnKnitScreen(true);
+      return () => {
+        KnittingActivityGate.setOnKnitScreen(false);
+        void InterstitialAdService.onKnitLeave();
+      };
+    }, [])
+  );
+
+  useEffect(() => {
     void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
     return () => {
       deactivateKeepAwake(KEEP_AWAKE_TAG);
@@ -149,6 +171,7 @@ export default function KnittingScreen() {
       try {
         await enqueueCounterMutation(resolvedCounterId, () => {
           fn();
+          noteCounterUsed();
           const updated = counterRepository.getCounterById(resolvedCounterId);
           if (updated) setDisplayCounter(updated);
           if (project) projectService?.touchProject(project.id);

@@ -1,7 +1,9 @@
 /**
  * Screen shell: SafeAreaView with optional ScrollView, theme padding, and one banner.
+ * Banner sits in document flow above the bottom inset / tab bar and never overlays content.
  */
 
+import { useSegments } from 'expo-router';
 import React, { type ReactNode } from 'react';
 import {
   ScrollView,
@@ -10,7 +12,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBanner } from '@/components/ads/AppBanner';
 import type { BannerPlacement } from '@/monetization/config';
@@ -33,6 +35,12 @@ export function Screen({
   contentStyle,
   banner,
 }: ScreenProps) {
+  const insets = useSafeAreaInsets();
+  const segments = useSegments();
+  const inTabs = segments[0] === '(tabs)';
+  // Tab screens already sit above the tab bar; stack screens need the bottom inset.
+  const bottomPad = inTabs ? 0 : Math.max(insets.bottom, 0);
+
   const body = scroll ? (
     <ScrollView
       style={styles.flex}
@@ -46,7 +54,10 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView style={[styles.safe, style]} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={[styles.safe, style, bottomPad > 0 ? { paddingBottom: bottomPad } : null]}
+      edges={['top', 'left', 'right']}
+    >
       {body}
       {banner ? <AppBanner placement={banner} /> : null}
     </SafeAreaView>

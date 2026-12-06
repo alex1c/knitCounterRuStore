@@ -1,15 +1,19 @@
 /**
- * Reusable Yandex banner for one of three placement groups.
- * Collapses to zero height when load fails or keyboard is open.
+ * Sticky Yandex banner for one of three placement groups.
+ * Native BannerView is mounted only while the host screen is focused.
+ * Collapses to zero height when load fails, keyboard is open, or the SDK is not ready.
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useIsFocused } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   Keyboard,
   Platform,
   StyleSheet,
   useWindowDimensions,
   View,
+  type AppStateStatus,
 } from 'react-native';
 import { BannerAdSize, BannerView } from 'yandex-mobile-ads';
 
@@ -17,25 +21,97 @@ import {
   type BannerPlacement,
   resolveBannerUnitId,
 } from '@/monetization/config';
+import { createBannerFocusSession } from '@/monetization/ads/bannerFocusSession';
+import {
+  createBannerImpressionGate,
+  type BannerImpressionGate,
+} from '@/monetization/ads/bannerImpressionGate';
+import { getBannerPlacementRetryScheduler } from '@/monetization/ads/bannerRetryScheduler';
+import { normalizeAdErrorBucket } from '@/monetization/ads/errorBuckets';
+import { Analytics } from '@/services/AnalyticsService';
+import { InterstitialAdService } from '@/services/InterstitialAdService';
 
 type AppBannerProps = {
   placement: BannerPlacement;
-  /** When true, never render (ad-free screens). */
   disabled?: boolean;
 };
 
 /**
- * One banner per screen. Prefer layout flow (footer) over absolute overlay.
+ * One banner per focused screen. Prefer layout flow (footer) over overlay.
  */
 export function AppBanner({ placement, disabled = false }: AppBannerProps) {
   const { width } = useWindowDimensions();
+  const isFocused = useIsFocused();
+  const [retry] = useState(() => getBannerPlacementRetryScheduler(placement));
+  const retryRef = useRef(retry);
+  const sessionRef = useRef(createBannerFocusSession(retry.hasFailure()));
+  const [impressionGate] = useState(createBannerImpressionGate);
+  const instanceGenRef = useRef(0);
+  const requestedKeyRef = useRef<number | null>(null);
   const [size, setSize] = useState<BannerAdSize | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(retry.hasFailure());
   const [loaded, setLoaded] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [nativeMounted, setNativeMounted] = useState(false);
+  const [requestKey, setRequestKey] = useState(0);
+  const [sdkReady, setSdkReady] = useState(InterstitialAdService.isSdkReady());
 
-  const adUnitId = useMemo(() => resolveBannerUnitId(placement), [placement]);
+  const adUnitId = resolveBannerUnitId(placement);
   const bannerWidth = Math.max(320, Math.floor(width - 24));
+
+  const canServeAdsNow = useCallback((): boolean => {
+    return (
+      !disabled &&
+      InterstitialAdService.isSdkReady() &&
+      !sessionRef.current.isDisposed() &&
+      sessionRef.current.isFocused() &&
+      AppState.currentState === 'active'
+    );
+  }, [disabled]);
+
+  const fireRetry = useCallback(
+    (attempt: number) => {
+      if (!canServeAdsNow()) {
+        return;
+      }
+      const plan = sessionRef.current.prepareTimedRetry();
+      if (!plan) {
+        return;
+      }
+      Analytics.bannerRetry({
+        placement,
+        retry_attempt: attempt,
+        outcome: 'retry',
+      });
+      impressionGate.reset();
+      requestedKeyRef.current = null;
+      instanceGenRef.current += 1;
+      setFailed(false);
+      setLoaded(false);
+      setSize(null);
+      setRequestKey(plan.requestKey);
+    },
+    [canServeAdsNow, impressionGate, placement]
+  );
+
+  const scheduleBoundedRetry = useCallback(() => {
+    const result = retryRef.current.scheduleAfterFailure(fireRetry);
+    if (!canServeAdsNow()) retryRef.current.pause();
+    if (result.kind === 'exhausted') {
+      Analytics.bannerRetry({
+        placement,
+        outcome: 'exhausted',
+      });
+    }
+  }, [canServeAdsNow, fireRetry, placement]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      const ready = InterstitialAdService.isSdkReady();
+      setSdkReady((prev) => (prev === ready ? prev : ready));
+    }, 400);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const showEvt =
@@ -51,37 +127,171 @@ export function AppBanner({ placement, disabled = false }: AppBannerProps) {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const sticky = await BannerAdSize.stickySize(bannerWidth);
-        if (!cancelled) {
-          setSize(sticky);
-          setFailed(false);
-          setLoaded(false);
-        }
-      } catch {
-        if (!cancelled) {
-          setFailed(true);
-          setSize(null);
-        }
+    const onAppState = (next: AppStateStatus) => {
+      if (next !== 'active') {
+        retryRef.current.pause();
+        return;
       }
-    })();
+      if (!canServeAdsNow()) return;
+      retryRef.current.resume(fireRetry);
+    };
+    const sub = AppState.addEventListener('change', onAppState);
+    return () => {
+      sub.remove();
+    };
+  }, [canServeAdsNow, fireRetry]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const plan = sessionRef.current.onFocus();
+      if (canServeAdsNow()) retryRef.current.resume(fireRetry);
+      setNativeMounted(true);
+      if (plan.shouldStartLoad) {
+        impressionGate.reset();
+        requestedKeyRef.current = null;
+        instanceGenRef.current += 1;
+        setFailed(false);
+        setLoaded(false);
+        setSize(null);
+        setRequestKey(plan.requestKey);
+      }
+      return () => {
+        retryRef.current.pause();
+        sessionRef.current.onBlur();
+        sessionRef.current.markNativeReleased();
+        setNativeMounted(false);
+        setSize(null);
+        instanceGenRef.current += 1;
+        impressionGate.invalidate('blur');
+      };
+    }, [canServeAdsNow, fireRetry, impressionGate])
+  );
+
+  useEffect(() => {
+    const session = sessionRef.current;
+    const currentRetry = retryRef.current;
+    const gate = impressionGate;
+    return () => {
+      currentRetry.pause();
+      session.dispose();
+      gate.invalidate('unmount');
+    };
+  }, [impressionGate]);
+
+  useEffect(() => {
+    if (
+      disabled ||
+      !sdkReady ||
+      !isFocused ||
+      !nativeMounted ||
+      keyboardOpen
+    ) {
+      return;
+    }
+    if (!sessionRef.current.canStartLoad()) {
+      return;
+    }
+    if (!sessionRef.current.markLoadStarted()) {
+      return;
+    }
+    const key = sessionRef.current.getRequestKey();
+    if (requestedKeyRef.current === key) {
+      return;
+    }
+    requestedKeyRef.current = key;
+    const generation = instanceGenRef.current;
+    let cancelled = false;
+    Analytics.bannerRequested({
+      placement,
+      outcome: 'app_request',
+    });
+    void BannerAdSize.stickySize(bannerWidth)
+      .then((sticky) => {
+        if (
+          cancelled ||
+          sessionRef.current.isDisposed() ||
+          generation !== instanceGenRef.current
+        ) {
+          return;
+        }
+        setSize(sticky);
+        setRequestKey(key);
+      })
+      .catch((error: unknown) => {
+        if (
+          cancelled ||
+          sessionRef.current.isDisposed() ||
+          generation !== instanceGenRef.current
+        ) {
+          return;
+        }
+        sessionRef.current.markLoadFailed();
+        setFailed(true);
+        setSize(null);
+        Analytics.bannerLoadFailed({
+          placement,
+          error_category: normalizeAdErrorBucket(error),
+          outcome: 'size_failed',
+        });
+        scheduleBoundedRetry();
+      });
     return () => {
       cancelled = true;
     };
-  }, [bannerWidth, adUnitId]);
-
-  const handleFailed = useCallback(() => {
-    setFailed(true);
-    setLoaded(false);
-  }, []);
+  }, [
+    bannerWidth,
+    disabled,
+    isFocused,
+    keyboardOpen,
+    nativeMounted,
+    placement,
+    requestKey,
+    scheduleBoundedRetry,
+    sdkReady,
+  ]);
 
   const handleLoaded = useCallback(() => {
+    sessionRef.current.markLoadSucceeded();
+    retryRef.current.resetAttempts();
     setLoaded(true);
-  }, []);
+    setFailed(false);
+    Analytics.bannerLoaded({
+      placement,
+      outcome: 'loaded',
+    });
+  }, [placement]);
 
-  if (disabled || failed || keyboardOpen || !size) {
+  const handleFailed = useCallback(
+    (event: unknown) => {
+      sessionRef.current.markLoadFailed();
+      setFailed(true);
+      setLoaded(false);
+      Analytics.bannerLoadFailed({
+        placement,
+        error_category: normalizeAdErrorBucket(event),
+        outcome: 'load_failed',
+      });
+      scheduleBoundedRetry();
+    },
+    [placement, scheduleBoundedRetry]
+  );
+
+  const handleImpression = useCallback(() => {
+    Analytics.bannerImpression({
+      placement,
+      outcome: 'impressed',
+    });
+  }, [placement]);
+
+  if (
+    disabled ||
+    !sdkReady ||
+    !isFocused ||
+    !nativeMounted ||
+    failed ||
+    keyboardOpen ||
+    !size
+  ) {
     return null;
   }
 
@@ -90,14 +300,53 @@ export function AppBanner({ placement, disabled = false }: AppBannerProps) {
       style={[styles.wrap, !loaded && styles.collapsedPending]}
       pointerEvents={loaded ? 'auto' : 'none'}
     >
-      <BannerView
+      <OwnedBannerView
+        gate={impressionGate}
+        requestKey={requestKey}
+        key={`banner-${placement}-${requestKey}`}
         size={size}
         adRequest={{ adUnitId }}
         onAdLoaded={handleLoaded}
         onAdFailedToLoad={handleFailed}
+        onAdImpression={handleImpression}
         style={styles.banner}
       />
     </View>
+  );
+}
+
+function OwnedBannerView({
+  gate,
+  requestKey,
+  onAdLoaded,
+  onAdFailedToLoad,
+  onAdImpression,
+  ...props
+}: {
+  gate: BannerImpressionGate;
+  requestKey: number;
+  size: BannerAdSize;
+  adRequest: { adUnitId: string };
+  style: object;
+  onAdLoaded: () => void;
+  onAdFailedToLoad: (event: unknown) => void;
+  onAdImpression: () => void;
+}) {
+  const [owner] = useState(() => gate.createOwner(requestKey));
+  useEffect(() => () => gate.releaseOwner(owner), [gate, owner]);
+  return (
+    <BannerView
+      {...props}
+      onAdLoaded={() => {
+        if (gate.onLoaded(owner)) onAdLoaded();
+      }}
+      onAdFailedToLoad={(event) => {
+        if (gate.onFailed(owner)) onAdFailedToLoad(event);
+      }}
+      onAdImpression={() => {
+        if (gate.onImpression(owner)) onAdImpression();
+      }}
+    />
   );
 }
 
@@ -109,7 +358,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 4,
   },
-  /** Avoid a large blank hole while the ad is still loading. */
   collapsedPending: {
     height: 0,
     overflow: 'hidden',

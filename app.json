@@ -35,7 +35,9 @@
       "@config-plugins/react-native-pdf",
       "@config-plugins/react-native-blob-util",
       "./plugins/withRemoveSystemAlertWindow.js",
-      "./plugins/withVyazalnyaReleaseSigning.js"
+      "./plugins/withVyazalnyaReleaseSigning.js",
+      "./plugins/withYandexAdsMavenRepo.js",
+      "./plugins/withYandexAdsManualInit.js"
     ],
     "experiments": {
       "typedRoutes": true

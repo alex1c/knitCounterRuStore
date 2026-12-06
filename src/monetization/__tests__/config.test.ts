@@ -13,6 +13,7 @@ import {
 import { isMonetizationSettingsKey } from '@/monetization/MonetizationSettings';
 import { __testBuckets } from '@/services/AnalyticsService';
 import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
+import { CriticalOperationGate } from '@/monetization/CriticalOperationGate';
 
 describe('monetization production IDs', () => {
   it('maps banner placements to production units', () => {
@@ -32,10 +33,10 @@ describe('monetization production IDs', () => {
     }
   });
 
-  it('uses the initial interstitial policy values', () => {
-    expect(INTERSTITIAL_POLICY.minAppSessions).toBe(3);
-    expect(INTERSTITIAL_POLICY.maxPerSession).toBe(1);
-    expect(INTERSTITIAL_POLICY.cooldownMs).toBe(6 * 60 * 60 * 1000);
+  it('uses the Phase R1 interstitial policy values', () => {
+    expect(INTERSTITIAL_POLICY.minAppSessions).toBe(2);
+    expect(INTERSTITIAL_POLICY.maxPerSession).toBe(2);
+    expect(INTERSTITIAL_POLICY.cooldownMs).toBe(90 * 1000);
     expect(INTERSTITIAL_POLICY.calculatorTriggerCount).toBe(3);
   });
 });
@@ -79,5 +80,14 @@ describe('active knitting interstitial gate', () => {
       throw new Error('db unavailable');
     });
     expect(KnittingActivityGate.isBlocked()).toBe(true);
+  });
+
+  it('blocks interstitial during backup or import', () => {
+    CriticalOperationGate.setBackupBusy(true);
+    expect(KnittingActivityGate.isBlocked()).toBe(true);
+    CriticalOperationGate.setBackupBusy(false);
+    CriticalOperationGate.setImportBusy(true);
+    expect(KnittingActivityGate.isBlocked()).toBe(true);
+    CriticalOperationGate.resetForTests();
   });
 });

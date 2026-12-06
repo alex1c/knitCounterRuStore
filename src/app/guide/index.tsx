@@ -4,18 +4,23 @@
 
 import { Ionicons } from '@expo/vector-icons'
 import { type Href, router } from 'expo-router'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { Card } from '@/components/ui/Card'
 import { Screen } from '@/components/ui/Screen'
 import { GUIDE_SECTIONS } from '@/guide/sections'
+import { noteGuideOpened } from '@/services/UsageAnalytics'
 import { colors, spacing, typography } from '@/theme/tokens'
 
 const GUIDE_INTRO =
 	'Вязальня помогает вести проекты, не сбиваться со счёта рядов, хранить пряжу и схемы, делать расчёты и сохранять историю работы.'
 
 export default function GuideIndexScreen() {
+	useEffect(() => {
+		noteGuideOpened()
+	}, [])
+
 	return (
 		<Screen scroll banner="yarn">
 			<Text style={styles.title}>Как пользоваться Вязальней</Text>

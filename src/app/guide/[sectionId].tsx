@@ -3,12 +3,13 @@
  */
 
 import { Stack, useLocalSearchParams } from 'expo-router'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { Screen } from '@/components/ui/Screen'
 import { GuideBlocks } from '@/guide/GuideBlocks'
 import { getGuideSection } from '@/guide/sections'
+import { noteGuideSectionOpened } from '@/services/UsageAnalytics'
 import { colors, spacing, typography } from '@/theme/tokens'
 
 export default function GuideSectionScreen() {
@@ -17,6 +18,12 @@ export default function GuideSectionScreen() {
 		? params.sectionId[0]
 		: params.sectionId
 	const section = rawId ? getGuideSection(rawId) : undefined
+
+	useEffect(() => {
+		if (section) {
+			noteGuideSectionOpened()
+		}
+	}, [section])
 
 	if (!section) {
 		return (

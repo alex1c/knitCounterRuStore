@@ -8,6 +8,7 @@ import {
   bindMonetizationSettings,
   incrementAppSessionCount,
 } from '@/monetization/MonetizationSettings';
+import { bindUsageAnalytics } from '@/services/UsageAnalytics';
 import type { SettingsRepository } from '@/repositories/SettingsRepository';
 import type { KnittingSessionRepository } from '@/repositories/KnittingSessionRepository';
 import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
@@ -23,6 +24,7 @@ export async function bootstrapMonetization(
   bootstrapped = true;
 
   bindMonetizationSettings(settingsRepository);
+  bindUsageAnalytics(settingsRepository);
   KnittingActivityGate.bindPersistedTimerCheck(() =>
     knittingSessionRepository.hasAnyActiveSession()
   );

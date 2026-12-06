@@ -1,201 +1,271 @@
 /**
- * Central interstitial loader + eligibility policy.
+ * Central interstitial policy + natural-leave presentation.
  *
- * Policy (initial release):
- * - min 3 app sessions
- * - max 1 interstitial per app session
- * - 6 hour cooldown
- * - calculator: after 3rd successful calculation (once per opportunity)
- * - blocked while knitting timer / knit screen active
- * - no startup interstitial
+ * Policy (Phase R1):
+ * - first cold launch never shows interstitial
+ * - min 2 app sessions
+ * - max 2 interstitials per app session
+ * - 90 second cooldown
+ * - calculator: after 3rd successful calculation, only on leaving the calculator
+ * - blocked while knitting, import, backup, or restore is active
+ * - no startup interstitial; user navigation never waits on network load
  */
 
-import {
-  InterstitialAd,
-  InterstitialAdLoader,
-  MobileAds,
-} from 'yandex-mobile-ads';
-
+import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
 import {
   INTERSTITIAL_POLICY,
-  resolveInterstitialUnitId,
 } from '@/monetization/config';
-import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
+import {
+  evaluateInterstitialEligibility,
+  type InterstitialTrigger,
+} from '@/monetization/interstitialPolicy';
 import {
   getAppSessionCount,
   getLastInterstitialAt,
   setLastInterstitialAt,
 } from '@/monetization/MonetizationSettings';
+import {
+  initializeYandexAds,
+} from '@/monetization/ads/yandexAdsNative';
+import {
+  isInterstitialReady,
+  isInterstitialShowUnsafe,
+  preloadInterstitialAd,
+  presentReadyInterstitial,
+  setInterstitialAppActive,
+  setInterstitialRuntimeReady,
+} from '@/monetization/ads/interstitialReadyStore';
 import { Analytics } from '@/services/AnalyticsService';
 
-type TriggerReason = 'calculator' | 'statistics_leave' | 'project_milestone';
+type LegacyTrigger = InterstitialTrigger | 'calculator' | 'statistics_leave' | 'project_milestone';
 
 let sdkReady = false;
-let loader: InterstitialAdLoader | null = null;
-let readyAd: InterstitialAd | null = null;
-let loading = false;
-let shownThisSession = false;
-/** Reserved synchronously before show() so concurrent triggers cannot double-show. */
-let showInFlight = false;
-/** Successful calculations in this process. */
+let shownThisSession = 0;
 let successfulCalculations = 0;
-/**
- * When true, calculator trigger already attempted (success or fail-to-show).
- * Prevents auto-retry on calculation 4+ solely because ad was not ready at 3.
- */
-let calculatorTriggerConsumed = false;
+let calculatorOpportunityPending = false;
+let milestoneOpportunityPending = false;
 let sessionCountCached = 0;
+let appActive = true;
+
+async function persistCooldownIfNeeded(): Promise<void> {
+  try {
+    await setLastInterstitialAt(new Date().toISOString());
+  } catch {
+    // Settings may be unbound in unit tests
+  }
+}
+
+async function readEligibilityInput(trigger: InterstitialTrigger) {
+  let last: number | null = null;
+  try {
+    last = await getLastInterstitialAt();
+  } catch {
+    last = null;
+  }
+  const sessions =
+    sessionCountCached > 0 ? sessionCountCached : await getAppSessionCount().catch(() => 0);
+  return {
+    trigger,
+    sessionCount: sessions,
+    shownThisSession,
+    lastInterstitialAt: last,
+    sdkReady,
+    showInProgress: isInterstitialShowUnsafe(),
+    appActive,
+    protectedFlow: KnittingActivityGate.isBlocked(),
+    adReady: isInterstitialReady(),
+  };
+}
 
 export const InterstitialAdService = {
   /** Call after DB is ready — initializes Yandex Ads and preloads quietly. */
   async bootstrap(sessionCount: number): Promise<void> {
     sessionCountCached = sessionCount;
-    try {
-      await MobileAds.initialize();
-      sdkReady = true;
-    } catch {
-      sdkReady = false;
-      return;
-    }
-    // Defer preload so first paint is not blocked
+    const ready = await initializeYandexAds();
+    sdkReady = ready;
+    setInterstitialRuntimeReady(ready);
+    if (!ready) return;
     setTimeout(() => {
-      void InterstitialAdService.preload();
+      preloadInterstitialAd();
     }, 2500);
+  },
+
+  isSdkReady(): boolean {
+    return sdkReady;
   },
 
   getSuccessfulCalculationCount(): number {
     return successfulCalculations;
   },
 
-  /** Records a successful calculation and maybe shows interstitial. */
+  setAppActive(active: boolean): void {
+    appActive = active;
+    setInterstitialAppActive(active);
+  },
+
+  /**
+   * Records a successful calculation.
+   * Presentation is deferred to calculator_leave — never interrupts input.
+   */
   async onSuccessfulCalculation(): Promise<void> {
     successfulCalculations += 1;
-    if (
-      successfulCalculations === INTERSTITIAL_POLICY.calculatorTriggerCount &&
-      !calculatorTriggerConsumed
-    ) {
-      calculatorTriggerConsumed = true;
-      await InterstitialAdService.tryShow('calculator');
+    if (successfulCalculations >= INTERSTITIAL_POLICY.calculatorTriggerCount) {
+      calculatorOpportunityPending = true;
     }
   },
 
-  /** Optional: leaving statistics screen. */
+  /** Natural leave from a calculator screen. */
+  async onCalculatorLeave(): Promise<void> {
+    if (!calculatorOpportunityPending) return;
+    calculatorOpportunityPending = false;
+    await InterstitialAdService.tryShow('calculator_leave');
+  },
+
+  /** Natural leave from statistics. */
   async onStatisticsLeave(): Promise<void> {
     await InterstitialAdService.tryShow('statistics_leave');
   },
 
-  /** Optional: project created or marked finished. */
-  async onProjectMilestone(): Promise<void> {
-    await InterstitialAdService.tryShow('project_milestone');
+  /** Marks a create/complete milestone; presentation waits for a later leave. */
+  markProjectMilestone(): void {
+    milestoneOpportunityPending = true;
   },
 
-  async tryShow(_reason: TriggerReason): Promise<boolean> {
-    if (showInFlight) return false;
-    if (!(await InterstitialAdService.isEligible())) {
+  /** Legacy hook kept for ProjectService — does not show immediately. */
+  async onProjectMilestone(): Promise<void> {
+    InterstitialAdService.markProjectMilestone();
+  },
+
+  /** Natural leave after a project create/complete milestone. */
+  async onProjectMilestoneLeave(): Promise<void> {
+    if (!milestoneOpportunityPending) return;
+    milestoneOpportunityPending = false;
+    await InterstitialAdService.tryShow('project_milestone_leave');
+  },
+
+  /** Natural leave from the knitting screen after the user finished interacting. */
+  async onKnitLeave(): Promise<void> {
+    await InterstitialAdService.tryShow('knit_leave');
+  },
+
+  async tryShow(reason: LegacyTrigger): Promise<boolean> {
+    const trigger: InterstitialTrigger | string =
+      reason === 'calculator'
+        ? 'calculator_leave'
+        : reason === 'project_milestone'
+          ? 'project_milestone_leave'
+          : reason;
+
+    if (isInterstitialShowUnsafe()) {
+      Analytics.interstitialSkipped({
+        trigger,
+        reason: 'SHOW_IN_PROGRESS',
+      });
       return false;
     }
-    // Re-check after async eligibility: another trigger may have reserved the ad.
-    if (showInFlight || shownThisSession) return false;
-    if (!readyAd) {
-      void InterstitialAdService.preload();
-      return false;
-    }
 
-    const ad = readyAd;
-    readyAd = null;
-    showInFlight = true;
-
-    return await new Promise<boolean>((resolve) => {
-      let finished = false;
-      const finish = (ok: boolean) => {
-        if (finished) return;
-        finished = true;
-        showInFlight = false;
-        resolve(ok);
-      };
-
-      ad.onAdShown = () => {
-        shownThisSession = true;
-        void setLastInterstitialAt(new Date().toISOString());
-        Analytics.adInterstitialShown();
-      };
-      ad.onAdFailedToShow = () => {
-        Analytics.adInterstitialFailed();
-        finish(false);
-        void InterstitialAdService.preload();
-      };
-      ad.onAdDismissed = () => {
-        finish(true);
-        void InterstitialAdService.preload();
-      };
-
-      try {
-        ad.show();
-      } catch {
-        Analytics.adInterstitialFailed();
-        finish(false);
+    const decision = evaluateInterstitialEligibility(
+      await readEligibilityInput(trigger as InterstitialTrigger)
+    );
+    if (!decision.allowed) {
+      Analytics.interstitialSkipped({
+        trigger,
+        reason: decision.reason,
+      });
+      if (decision.reason === 'AD_NOT_READY') {
+        preloadInterstitialAd();
       }
+      return false;
+    }
+
+    const present = await presentReadyInterstitial({
+      trigger,
+      isOpportunityLive: () => appActive && !KnittingActivityGate.isBlocked(),
+      finalEligibility: () => {
+        const live = evaluateInterstitialEligibility({
+          trigger: trigger as InterstitialTrigger,
+          sessionCount: sessionCountCached,
+          shownThisSession,
+          lastInterstitialAt: null,
+          sdkReady,
+          showInProgress: false,
+          appActive,
+          protectedFlow: KnittingActivityGate.isBlocked(),
+          adReady: true,
+        });
+        if (!live.allowed && live.reason !== 'AD_NOT_READY') {
+          return { allowed: false, reason: live.reason };
+        }
+        if (!appActive || KnittingActivityGate.isBlocked()) {
+          return { allowed: false, reason: 'PROTECTED_FLOW' };
+        }
+        return { allowed: true };
+      },
     });
+
+    if (present.kind === 'completed' || present.kind === 'fullscreen_unknown') {
+      shownThisSession += 1;
+      await persistCooldownIfNeeded();
+      return present.kind === 'completed';
+    }
+    return false;
   },
 
   async isEligible(): Promise<boolean> {
     try {
-      if (shownThisSession) return false;
-      if (KnittingActivityGate.isBlocked()) return false;
-
-      const sessions =
-        sessionCountCached > 0
-          ? sessionCountCached
-          : await getAppSessionCount();
-      if (sessions < INTERSTITIAL_POLICY.minAppSessions) return false;
-
-      const last = await getLastInterstitialAt();
-      if (last != null) {
-        const elapsed = Date.now() - last;
-        if (elapsed < INTERSTITIAL_POLICY.cooldownMs) return false;
-      }
-
-      return true;
+      const decision = evaluateInterstitialEligibility(
+        await readEligibilityInput('statistics_leave')
+      );
+      return decision.allowed;
     } catch {
-      // Settings may be unbound in unit tests / early boot
       return false;
     }
   },
 
   async preload(): Promise<void> {
-    if (!sdkReady || loading || readyAd) return;
-    loading = true;
-    try {
-      if (!loader) {
-        loader = await InterstitialAdLoader.create();
-      }
-      if (!loader) return;
-      const unitId = resolveInterstitialUnitId();
-      const ad = await loader.loadAd({ adUnitId: unitId });
-      if (ad) {
-        readyAd = ad;
-      }
-    } catch {
-      // Unavailable — skip quietly; no aggressive retry loop
-    } finally {
-      loading = false;
-    }
+    preloadInterstitialAd();
   },
 
   /** Dev/test helper — does not weaken release eligibility checks. */
   __devForceEligibilityState(partial: {
     sessionCount?: number;
-    shownThisSession?: boolean;
+    shownThisSession?: number | boolean;
     successfulCalculations?: number;
     calculatorTriggerConsumed?: boolean;
+    sdkReady?: boolean;
+    appActive?: boolean;
   }): void {
-    if (!__DEV__) return;
+    if (!__DEV__ && process.env.NODE_ENV !== 'test') return;
     if (partial.sessionCount != null) sessionCountCached = partial.sessionCount;
-    if (partial.shownThisSession != null)
+    if (typeof partial.shownThisSession === 'number') {
       shownThisSession = partial.shownThisSession;
-    if (partial.successfulCalculations != null)
+    } else if (partial.shownThisSession === true) {
+      shownThisSession = INTERSTITIAL_POLICY.maxPerSession;
+    } else if (partial.shownThisSession === false) {
+      shownThisSession = 0;
+    }
+    if (partial.successfulCalculations != null) {
       successfulCalculations = partial.successfulCalculations;
-    if (partial.calculatorTriggerConsumed != null)
-      calculatorTriggerConsumed = partial.calculatorTriggerConsumed;
+    }
+    if (partial.calculatorTriggerConsumed != null) {
+      calculatorOpportunityPending = !partial.calculatorTriggerConsumed;
+    }
+    if (partial.sdkReady != null) {
+      sdkReady = partial.sdkReady;
+      setInterstitialRuntimeReady(partial.sdkReady);
+    }
+    if (partial.appActive != null) {
+      appActive = partial.appActive;
+    }
+  },
+
+  __resetForTests(): void {
+    sdkReady = false;
+    shownThisSession = 0;
+    successfulCalculations = 0;
+    calculatorOpportunityPending = false;
+    milestoneOpportunityPending = false;
+    sessionCountCached = 0;
+    appActive = true;
   },
 };

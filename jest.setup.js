@@ -11,10 +11,15 @@ jest.mock('@appmetrica/react-native-analytics', () => ({
 }));
 
 jest.mock('yandex-mobile-ads', () => ({
-  MobileAds: { initialize: jest.fn(async () => undefined) },
+  MobileAds: {
+    initialize: jest.fn(async () => undefined),
+    setUserConsent: jest.fn(),
+    setLocationConsent: jest.fn(),
+  },
   InterstitialAdLoader: {
     create: jest.fn(async () => ({
       loadAd: jest.fn(async () => null),
+      cancelLoading: jest.fn(async () => undefined),
     })),
   },
   InterstitialAd: {},
