@@ -17,6 +17,8 @@ import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 
+import { APP_VERSION_NAME } from '@/release/version';
+
 import type { SqlDatabase } from '@/db/types';
 import {
   DATA_ENTRY,
@@ -65,7 +67,7 @@ async function loadSharing(): Promise<typeof import('expo-sharing')> {
 }
 
 function appVersion(): string {
-  return Constants.expoConfig?.version ?? '1.0.0';
+  return Constants.expoConfig?.version ?? APP_VERSION_NAME;
 }
 
 function extensionFromRow(row: Record<string, unknown>): string {

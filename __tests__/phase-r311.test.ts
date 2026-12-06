@@ -5,6 +5,11 @@
 
 import initSqlJs from 'sql.js';
 
+import appJson from '../app.json';
+import {
+  BACKUP_FORMAT_VERSION,
+  SUPPORTED_SCHEMA_VERSION,
+} from '@/backup/constants';
 import {
   failQuickStart,
   finishQuickStartNavigation,
@@ -29,7 +34,9 @@ import {
 import { createDatabaseFromClient } from '@/db/database';
 import { createSqlJsAdapter } from '@/db/sqlJsAdapter';
 import type { SqlDatabase } from '@/db/types';
+import { CURRENT_SCHEMA_VERSION } from '@/db/migrations';
 import {
+  ANDROID_APPLICATION_ID,
   APP_VERSION_NAME,
   PUBLISHED_VERSION_CODE,
   RELEASE_VERSION_CODE,
@@ -324,7 +331,22 @@ describe('R3.1.1 privacy link and version', () => {
 
   it('prepares 1.1.0 with versionCode after the published 1.0.0 / v1 build', () => {
     expect(APP_VERSION_NAME).toBe('1.1.0');
+    expect(ANDROID_APPLICATION_ID).toBe('com.calculatorplatform.knitcounter');
     expect(PUBLISHED_VERSION_CODE).toBe(1);
     expect(RELEASE_VERSION_CODE).toBe(2);
+  });
+
+  it('keeps app.json native identity aligned for the next prebuild', () => {
+    expect(appJson.expo.version).toBe(APP_VERSION_NAME);
+    expect(appJson.expo.android.version).toBe(APP_VERSION_NAME);
+    expect(appJson.expo.android.versionCode).toBe(RELEASE_VERSION_CODE);
+    expect(appJson.expo.android.package).toBe(ANDROID_APPLICATION_ID);
+    expect(RELEASE_VERSION_CODE).toBeGreaterThan(PUBLISHED_VERSION_CODE);
+  });
+
+  it('keeps backup format and schema compatible with the published 1.0.0 data', () => {
+    expect(BACKUP_FORMAT_VERSION).toBe(1);
+    expect(CURRENT_SCHEMA_VERSION).toBe(6);
+    expect(SUPPORTED_SCHEMA_VERSION).toBe(CURRENT_SCHEMA_VERSION);
   });
 });
