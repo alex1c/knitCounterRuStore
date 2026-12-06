@@ -12,11 +12,31 @@ export const APPMETRICA_API_KEY = '88e67439-1cd0-4a11-86d4-801bb1abf30a';
 /** Yandex Advertising Network application id (informational). */
 export const YANDEX_APP_ID = '19973799';
 
-/** Banner placement groups → production unit IDs. */
+/**
+ * Banner placement groups → production unit IDs.
+ * Knit and document viewers reuse the projects unit until dedicated blocks exist.
+ */
 export const BANNER_PLACEMENTS = {
   projects: 'R-M-19973799-1',
   yarn: 'R-M-19973799-2',
   calculators: 'R-M-19973799-3',
+  knitting: 'R-M-19973799-1',
+  documents: 'R-M-19973799-1',
+} as const;
+
+/** Knit-screen sticky banner. Enabled by default; layout reserves the slot. */
+export const KNIT_SCREEN_BANNER_ENABLED = true;
+
+/** Pattern/document viewer sticky banner. Enabled by default. */
+export const DOCUMENT_VIEWER_BANNER_ENABLED = true;
+
+/**
+ * Proposed dedicated production units for the longest-lived surfaces.
+ * Not wired until the cabinet creates the blocks.
+ */
+export const PROPOSED_BANNER_UNITS = {
+  knitting: 'R-M-19973799-5',
+  documents: 'R-M-19973799-6',
 } as const;
 
 export type BannerPlacement = keyof typeof BANNER_PLACEMENTS;

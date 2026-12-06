@@ -3,8 +3,8 @@
  */
 
 import { Ionicons } from '@expo/vector-icons';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useState } from 'react';
 import {
   Alert,
   Modal,
@@ -66,13 +66,12 @@ export default function ProjectDetailScreen() {
   const showPrompt = (state: PromptState) => setPrompt(state);
   const closePrompt = () => setPrompt(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        void InterstitialAdService.onProjectMilestoneLeave();
-      };
-    }, [])
-  );
+  React.useEffect(() => {
+    return () => {
+      void InterstitialAdService.onProjectMilestoneLeave();
+      void InterstitialAdService.onProjectLeave();
+    };
+  }, []);
 
   if (loading || !detail) {
     return (

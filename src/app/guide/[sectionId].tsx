@@ -27,7 +27,7 @@ export default function GuideSectionScreen() {
 
 	if (!section) {
 		return (
-			<Screen scroll banner="yarn">
+			<Screen scroll>
 				<Stack.Screen options={{ title: 'Раздел' }} />
 				<Text style={styles.title}>Раздел не найден</Text>
 				<Text style={styles.body}>
@@ -39,7 +39,7 @@ export default function GuideSectionScreen() {
 	}
 
 	return (
-		<Screen scroll banner="yarn">
+		<Screen scroll>
 			<Stack.Screen options={{ title: section.title }} />
 			<View style={styles.content}>
 				<Text style={styles.title}>{section.heading}</Text>

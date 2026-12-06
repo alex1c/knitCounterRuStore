@@ -147,7 +147,7 @@ export default function RuleFormScreen() {
   };
 
   return (
-    <Screen>
+    <Screen banner="projects">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}

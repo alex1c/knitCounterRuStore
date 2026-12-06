@@ -22,7 +22,7 @@ export default function GuideIndexScreen() {
 	}, [])
 
 	return (
-		<Screen scroll banner="yarn">
+		<Screen scroll>
 			<Text style={styles.title}>Как пользоваться Вязальней</Text>
 			<Text style={styles.intro}>{GUIDE_INTRO}</Text>
 

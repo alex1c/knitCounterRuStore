@@ -216,7 +216,7 @@ export default function BackupScreen() {
   };
 
   return (
-    <Screen scroll={false} banner="yarn">
+    <Screen scroll={false}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>Резервная копия</Text>
         <Text style={styles.hint}>

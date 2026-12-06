@@ -4,9 +4,12 @@
 
 import {
   BANNER_PLACEMENTS,
+  DOCUMENT_VIEWER_BANNER_ENABLED,
   FORBIDDEN_DEMO_AD_UNIT_IDS,
   INTERSTITIAL_AD_UNIT_ID,
   INTERSTITIAL_POLICY,
+  KNIT_SCREEN_BANNER_ENABLED,
+  PROPOSED_BANNER_UNITS,
   resolveBannerUnitId,
   resolveInterstitialUnitId,
 } from '@/monetization/config';
@@ -20,7 +23,16 @@ describe('monetization production IDs', () => {
     expect(resolveBannerUnitId('projects')).toBe('R-M-19973799-1');
     expect(resolveBannerUnitId('yarn')).toBe('R-M-19973799-2');
     expect(resolveBannerUnitId('calculators')).toBe('R-M-19973799-3');
+    expect(resolveBannerUnitId('knitting')).toBe('R-M-19973799-1');
+    expect(resolveBannerUnitId('documents')).toBe('R-M-19973799-1');
     expect(resolveInterstitialUnitId()).toBe('R-M-19973799-4');
+  });
+
+  it('keeps knit and document banners enabled by default', () => {
+    expect(KNIT_SCREEN_BANNER_ENABLED).toBe(true);
+    expect(DOCUMENT_VIEWER_BANNER_ENABLED).toBe(true);
+    expect(PROPOSED_BANNER_UNITS.knitting).toBe('R-M-19973799-5');
+    expect(PROPOSED_BANNER_UNITS.documents).toBe('R-M-19973799-6');
   });
 
   it('does not use known demo unit IDs', () => {

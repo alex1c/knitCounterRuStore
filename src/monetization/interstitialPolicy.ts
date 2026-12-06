@@ -9,6 +9,8 @@ export type InterstitialTrigger =
   | 'calculator_leave'
   | 'statistics_leave'
   | 'project_milestone_leave'
+  | 'project_leave'
+  | 'document_leave'
   | 'knit_leave';
 
 export type InterstitialSkipReason =
@@ -31,6 +33,8 @@ const PRIMARY_TRIGGERS: ReadonlySet<InterstitialTrigger> = new Set([
   'calculator_leave',
   'statistics_leave',
   'project_milestone_leave',
+  'project_leave',
+  'document_leave',
   'knit_leave',
 ]);
 

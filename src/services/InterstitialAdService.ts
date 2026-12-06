@@ -148,6 +148,16 @@ export const InterstitialAdService = {
     await InterstitialAdService.tryShow('knit_leave');
   },
 
+  /** Natural leave from project details back to the list. */
+  async onProjectLeave(): Promise<void> {
+    await InterstitialAdService.tryShow('project_leave');
+  },
+
+  /** Natural leave from the pattern / document viewer. */
+  async onDocumentLeave(): Promise<void> {
+    await InterstitialAdService.tryShow('document_leave');
+  },
+
   async tryShow(reason: LegacyTrigger): Promise<boolean> {
     const trigger: InterstitialTrigger | string =
       reason === 'calculator'

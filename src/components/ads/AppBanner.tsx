@@ -34,12 +34,21 @@ import { InterstitialAdService } from '@/services/InterstitialAdService';
 type AppBannerProps = {
   placement: BannerPlacement;
   disabled?: boolean;
+  /**
+   * Keep a reserved footer height while the ad loads so nearby controls
+   * do not jump. Used on dense work surfaces such as knitting.
+   */
+  reserveSlot?: boolean;
 };
 
 /**
  * One banner per focused screen. Prefer layout flow (footer) over overlay.
  */
-export function AppBanner({ placement, disabled = false }: AppBannerProps) {
+export function AppBanner({
+  placement,
+  disabled = false,
+  reserveSlot = false,
+}: AppBannerProps) {
   const { width } = useWindowDimensions();
   const isFocused = useIsFocused();
   const [retry] = useState(() => getBannerPlacementRetryScheduler(placement));
@@ -289,15 +298,22 @@ export function AppBanner({ placement, disabled = false }: AppBannerProps) {
     !isFocused ||
     !nativeMounted ||
     failed ||
-    keyboardOpen ||
-    !size
+    keyboardOpen
   ) {
     return null;
   }
 
+  if (!size) {
+    return reserveSlot ? <View style={styles.reserved} pointerEvents="none" /> : null;
+  }
+
   return (
     <View
-      style={[styles.wrap, !loaded && styles.collapsedPending]}
+      style={[
+        styles.wrap,
+        reserveSlot && styles.reserved,
+        !loaded && !reserveSlot && styles.collapsedPending,
+      ]}
       pointerEvents={loaded ? 'auto' : 'none'}
     >
       <OwnedBannerView
@@ -363,6 +379,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingTop: 0,
     paddingBottom: 0,
+  },
+  reserved: {
+    minHeight: 62,
+    width: '100%',
   },
   banner: {
     alignSelf: 'center',

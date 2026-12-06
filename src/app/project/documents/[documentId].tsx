@@ -4,7 +4,7 @@
 
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Image,
   Pressable,
@@ -15,9 +15,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppBanner } from '@/components/ads/AppBanner';
 import { Button } from '@/components/ui/Button';
 import { LocalPdfViewer } from '@/components/documents/LocalPdfViewer';
+import { DOCUMENT_VIEWER_BANNER_ENABLED } from '@/monetization/config';
 import { useDatabase } from '@/providers/DatabaseProvider';
+import { InterstitialAdService } from '@/services/InterstitialAdService';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function ProjectDocumentViewerScreen() {
@@ -28,6 +31,12 @@ export default function ProjectDocumentViewerScreen() {
   const insets = useSafeAreaInsets();
   const { projectDocumentService } = useDatabase();
   const [missingFile, setMissingFile] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      void InterstitialAdService.onDocumentLeave();
+    };
+  }, []);
 
   const document = useMemo(() => {
     if (!documentId || !projectId || !projectDocumentService) return null;
@@ -92,17 +101,27 @@ export default function ProjectDocumentViewerScreen() {
         </Text>
       </View>
 
-      {document.type === 'pdf' ? (
-        <LocalPdfViewer fileUri={document.fileUri} onLoadError={() => setMissingFile(true)} />
+      <View style={styles.viewer}>
+        {document.type === 'pdf' ? (
+          <LocalPdfViewer fileUri={document.fileUri} onLoadError={() => setMissingFile(true)} />
+        ) : (
+          <ScrollView contentContainerStyle={styles.imageScroll}>
+            <Image
+              source={{ uri: document.fileUri }}
+              style={styles.image}
+              resizeMode="contain"
+              accessibilityLabel={document.title}
+            />
+          </ScrollView>
+        )}
+      </View>
+
+      {DOCUMENT_VIEWER_BANNER_ENABLED ? (
+        <View style={[styles.bannerSlot, { paddingBottom: insets.bottom }]}>
+          <AppBanner placement="documents" reserveSlot />
+        </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.imageScroll}>
-          <Image
-            source={{ uri: document.fileUri }}
-            style={styles.image}
-            resizeMode="contain"
-            accessibilityLabel={document.title}
-          />
-        </ScrollView>
+        <View style={{ paddingBottom: insets.bottom }} />
       )}
     </View>
   );
@@ -123,6 +142,10 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   viewer: { flex: 1, backgroundColor: colors.surface },
+  bannerSlot: {
+    width: '100%',
+    backgroundColor: colors.background,
+  },
   imageScroll: {
     flexGrow: 1,
     justifyContent: 'center',

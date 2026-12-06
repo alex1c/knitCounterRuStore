@@ -25,6 +25,8 @@ type ScreenProps = {
   contentStyle?: StyleProp<ViewStyle>;
   /** At most one banner; omit on ad-free screens. */
   banner?: BannerPlacement;
+  /** Reserve banner height before load so work controls do not jump. */
+  reserveBannerSlot?: boolean;
 };
 
 /** Standard screen container with safe-area insets and consistent horizontal padding. */
@@ -34,6 +36,7 @@ export function Screen({
   style,
   contentStyle,
   banner,
+  reserveBannerSlot = false,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const segments = useSegments();
@@ -59,7 +62,9 @@ export function Screen({
       edges={['top', 'left', 'right']}
     >
       {body}
-      {banner ? <AppBanner placement={banner} /> : null}
+      {banner ? (
+        <AppBanner placement={banner} reserveSlot={reserveBannerSlot} />
+      ) : null}
     </SafeAreaView>
   );
 }

@@ -25,6 +25,15 @@ describe('interstitial policy R1', () => {
 
   it('allows a natural leave from session 2 when the ad is ready', () => {
     expect(evaluateInterstitialEligibility(base)).toEqual({ allowed: true });
+    expect(
+      evaluateInterstitialEligibility({ ...base, trigger: 'project_leave' })
+    ).toEqual({ allowed: true });
+    expect(
+      evaluateInterstitialEligibility({ ...base, trigger: 'document_leave' })
+    ).toEqual({ allowed: true });
+    expect(
+      evaluateInterstitialEligibility({ ...base, trigger: 'calculator_leave' })
+    ).toEqual({ allowed: true });
   });
 
   it('enforces the 90s cooldown and session cap of 2', () => {

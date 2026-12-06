@@ -16,10 +16,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppBanner } from '@/components/ads/AppBanner';
 import { RowRuleBanner } from '@/components/knitting/RowRuleBanner';
 import { KnittingDocumentPickerModal } from '@/components/knitting/KnittingDocumentPickerModal';
 import type { Counter, KnittingSession, ProjectDocument } from '@/domain/types';
 import { useProjectDetail } from '@/hooks/useProjectDetail';
+import { KNIT_SCREEN_BANNER_ENABLED } from '@/monetization/config';
 import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import {
@@ -142,10 +144,16 @@ export default function KnittingScreen() {
       KnittingActivityGate.setOnKnitScreen(true);
       return () => {
         KnittingActivityGate.setOnKnitScreen(false);
-        void InterstitialAdService.onKnitLeave();
       };
     }, [])
   );
+
+  useEffect(() => {
+    return () => {
+      KnittingActivityGate.setOnKnitScreen(false);
+      void InterstitialAdService.onKnitLeave();
+    };
+  }, []);
 
   useEffect(() => {
     void activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => {});
@@ -410,6 +418,12 @@ export default function KnittingScreen() {
         </Pressable>
       </View>
 
+      {KNIT_SCREEN_BANNER_ENABLED ? (
+        <View style={styles.bannerSlot}>
+          <AppBanner placement="knitting" reserveSlot />
+        </View>
+      ) : null}
+
       <KnittingDocumentPickerModal
         visible={docPickerVisible}
         documents={documents}
@@ -520,4 +534,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   secondaryLabel: { ...typography.caption, color: colors.textSecondary },
+  bannerSlot: {
+    width: '100%',
+    paddingTop: spacing.xs,
+  },
 });
