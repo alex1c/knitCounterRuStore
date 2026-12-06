@@ -5,7 +5,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -34,6 +34,7 @@ import {
   hasCounterBeenUsed,
   noteCounterUsed,
   noteProjectResumed,
+  shouldEmitProjectResumed,
 } from '@/services/UsageAnalytics';
 import { colors, spacing, typography } from '@/theme/tokens';
 import {
@@ -68,6 +69,8 @@ export default function KnittingScreen() {
   );
   /** Row value at session start — used only for privacy-safe rowsDelta buckets. */
   const [sessionStartRow, setSessionStartRow] = useState<number | null>(null);
+  /** One project_resumed event per knitting visit, not per counter/timer change. */
+  const resumeNotedRef = useRef(false);
 
   const counters = detail?.counters;
   const parts = detail?.parts;
@@ -139,14 +142,24 @@ export default function KnittingScreen() {
   }, [id]);
 
   useEffect(() => {
+    resumeNotedRef.current = false;
+  }, [id]);
+
+  useEffect(() => {
+    if (!detail) return;
     const hasProgress =
-      (displayCounter?.currentValue ?? 0) > 0 ||
-      Boolean(activeSession) ||
-      (detail?.totalKnittingSeconds ?? 0) > 0;
-    if (hasProgress) {
+      detail.counters.some((counter) => counter.currentValue > 0) ||
+      detail.totalKnittingSeconds > 0;
+    if (
+      shouldEmitProjectResumed({
+        hasProgress,
+        alreadyEmitted: resumeNotedRef.current,
+      })
+    ) {
+      resumeNotedRef.current = true;
       noteProjectResumed();
     }
-  }, [activeSession, detail?.totalKnittingSeconds, displayCounter?.currentValue]);
+  }, [detail, id]);
 
   useFocusEffect(
     React.useCallback(() => {

@@ -11,6 +11,11 @@ import {
   pickContinueProject,
 } from '@/activation/quickStart';
 import {
+  failQuickStart,
+  finishQuickStartNavigation,
+  tryBeginQuickStart,
+} from '@/activation/quickStartLock';
+import {
   dismissFirstRunHint,
   getLastKnitProjectId,
   isFirstRunHintDismissed,
@@ -99,14 +104,16 @@ export default function TodayScreen() {
   const featuredId = featured?.id;
 
   const startQuickKnit = () => {
-    if (!projectService) return;
+    if (!projectService || !tryBeginQuickStart()) return;
     try {
       const created = createQuickStartProject(projectService);
       dismissFirstRunHint();
       setHintDismissed(true);
       reload();
       router.push(`/project/knit/${created.project.id}`);
+      finishQuickStartNavigation();
     } catch {
+      failQuickStart();
       Alert.alert('Ошибка', 'Не удалось начать вязание.');
     }
   };

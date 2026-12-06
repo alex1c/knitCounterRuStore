@@ -185,6 +185,12 @@ export const Analytics = {
     report('interstitial_loaded', attrs);
   },
 
+  /** Native present was requested. This is not an impression. */
+  interstitialShowAttempted(attrs: SafeAttrs = {}): void {
+    report('interstitial_show_attempted', attrs);
+  },
+
+  /** Native onAdShown — the creative was actually presented. */
   interstitialShown(attrs: SafeAttrs = {}): void {
     report('interstitial_shown', attrs);
   },

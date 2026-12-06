@@ -1,7 +1,7 @@
 {
   "name": "knitcounterrustore",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "dependencies": {
     "@appmetrica/react-native-analytics": "^4.2.0",
     "@config-plugins/react-native-blob-util": "^14.0.2",

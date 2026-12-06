@@ -50,6 +50,8 @@ const cancelledLoads = new Set<symbol>();
 const MAX_UNRESOLVED_LOADS = 2;
 let preloadTimeoutMs = INTERSTITIAL_PRELOAD_TIMEOUT_MS;
 let terminalTimeoutMs = INTERSTITIAL_TERMINAL_TIMEOUT_MS;
+/** Optional persist hook — cooldown is stored at actual show / missing terminal. */
+let onCooldownPersist: (() => void) | null = null;
 
 /** Process-level fullscreen uncertainty. Cleared only by matching terminal. */
 let unsafeFullscreen = false;
@@ -159,7 +161,7 @@ function schedulePreloadRetry(reason: string): void {
 
 function recoverFromUnsafeTerminal(
   showGen: number,
-  outcome: 'dismissed' | 'failed_to_show'
+  _outcome: 'dismissed' | 'failed_to_show'
 ): void {
   if (showGen !== activeShowGeneration) {
     return;
@@ -169,9 +171,6 @@ function recoverFromUnsafeTerminal(
   }
   unsafeFullscreen = false;
   activeShowGeneration = 0;
-  Analytics.interstitialDismissed({
-    outcome: outcome === 'dismissed' ? 'late_recover' : 'late_fail_recover',
-  });
   if (!disposed) {
     setPhase('idle');
     preloadInterstitialAd({ force: true });
@@ -290,6 +289,19 @@ export function preloadInterstitialAd(
   })();
 }
 
+/** Bind cooldown persistence so a shown ad survives process death. */
+export function bindInterstitialCooldownPersist(persist: () => void): void {
+  onCooldownPersist = persist;
+}
+
+function persistCooldownOnActualShow(): void {
+  try {
+    onCooldownPersist?.();
+  } catch {
+    // Cooldown persistence must never block ad recovery
+  }
+}
+
 export type PresentReadyResult =
   | {
       kind: 'not_shown';
@@ -372,13 +384,14 @@ export async function presentReadyInterstitial(options: {
   activeShowGeneration = showGen;
   setPhase('showing');
 
-  Analytics.interstitialShown({
+  Analytics.interstitialShowAttempted({
     trigger,
     outcome: 'show_attempted',
   });
 
   let wasShown = false;
   let wasImpressed = false;
+  let dismissedEmitted = false;
   let awaiterSettled = false;
   let resolveAwaiter!: (result: PresentReadyResult) => void;
   const awaiter = new Promise<PresentReadyResult>((resolve) => {
@@ -399,15 +412,22 @@ export async function presentReadyInterstitial(options: {
     }
 
     if (kind === 'dismissed') {
-      Analytics.interstitialDismissed({
-        trigger,
-        outcome: 'dismissed',
-      });
+      if (!dismissedEmitted) {
+        dismissedEmitted = true;
+        Analytics.interstitialDismissed({
+          trigger,
+          outcome:
+            unsafeFullscreen || phase === 'unsafe' ? 'late_recover' : 'dismissed',
+        });
+      }
     } else {
       Analytics.interstitialFailed({
         trigger,
         error_category: normalizeAdErrorBucket(error),
-        outcome: 'show_failed',
+        outcome:
+          unsafeFullscreen || phase === 'unsafe'
+            ? 'late_fail_recover'
+            : 'show_failed',
       });
       Analytics.adInterstitialFailed();
     }
@@ -447,6 +467,7 @@ export async function presentReadyInterstitial(options: {
       return;
     }
     wasShown = true;
+    persistCooldownOnActualShow();
     Analytics.interstitialShown({
       trigger,
       outcome: 'shown',
@@ -479,6 +500,8 @@ export async function presentReadyInterstitial(options: {
     }
     unsafeFullscreen = true;
     setPhase('unsafe');
+    // Missing terminal may still mean the ad is on screen — close the process-death window.
+    persistCooldownOnActualShow();
     Analytics.interstitialFailed({
       trigger,
       outcome: 'missing_terminal',
@@ -555,6 +578,7 @@ export function resetInterstitialStoreForTests(): void {
   activeShowGeneration = 0;
   preloadTimeoutMs = INTERSTITIAL_PRELOAD_TIMEOUT_MS;
   terminalTimeoutMs = INTERSTITIAL_TERMINAL_TIMEOUT_MS;
+  onCooldownPersist = null;
   clearRetryTimer();
   clearPreloadWatchdog();
   readyAd = null;

@@ -11,10 +11,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
+import { IN_APP_PRIVACY_HREF } from '@/privacy/policy';
+import { APP_VERSION_NAME } from '@/release/version';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function MoreScreen() {
-  const version = Constants.expoConfig?.version ?? '1.0.0';
+  const version = Constants.expoConfig?.version ?? APP_VERSION_NAME;
 
   return (
     <Screen scroll banner="yarn">
@@ -59,6 +61,18 @@ export default function MoreScreen() {
           title="Открыть"
           variant="secondary"
           onPress={() => router.push('/backup')}
+        />
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.cardTitle}>Конфиденциальность</Text>
+        <Text style={styles.cardHint}>
+          Как хранятся данные и какие сервисы использует приложение
+        </Text>
+        <Button
+          title="Открыть"
+          variant="secondary"
+          onPress={() => router.push(IN_APP_PRIVACY_HREF as Href)}
         />
       </Card>
 

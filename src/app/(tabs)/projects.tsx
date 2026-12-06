@@ -7,6 +7,11 @@ import React from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { createQuickStartProject } from '@/activation/quickStart';
+import {
+  failQuickStart,
+  finishQuickStartNavigation,
+  tryBeginQuickStart,
+} from '@/activation/quickStartLock';
 import { dismissFirstRunHint } from '@/activation/settings';
 import { ProjectCard } from '@/components/project/ProjectCard';
 import { Button } from '@/components/ui/Button';
@@ -21,13 +26,15 @@ export default function ProjectsScreen() {
   const { projectService } = useDatabase();
 
   const startQuickKnit = () => {
-    if (!projectService) return;
+    if (!projectService || !tryBeginQuickStart()) return;
     try {
       const created = createQuickStartProject(projectService);
       dismissFirstRunHint();
       reload();
       router.push(`/project/knit/${created.project.id}`);
+      finishQuickStartNavigation();
     } catch {
+      failQuickStart();
       Alert.alert('Ошибка', 'Не удалось начать вязание.');
     }
   };

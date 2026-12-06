@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { BannerAdSize, BannerView } from 'yandex-mobile-ads';
 
+import { shouldKeepReservedBannerSlot } from '@/components/ads/bannerSlot';
 import {
   type BannerPlacement,
   resolveRuntimeBannerUnitId,
@@ -127,8 +128,15 @@ export function AppBanner({
       Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvt =
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const showSub = Keyboard.addListener(showEvt, () => setKeyboardOpen(true));
-    const hideSub = Keyboard.addListener(hideEvt, () => setKeyboardOpen(false));
+    const showSub = Keyboard.addListener(showEvt, () => {
+      sessionRef.current.interruptPendingLoad();
+      setKeyboardOpen(true);
+    });
+    const hideSub = Keyboard.addListener(hideEvt, () => {
+      // Restart a size request that the keyboard cancelled; do not spend retry budget.
+      sessionRef.current.interruptPendingLoad();
+      setKeyboardOpen(false);
+    });
     return () => {
       showSub.remove();
       hideSub.remove();
@@ -292,6 +300,13 @@ export function AppBanner({
     });
   }, [placement]);
 
+  const keepReserved = shouldKeepReservedBannerSlot({
+    reserveSlot,
+    failed,
+    sdkReady,
+    keyboardOpen,
+  });
+
   if (
     disabled ||
     !sdkReady ||
@@ -300,11 +315,15 @@ export function AppBanner({
     failed ||
     keyboardOpen
   ) {
-    return null;
+    return keepReserved ? (
+      <View style={styles.reserved} pointerEvents="none" />
+    ) : null;
   }
 
   if (!size) {
-    return reserveSlot ? <View style={styles.reserved} pointerEvents="none" /> : null;
+    return keepReserved ? (
+      <View style={styles.reserved} pointerEvents="none" />
+    ) : null;
   }
 
   return (

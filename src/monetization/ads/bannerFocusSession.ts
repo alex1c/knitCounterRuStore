@@ -19,6 +19,11 @@ export type BannerFocusSession = {
   markLoadStarted: () => boolean;
   markLoadSucceeded: () => void;
   markLoadFailed: () => void;
+  /**
+   * Keyboard hid a still-pending size/load. Allow one restart without
+   * marking failure or spending the retry budget.
+   */
+  interruptPendingLoad: () => void;
   prepareTimedRetry: () => BannerFocusPlan | null;
   dispose: () => void;
   canStartLoad: () => boolean;
@@ -122,6 +127,14 @@ export function createBannerFocusSession(
       }
       failed = true;
       needsLoad = false;
+    },
+
+    interruptPendingLoad(): void {
+      if (disposed || failed || !needsLoad) {
+        return;
+      }
+      // Pending size never completed. Do not treat keyboard hide as a load failure.
+      loadStartedThisFocus = false;
     },
 
     prepareTimedRetry(): BannerFocusPlan | null {

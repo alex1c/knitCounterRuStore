@@ -130,5 +130,5 @@ function assertProductionAdUnit(unitId: string): void {
 
 /** App version string for analytics properties. */
 export function getAppVersion(): string {
-  return Constants.expoConfig?.version ?? '1.0.0';
+  return Constants.expoConfig?.version ?? '1.1.0';
 }

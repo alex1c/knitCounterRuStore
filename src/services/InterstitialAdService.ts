@@ -28,6 +28,7 @@ import {
   initializeYandexAds,
 } from '@/monetization/ads/yandexAdsNative';
 import {
+  bindInterstitialCooldownPersist,
   isInterstitialReady,
   isInterstitialShowUnsafe,
   preloadInterstitialAd,
@@ -81,6 +82,9 @@ export const InterstitialAdService = {
   /** Call after DB is ready — initializes Yandex Ads and preloads quietly. */
   async bootstrap(sessionCount: number): Promise<void> {
     sessionCountCached = sessionCount;
+    bindInterstitialCooldownPersist(() => {
+      void persistCooldownIfNeeded();
+    });
     const ready = await initializeYandexAds();
     sdkReady = ready;
     setInterstitialRuntimeReady(ready);
@@ -159,6 +163,9 @@ export const InterstitialAdService = {
   },
 
   async tryShow(reason: LegacyTrigger): Promise<boolean> {
+    bindInterstitialCooldownPersist(() => {
+      void persistCooldownIfNeeded();
+    });
     const trigger: InterstitialTrigger | string =
       reason === 'calculator'
         ? 'calculator_leave'

@@ -93,6 +93,10 @@ export default function RootLayout() {
               options={{ title: 'Резервная копия' }}
             />
             <Stack.Screen
+              name="privacy"
+              options={{ title: 'Конфиденциальность' }}
+            />
+            <Stack.Screen
               name="guide"
               options={{ headerShown: false }}
             />

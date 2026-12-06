@@ -32,6 +32,6 @@ jest.mock('yandex-mobile-ads', () => ({
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: {
-    expoConfig: { version: '1.0.0' },
+    expoConfig: { version: '1.1.0' },
   },
 }));

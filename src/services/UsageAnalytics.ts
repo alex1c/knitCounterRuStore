@@ -50,6 +50,18 @@ export function noteCounterUsed(): void {
   }
 }
 
+/**
+ * True when knitting is opened for a project that already has progress
+ * and this visit has not emitted project_resumed yet.
+ * Counter and timer mutations after open must not emit again.
+ */
+export function shouldEmitProjectResumed(input: {
+  hasProgress: boolean;
+  alreadyEmitted: boolean;
+}): boolean {
+  return input.hasProgress && !input.alreadyEmitted;
+}
+
 /** Opening an existing knitting session / continue-knitting path. */
 export function noteProjectResumed(): void {
   Analytics.projectResumed();
