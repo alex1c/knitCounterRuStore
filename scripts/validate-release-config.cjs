@@ -311,7 +311,22 @@ assertExpoConfigFails(
 );
 ok('invalid variant/store combinations fail closed on real Expo config');
 
-const gradlePath = path.join(ROOT, 'android', 'app', 'build.gradle');
+function expectedNativeApplicationId(variant) {
+  return variant === 'qa' ? QA_PACKAGE_ID : PACKAGE_ID;
+}
+
+function readNativeApplicationId(gradle) {
+  const match = gradle.match(/applicationId\s+['"]([^'"]+)['"]/);
+  if (!match) {
+    fail('generated android/app/build.gradle is missing applicationId');
+  }
+  return match[1];
+}
+
+const gradleOverride = parseFlag('gradle');
+const gradlePath = gradleOverride
+  ? path.resolve(ROOT, gradleOverride)
+  : path.join(ROOT, 'android', 'app', 'build.gradle');
 if (stage === 'prebuild' || stage === 'release') {
   if (!fs.existsSync(gradlePath)) {
     fail(`stage ${stage} requires android/app/build.gradle`);
@@ -319,14 +334,19 @@ if (stage === 'prebuild' || stage === 'release') {
 }
 if (fs.existsSync(gradlePath)) {
   const gradle = fs.readFileSync(gradlePath, 'utf8');
-  if (!gradle.includes(`applicationId '${PACKAGE_ID}'`) &&
-      !gradle.includes(`applicationId "${PACKAGE_ID}"`)) {
-    fail('generated android/app/build.gradle applicationId drifted');
+  const nativeApplicationId = readNativeApplicationId(gradle);
+  const expectedApplicationId = expectedNativeApplicationId(actualVariant);
+  if (nativeApplicationId !== expectedApplicationId) {
+    fail(
+      `${actualVariant} native applicationId must be ${expectedApplicationId} (got: ${nativeApplicationId})`
+    );
   }
   if (!/versionCode\s+2/.test(gradle) || !/versionName\s+"1\.1\.0"/.test(gradle)) {
     fail('generated android version identity drifted from 1.1.0 / 2');
   }
-  ok('generated Gradle identity still matches 1.1.0 / versionCode 2');
+  ok(
+    `generated Gradle applicationId matches ${actualVariant} identity ${expectedApplicationId}`
+  );
 } else if (stage === 'source') {
   ok('source stage does not claim generated native artifacts');
 }

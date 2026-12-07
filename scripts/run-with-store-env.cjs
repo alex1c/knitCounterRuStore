@@ -5,12 +5,15 @@
  * Usage:
  *   node scripts/run-with-store-env.cjs --variant=development --store=rustore -- expo start
  *
- * Production and QA require both --variant and --store. Development Metro
- * defaults to APP_VARIANT=development APP_STORE=rustore when those flags
- * are provided by package.json scripts.
+ * Expo is launched through the local JS CLI and process.execPath so Windows
+ * does not need a global `expo` binary or a shell shim.
  */
+const fs = require('node:fs');
+const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const ROOT = path.resolve(__dirname, '..');
+const LOCAL_EXPO_CLI = path.join(ROOT, 'node_modules', 'expo', 'bin', 'cli');
 const KNOWN_VARIANTS = new Set(['development', 'qa', 'production']);
 const KNOWN_STORES = new Set(['rustore', 'googleplay']);
 
@@ -23,6 +26,22 @@ function readFlag(name) {
   const prefix = `--${name}=`;
   const arg = process.argv.find((item) => item.startsWith(prefix));
   return arg ? arg.slice(prefix.length).trim().toLowerCase() : '';
+}
+
+/**
+ * Maps `expo …` onto the local Expo CLI. Other commands stay unchanged.
+ */
+function resolveSpawnTarget(command, args) {
+  if (command === 'expo') {
+    if (!fs.existsSync(LOCAL_EXPO_CLI)) {
+      fail(`local Expo CLI missing: ${LOCAL_EXPO_CLI}`);
+    }
+    return {
+      command: process.execPath,
+      args: [LOCAL_EXPO_CLI, ...args],
+    };
+  }
+  return { command, args };
 }
 
 const separator = process.argv.indexOf('--');
@@ -46,7 +65,8 @@ if (!KNOWN_STORES.has(store)) {
 
 const command = process.argv[separator + 1];
 const args = process.argv.slice(separator + 2);
-const result = spawnSync(command, args, {
+const target = resolveSpawnTarget(command, args);
+const result = spawnSync(target.command, target.args, {
   stdio: 'inherit',
   env: {
     ...process.env,
