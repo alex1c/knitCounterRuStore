@@ -2,6 +2,7 @@
  * Lifecycle / ownership regression tests for interstitial present.
  */
 
+import { setInterstitialEnabledForTests } from '@/monetization/config';
 import {
   presentInterstitialWithLifecycle,
   type InterstitialAdLike,
@@ -26,7 +27,13 @@ function createAd(overrides: Partial<InterstitialAdLike> = {}): InterstitialAdLi
 }
 
 describe('interstitial lifecycle', () => {
+  beforeEach(() => {
+    // Preserved lifecycle still runs when the release flag is turned back on.
+    setInterstitialEnabledForTests(true);
+  });
+
   afterEach(() => {
+    setInterstitialEnabledForTests(null);
     resetInterstitialStoreForTests();
   });
 

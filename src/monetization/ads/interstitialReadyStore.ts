@@ -6,7 +6,10 @@
  * Load/show generations are monotonic and never reuse after reopen.
  */
 
-import { resolveRuntimeInterstitialUnitId } from '@/monetization/config';
+import {
+  isInterstitialEnabled,
+  resolveRuntimeInterstitialUnitId,
+} from '@/monetization/config';
 import { Analytics } from '@/services/AnalyticsService';
 
 import { normalizeAdErrorBucket, latencyBucketMs } from './errorBuckets';
@@ -184,6 +187,9 @@ function recoverFromUnsafeTerminal(
 export function preloadInterstitialAd(
   options: { force?: boolean } = {}
 ): void {
+  if (!isInterstitialEnabled()) {
+    return;
+  }
   if (
     disposed ||
     !runtimeReady ||
@@ -333,6 +339,13 @@ export async function presentReadyInterstitial(options: {
   const trigger = options.trigger;
   const timeoutMs = options.terminalTimeoutMs ?? terminalTimeoutMs;
 
+  if (!isInterstitialEnabled()) {
+    return {
+      kind: 'not_shown',
+      reason: 'INTERSTITIAL_DISABLED',
+      continuation: 'safe',
+    };
+  }
   if (activeShowGeneration !== 0 || unsafeFullscreen || phase === 'unsafe') {
     return {
       kind: 'not_shown',
@@ -609,7 +622,12 @@ export function setInterstitialAppActive(active: boolean): void {
   appActive = active;
   if (!active) {
     clearRetryTimer();
-  } else if (!disposed && !activeShowGeneration && !unsafeFullscreen) {
+  } else if (
+    isInterstitialEnabled() &&
+    !disposed &&
+    !activeShowGeneration &&
+    !unsafeFullscreen
+  ) {
     preloadInterstitialAd({ force: true });
   }
 }

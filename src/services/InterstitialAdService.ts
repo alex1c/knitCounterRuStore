@@ -14,6 +14,7 @@
 import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
 import {
   INTERSTITIAL_POLICY,
+  isInterstitialEnabled,
 } from '@/monetization/config';
 import {
   evaluateInterstitialEligibility,
@@ -89,6 +90,8 @@ export const InterstitialAdService = {
     sdkReady = ready;
     setInterstitialRuntimeReady(ready);
     if (!ready) return;
+    // Banners still need SDK init. Skip interstitial preload while mitigated.
+    if (!isInterstitialEnabled()) return;
     setTimeout(() => {
       preloadInterstitialAd();
     }, 2500);
@@ -163,6 +166,10 @@ export const InterstitialAdService = {
   },
 
   async tryShow(reason: LegacyTrigger): Promise<boolean> {
+    // Disabled interstitial must never create, load, or present a native ad.
+    if (!isInterstitialEnabled()) {
+      return false;
+    }
     bindInterstitialCooldownPersist(() => {
       void persistCooldownIfNeeded();
     });
@@ -229,6 +236,7 @@ export const InterstitialAdService = {
   },
 
   async isEligible(): Promise<boolean> {
+    if (!isInterstitialEnabled()) return false;
     try {
       const decision = evaluateInterstitialEligibility(
         await readEligibilityInput('statistics_leave')
@@ -240,6 +248,7 @@ export const InterstitialAdService = {
   },
 
   async preload(): Promise<void> {
+    if (!isInterstitialEnabled()) return;
     preloadInterstitialAd();
   },
 

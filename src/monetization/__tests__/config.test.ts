@@ -7,8 +7,10 @@ import {
   DOCUMENT_VIEWER_BANNER_ENABLED,
   FORBIDDEN_DEMO_AD_UNIT_IDS,
   INTERSTITIAL_AD_UNIT_ID,
+  INTERSTITIAL_ENABLED,
   INTERSTITIAL_POLICY,
   KNIT_SCREEN_BANNER_ENABLED,
+  isInterstitialEnabled,
   YANDEX_DEMO_AD_UNITS,
   resolveBannerUnitId,
   resolveInterstitialUnitId,
@@ -33,6 +35,12 @@ describe('monetization production IDs', () => {
   it('keeps knit and document banners enabled by default', () => {
     expect(KNIT_SCREEN_BANNER_ENABLED).toBe(true);
     expect(DOCUMENT_VIEWER_BANNER_ENABLED).toBe(true);
+  });
+
+  it('keeps interstitial disabled for the 1.1.0 QA-FS-01 mitigation', () => {
+    expect(INTERSTITIAL_ENABLED).toBe(false);
+    expect(isInterstitialEnabled()).toBe(false);
+    expect(INTERSTITIAL_AD_UNIT_ID).toBe('R-M-19973799-4');
   });
 
   it('uses official demo units outside production and production IDs in release', () => {

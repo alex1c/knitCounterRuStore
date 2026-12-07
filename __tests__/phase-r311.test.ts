@@ -27,6 +27,7 @@ import {
   resetInterstitialStoreForTests,
   setInterstitialTimeoutsForTests,
 } from '@/monetization/ads/interstitialReadyStore';
+import { setInterstitialEnabledForTests } from '@/monetization/config';
 import {
   bindMonetizationSettings,
   getLastInterstitialAt,
@@ -154,6 +155,7 @@ describe('R3.1.1 project_resumed', () => {
 
 describe('R3.1.1 interstitial analytics and cooldown', () => {
   beforeEach(async () => {
+    setInterstitialEnabledForTests(true);
     resetInterstitialStoreForTests();
     InterstitialAdService.__resetForTests();
     const db = await openTestDb();
@@ -162,6 +164,7 @@ describe('R3.1.1 interstitial analytics and cooldown', () => {
   });
 
   afterEach(() => {
+    setInterstitialEnabledForTests(null);
     resetInterstitialStoreForTests();
     InterstitialAdService.__resetForTests();
     jest.useRealTimers();

@@ -29,6 +29,28 @@ export const KNIT_SCREEN_BANNER_ENABLED = true;
 /** Pattern/document viewer sticky banner. Enabled by default. */
 export const DOCUMENT_VIEWER_BANNER_ENABLED = true;
 
+/**
+ * Temporary 1.1.0 mitigation for open defect QA-FS-01.
+ * Keep interstitial IDs, cooldown, cap, and lifecycle code for a later re-enable.
+ */
+export const INTERSTITIAL_ENABLED = false;
+
+/** Test-only override. Production always follows INTERSTITIAL_ENABLED. */
+let interstitialEnabledForTests: boolean | null = null;
+
+/** True when interstitial create/preload/request/show may run. */
+export function isInterstitialEnabled(): boolean {
+  return interstitialEnabledForTests ?? INTERSTITIAL_ENABLED;
+}
+
+/** Lets preserved lifecycle tests exercise the disabled-by-default path. */
+export function setInterstitialEnabledForTests(
+  enabled: boolean | null
+): void {
+  if (process.env.NODE_ENV !== 'test') return;
+  interstitialEnabledForTests = enabled;
+}
+
 /** Official Yandex demo units for __DEV__ / ordinary QA only. */
 export const YANDEX_DEMO_AD_UNITS = {
   banner: 'demo-banner-yandex',
