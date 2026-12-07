@@ -20,6 +20,7 @@ import 'react-native-reanimated';
 import { bindActivationSettings } from '@/activation/settings';
 import { DatabaseProvider, useDatabase } from '@/providers/DatabaseProvider';
 import { bootstrapMonetization } from '@/monetization/bootstrap';
+import { ConsentHost } from '@/privacy/ConsentHost';
 import { InterstitialAdService } from '@/services/InterstitialAdService';
 import { bindUsageAnalytics } from '@/services/UsageAnalytics';
 import { colors, spacing, typography } from '@/theme/tokens';
@@ -149,7 +150,10 @@ function DatabaseGate({ children }: { children: React.ReactNode }) {
       ) : !ready ? (
         <GateStatus error={false} />
       ) : (
-        children
+        <>
+          {children}
+          <ConsentHost />
+        </>
       )}
     </I18nProvider>
   );

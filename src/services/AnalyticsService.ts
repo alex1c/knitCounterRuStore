@@ -13,6 +13,7 @@ import {
   APPMETRICA_API_KEY,
   getAppVersion,
 } from '@/monetization/config';
+import { getConsentSnapshot } from '@/privacy/consent-controller';
 
 type SafeAttrs = Record<string, string | number | boolean | undefined>;
 
@@ -30,11 +31,21 @@ function compactAttrs(attributes?: SafeAttrs): Record<string, string | number | 
 let activated = false;
 
 /**
- * Existing no-op analytics path.
- * Used for Google Play (until G2.5) and for QA builds of both stores.
+ * Store gate + first-party analytics purpose.
+ * Google Play stays no-op until optionalAnalyticsEnabled flips.
+ * QA builds stay no-op via areStoreAnalyticsEnabled().
+ * When consent has bootstrapped, analyticsAllowed must also be true.
  */
 function isNativeAnalyticsEnabled(): boolean {
-  return areStoreAnalyticsEnabled();
+  if (!areStoreAnalyticsEnabled()) {
+    return false;
+  }
+  const consent = getConsentSnapshot();
+  if (!consent || !consent.ready) {
+    // Consent not restored yet — do not activate early.
+    return false;
+  }
+  return consent.analyticsAllowed;
 }
 
 /** Test-only reset so QA / Play gate cases cannot inherit a previous activate. */

@@ -28,6 +28,7 @@ import {
 } from '@/monetization/MonetizationSettings';
 import {
   initializeYandexAds,
+  type InitializeYandexAdsOptions,
 } from '@/monetization/ads/yandexAdsNative';
 import {
   bindInterstitialCooldownPersist,
@@ -81,8 +82,15 @@ async function readEligibilityInput(trigger: InterstitialTrigger) {
 }
 
 export const InterstitialAdService = {
-  /** Call after DB is ready — initializes Yandex Ads and preloads quietly. */
-  async bootstrap(sessionCount: number): Promise<void> {
+  /**
+   * Call after DB + consent bootstrap — initializes Yandex Ads only when the
+   * store gate and consent policy allow serving. Never requests ads before
+   * honest setUserConsent / setLocationConsent(false).
+   */
+  async bootstrap(
+    sessionCount: number,
+    adsOptions?: InitializeYandexAdsOptions
+  ): Promise<void> {
     sessionCountCached = sessionCount;
     bindInterstitialCooldownPersist(() => {
       void persistCooldownIfNeeded();
@@ -92,7 +100,15 @@ export const InterstitialAdService = {
       setInterstitialRuntimeReady(false);
       return;
     }
-    const ready = await initializeYandexAds();
+    if (adsOptions?.mayInitialize === false) {
+      sdkReady = false;
+      setInterstitialRuntimeReady(false);
+      return;
+    }
+    const ready = await initializeYandexAds({
+      userConsent: adsOptions?.userConsent ?? false,
+      mayInitialize: adsOptions?.mayInitialize,
+    });
     sdkReady = ready;
     setInterstitialRuntimeReady(ready);
     if (!ready) return;
@@ -101,6 +117,27 @@ export const InterstitialAdService = {
     setTimeout(() => {
       preloadInterstitialAd();
     }, 2500);
+  },
+
+  /**
+   * Re-attempt SDK init after a late consent grant (first-run modal).
+   * No-op when the store gate is closed or the SDK is already ready.
+   */
+  async ensureInitialized(
+    adsOptions: InitializeYandexAdsOptions
+  ): Promise<boolean> {
+    if (!areStoreAdsEnabled() || adsOptions.mayInitialize === false) {
+      sdkReady = false;
+      setInterstitialRuntimeReady(false);
+      return false;
+    }
+    if (sdkReady) {
+      return true;
+    }
+    const ready = await initializeYandexAds(adsOptions);
+    sdkReady = ready;
+    setInterstitialRuntimeReady(ready);
+    return ready;
   },
 
   isSdkReady(): boolean {

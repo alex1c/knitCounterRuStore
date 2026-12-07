@@ -98,7 +98,8 @@ export const STORE_CONFIGS: Record<StoreId, StoreConfig> = {
     otherAppsUrl: null,
     privacyPolicyUrl: PUBLISHED_PRIVACY_POLICY_EN_URL,
     privacyPolicyUrlStatus: 'published',
-    // G2.1: keep Play ads/analytics off until G2.5 compliance acceptance.
+    // G2.5.2: foundation lands with Play gates still closed until owner
+    // activation checklist (cabinet, Data Safety, Privacy Center publish).
     optionalAdsEnabled: false,
     optionalAnalyticsEnabled: false,
   },

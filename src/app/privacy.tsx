@@ -11,6 +11,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
+import { ConsentSettings } from '@/privacy/ConsentSettings';
 import {
   APPMETRICA_AGREEMENT_URL,
   PRIVACY_CONTACT_EMAIL,
@@ -36,6 +37,7 @@ export default function PrivacyScreen() {
   return (
     <Screen scroll>
       <Text style={styles.title}>{uiT('m0282')}</Text>
+      <ConsentSettings />
       <Text style={styles.body}>
         {uiT('privacy.publicPolicy', { p0: policyUrl })}
       </Text>

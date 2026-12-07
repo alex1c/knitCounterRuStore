@@ -8,6 +8,7 @@
 import { uiT } from '@/i18n/runtime';
 import type { SqlDatabase } from '@/db/types';
 import { isMonetizationSettingsKey } from '@/monetization/MonetizationSettings';
+import { isPrivacyConsentSettingsKey } from '@/privacy/consent-persistence';
 import { BACKUP_TABLE_ORDER, type BackupTableName } from './constants';
 import type { BackupDataPayload } from './types';
 
@@ -80,15 +81,19 @@ export function applyBackupToDatabase(
 }
 
 /**
- * Clears dangling active_project settings and strips monetization.* keys
- * so ad/session state is never restored from a user archive.
+ * Clears dangling active_project settings and strips monetization.* /
+ * privacy.consent.* keys so ad/session/consent state is never restored
+ * from a user archive.
  */
 export function sanitizeSettingsAfterRestore(db: SqlDatabase): void {
   const settings = db.getAll<{ key: string; value: string }>(
     'SELECT key, value FROM app_settings'
   );
   for (const setting of settings) {
-    if (isMonetizationSettingsKey(setting.key)) {
+    if (
+      isMonetizationSettingsKey(setting.key) ||
+      isPrivacyConsentSettingsKey(setting.key)
+    ) {
       db.run('DELETE FROM app_settings WHERE key = ?', [setting.key]);
       continue;
     }
