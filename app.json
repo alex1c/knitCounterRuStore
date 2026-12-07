@@ -39,7 +39,8 @@
       "./plugins/withVyazalnyaReleaseSigning.js",
       "./plugins/withYandexAdsMavenRepo.js",
       "./plugins/withYandexAdsManualInit.js",
-      "./plugins/withQaApplicationId.js"
+      "./plugins/withQaApplicationId.js",
+      "./plugins/withApplicationIdProviderAuthorities.js"
     ],
     "experiments": {
       "typedRoutes": true

@@ -19,6 +19,7 @@ import { parseRequiredNumber, useCalculatorRunner } from '@/hooks/useCalculatorR
 import { useUnitBoundField } from '@/hooks/useUnitBoundField';
 import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { Analytics } from '@/services/AnalyticsService';
+import { CM_PER_INCH } from '@/units/convert';
 import { lengthFieldLabel } from '@/units/format';
 
 export default function GaugeCalculator() {
@@ -70,8 +71,19 @@ export default function GaugeCalculator() {
             <Text>{formatGaugePer10(result.rowsPer10Cm, 'rows')}</Text>
             <Text style={{ opacity: 0.7 }}>
               {uiT('calc.perCm', {
-                p0: formatNumber(result.stitchesPerCm, 2),
-                p1: formatNumber(result.rowsPerCm, 2),
+                p0: formatNumber(
+                  unitSystem === 'imperial'
+                    ? result.stitchesPerCm * CM_PER_INCH
+                    : result.stitchesPerCm,
+                  2
+                ),
+                p1: formatNumber(
+                  unitSystem === 'imperial'
+                    ? result.rowsPerCm * CM_PER_INCH
+                    : result.rowsPerCm,
+                  2
+                ),
+                p2: unitSystem === 'imperial' ? uiT('units.in') : uiT('units.cm'),
               })}
             </Text>
           </>

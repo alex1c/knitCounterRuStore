@@ -3,7 +3,7 @@
  * Canonical metric values stay unchanged; only the rendered unit changes.
  */
 
-import { formatNumber } from '@/i18n/format'
+import { formatEditableNumber, formatNumber } from '@/i18n/format'
 import { uiT } from '@/i18n/runtime'
 
 import {
@@ -77,7 +77,7 @@ export function formatUnitInput (
 	value: number,
 	fractionDigits = 2
 ): string {
-	return formatNumber(value, fractionDigits)
+	return formatEditableNumber(value, fractionDigits)
 }
 
 /** Appends the active length unit to a field label. */

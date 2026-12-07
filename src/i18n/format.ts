@@ -19,6 +19,22 @@ export function formatNumber (
 	})
 }
 
+/**
+ * Locale-aware number for editable TextInputs.
+ * Never inserts thousand separators so EN/DE/RU re-edits stay parseable.
+ */
+export function formatEditableNumber (
+	value: number,
+	fractionDigits = 2,
+	locale: AppLocale = getActiveLocale()
+): string {
+	return value.toLocaleString(toIntlLocale(locale), {
+		useGrouping: false,
+		minimumFractionDigits: 0,
+		maximumFractionDigits: fractionDigits,
+	})
+}
+
 /** Locale-aware date + time for backup preview and diary. */
 export function formatDateTime (
 	isoTimestamp: string,

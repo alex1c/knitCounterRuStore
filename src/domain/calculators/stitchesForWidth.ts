@@ -8,7 +8,12 @@
 import { formatNumber } from '@/i18n/format';
 import { uiT } from '@/i18n/runtime';
 import { adjustForPatternRepeat } from './repeatAdjust';
-import { formatCm, roundToNearestInt } from './rounding';
+import {
+  activeLengthUnitLabel,
+  formatCm,
+  formatCountPerActiveLength,
+  roundToNearestInt,
+} from './rounding';
 import type { CalculatorResult } from './types';
 import { requireFiniteResult, requirePositive } from './validation';
 
@@ -44,9 +49,20 @@ export function calculateStitchesForWidth(
   const theoreticalBody = raw;
   const roundedBody = roundToNearestInt(raw);
 
+  // Density uses the same length unit as formatCm so imperial lines stay consistent.
+  const density = formatCountPerActiveLength(gaugeStitches, gaugeWidth);
   const explanation: string[] = [
-    uiT('m0035', { p0: gaugeStitches, p1: formatCm(gaugeWidth), p2: formatNumberRu(gaugeStitches / gaugeWidth, 2) }),
-    uiT('m0027', { p0: formatCm(desiredWidth), p1: formatNumberRu(gaugeStitches / gaugeWidth, 2), p2: formatNumberRu(theoreticalBody, 2) }),
+    uiT('m0035', {
+      p0: gaugeStitches,
+      p1: formatCm(gaugeWidth),
+      p2: density,
+      p3: activeLengthUnitLabel(),
+    }),
+    uiT('m0027', {
+      p0: formatCm(desiredWidth),
+      p1: density,
+      p2: formatNumber(theoreticalBody, 2),
+    }),
   ];
 
   let recommendedBody = roundedBody;
@@ -83,6 +99,3 @@ export function calculateStitchesForWidth(
   };
 }
 
-function formatNumberRu(value: number, digits: number): string {
-  return formatNumber(value, digits);
-}

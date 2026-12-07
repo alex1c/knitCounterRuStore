@@ -2,8 +2,10 @@
  * Centralized rounding and formatting for knitting calculators.
  */
 
+import { formatNumber } from '@/i18n/format';
 import { getActiveLocale, uiT } from '@/i18n/runtime';
 import { formatNumberRu } from '@/utils/numeric';
+import { cmToLengthDisplay } from '@/units/convert';
 import { getActiveUnitSystem } from '@/units/runtime';
 import {
   formatGaugeCount,
@@ -13,6 +15,37 @@ import {
 } from '@/units/format';
 
 export { formatLengthCm } from '@/units/format';
+
+/** Active length unit token for density labels (cm or in). */
+export function activeLengthUnitLabel(): string {
+  return getActiveUnitSystem() === 'imperial'
+    ? uiT('units.in')
+    : uiT('units.cm');
+}
+
+/**
+ * Stitch/row density in the active length unit.
+ * Imperial explanations must use sts/in with inch lengths, not sts/cm.
+ */
+export function countPerActiveLength(
+  count: number,
+  lengthCm: number
+): number {
+  const lengthDisplay = cmToLengthDisplay(lengthCm, getActiveUnitSystem());
+  return count / lengthDisplay;
+}
+
+/** Formats density for calculator explanations. */
+export function formatCountPerActiveLength(
+  count: number,
+  lengthCm: number,
+  fractionDigits = 2
+): string {
+  return formatNumber(
+    countPerActiveLength(count, lengthCm),
+    fractionDigits
+  );
+}
 
 /** Round to nearest integer for stitch/row theoretical counts. */
 export function roundToNearestInt(value: number): number {

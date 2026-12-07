@@ -32,9 +32,18 @@ export function calculateGauge(input: GaugeInput): CalculatorResult<GaugeResult>
   const stitchesPer10 = requireFiniteResult(stitchesPerCm * 10);
   const rowsPer10 = requireFiniteResult(rowsPerCm * 10);
 
+  // p1 already carries cm/in from formatLengthCm; catalogs must not hardcode cm.
   const explanation: string[] = [
-    uiT('m0054', { p0: stitches, p1: formatLengthCm(width, 2), p2: formatGaugePer10(stitchesPer10, 'петель') }),
-    uiT('m0050', { p0: rows, p1: formatLengthCm(height, 2), p2: formatGaugePer10(rowsPer10, 'рядов') }),
+    uiT('m0054', {
+      p0: stitches,
+      p1: formatLengthCm(width, 2),
+      p2: formatGaugePer10(stitchesPer10, 'петель'),
+    }),
+    uiT('m0050', {
+      p0: rows,
+      p1: formatLengthCm(height, 2),
+      p2: formatGaugePer10(rowsPer10, 'рядов'),
+    }),
   ];
 
   return {

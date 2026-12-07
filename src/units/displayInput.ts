@@ -3,7 +3,7 @@
  * Conversion uses exact canonical metric values and does not accumulate error.
  */
 
-import { formatNumber } from '@/i18n/format'
+import { formatEditableNumber } from '@/i18n/format'
 import { parseFlexibleNumber } from '@/utils/numeric'
 
 import {
@@ -31,7 +31,8 @@ function convertField (
 		return value
 	}
 	const canonical = toMetric(parsed, from)
-	return formatNumber(fromMetric(canonical, to), 2)
+	// Editable fields must stay free of thousand grouping.
+	return formatEditableNumber(fromMetric(canonical, to), 2)
 }
 
 export function convertDisplayedLength (
@@ -63,19 +64,19 @@ export function formatCanonicalLengthInput (
 	cm: number,
 	system: UnitSystem
 ): string {
-	return formatNumber(cmToLengthDisplay(cm, system), 2)
+	return formatEditableNumber(cmToLengthDisplay(cm, system), 2)
 }
 
 export function formatCanonicalWeightInput (
 	grams: number,
 	system: UnitSystem
 ): string {
-	return formatNumber(gToWeightDisplay(grams, system), 2)
+	return formatEditableNumber(gToWeightDisplay(grams, system), 2)
 }
 
 export function formatCanonicalYarnLengthInput (
 	metres: number,
 	system: UnitSystem
 ): string {
-	return formatNumber(mToYarnLengthDisplay(metres, system), 2)
+	return formatEditableNumber(mToYarnLengthDisplay(metres, system), 2)
 }

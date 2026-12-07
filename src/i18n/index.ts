@@ -18,6 +18,7 @@ export type { TranslateParams } from './translate'
 export { pluralCategory, selectPlural } from './plural'
 export {
 	formatNumber,
+	formatEditableNumber,
 	formatDateTime,
 	formatShortDay,
 	formatLocalClock,

@@ -5,7 +5,12 @@
 import { formatNumber } from '@/i18n/format';
 import { uiT } from '@/i18n/runtime';
 import { adjustForPatternRepeat } from './repeatAdjust';
-import { formatCm, roundToNearestInt } from './rounding';
+import {
+  activeLengthUnitLabel,
+  formatCm,
+  formatCountPerActiveLength,
+  roundToNearestInt,
+} from './rounding';
 import type { CalculatorResult } from './types';
 import { requireFiniteResult, requirePositive } from './validation';
 
@@ -27,9 +32,19 @@ export function calculateRowsForHeight(
   const theoretical = raw;
   const rounded = roundToNearestInt(raw);
 
+  const density = formatCountPerActiveLength(gaugeRows, gaugeHeight);
   const explanation: string[] = [
-    uiT('m0034', { p0: gaugeRows, p1: formatCm(gaugeHeight), p2: formatNumber(gaugeRows / gaugeHeight, 2) }),
-    uiT('m0026', { p0: formatCm(desiredHeight), p1: formatNumber(gaugeRows / gaugeHeight, 2), p2: formatNumber(theoretical, 2) }),
+    uiT('m0034', {
+      p0: gaugeRows,
+      p1: formatCm(gaugeHeight),
+      p2: density,
+      p3: activeLengthUnitLabel(),
+    }),
+    uiT('m0026', {
+      p0: formatCm(desiredHeight),
+      p1: density,
+      p2: formatNumber(theoretical, 2),
+    }),
   ];
 
   let recommended = rounded;
