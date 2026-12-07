@@ -18,6 +18,7 @@ import {
 import { BannerAdSize, BannerView } from 'yandex-mobile-ads';
 
 import { shouldKeepReservedBannerSlot } from '@/components/ads/bannerSlot';
+import { areStoreAdsEnabled } from '@/config/active-store';
 import {
   type BannerPlacement,
   resolveRuntimeBannerUnitId,
@@ -71,6 +72,7 @@ export function AppBanner({
 
   const canServeAdsNow = useCallback((): boolean => {
     return (
+      areStoreAdsEnabled() &&
       !disabled &&
       InterstitialAdService.isSdkReady() &&
       !sessionRef.current.isDisposed() &&

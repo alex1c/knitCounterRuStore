@@ -17,6 +17,7 @@ module.exports = [
       'ios/*',
       'jest.setup.js',
       'plugins/*',
+      'scripts/*',
     ],
   },
 ];

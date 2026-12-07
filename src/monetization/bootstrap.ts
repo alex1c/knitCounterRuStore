@@ -2,6 +2,10 @@
  * Boots analytics + ads once after the local database is ready.
  */
 
+import {
+  areStoreAdsEnabled,
+  areStoreAnalyticsEnabled,
+} from '@/config/active-store';
 import { Analytics, initAnalytics } from '@/services/AnalyticsService';
 import { InterstitialAdService } from '@/services/InterstitialAdService';
 import {
@@ -30,12 +34,17 @@ export async function bootstrapMonetization(
   KnittingActivityGate.bindPersistedTimerCheck(() =>
     knittingSessionRepository.hasAnyActiveSession()
   );
-  initAnalytics();
-  Analytics.appOpen();
+  if (areStoreAnalyticsEnabled()) {
+    initAnalytics();
+    Analytics.appOpen();
+  }
 
   try {
     const sessions = await incrementAppSessionCount();
-    await InterstitialAdService.bootstrap(sessions);
+    // Play keeps ads uninitialized until G2.5; RuStore still boots banners.
+    if (areStoreAdsEnabled()) {
+      await InterstitialAdService.bootstrap(sessions);
+    }
   } catch {
     // Ads/analytics must never block app use
   }

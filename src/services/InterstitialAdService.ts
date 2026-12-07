@@ -11,6 +11,7 @@
  * - no startup interstitial; user navigation never waits on network load
  */
 
+import { areStoreAdsEnabled } from '@/config/active-store';
 import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
 import {
   INTERSTITIAL_POLICY,
@@ -86,6 +87,11 @@ export const InterstitialAdService = {
     bindInterstitialCooldownPersist(() => {
       void persistCooldownIfNeeded();
     });
+    if (!areStoreAdsEnabled()) {
+      sdkReady = false;
+      setInterstitialRuntimeReady(false);
+      return;
+    }
     const ready = await initializeYandexAds();
     sdkReady = ready;
     setInterstitialRuntimeReady(ready);
@@ -166,8 +172,8 @@ export const InterstitialAdService = {
   },
 
   async tryShow(reason: LegacyTrigger): Promise<boolean> {
-    // Disabled interstitial must never create, load, or present a native ad.
-    if (!isInterstitialEnabled()) {
+    // Disabled interstitial or a Play ads-off flavor must never present.
+    if (!areStoreAdsEnabled() || !isInterstitialEnabled()) {
       return false;
     }
     bindInterstitialCooldownPersist(() => {

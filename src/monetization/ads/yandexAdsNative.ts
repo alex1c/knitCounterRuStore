@@ -6,6 +6,8 @@
 import type { ComponentType } from 'react';
 import { Platform } from 'react-native';
 
+import { areStoreAdsEnabled } from '@/config/active-store';
+
 export type YandexAdsBridge = {
   MobileAds: {
     initialize: () => Promise<void>;
@@ -88,6 +90,10 @@ export function __resetYandexAdsCacheForTests(): void {
  * location is always denied. Ads availability stays independent of analytics.
  */
 export async function initializeYandexAds(): Promise<boolean> {
+  // Google Play stays uninitialized until G2.5 compliance acceptance.
+  if (!areStoreAdsEnabled()) {
+    return false;
+  }
   const mod = loadYandexAds();
   if (!mod) {
     return false;

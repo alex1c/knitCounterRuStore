@@ -6,6 +6,8 @@
 
 import Constants from 'expo-constants';
 
+import { isQaAppVariant } from '@/config/active-store';
+
 /** AppMetrica production API key. */
 export const APPMETRICA_API_KEY = '88e67439-1cd0-4a11-86d4-801bb1abf30a';
 
@@ -97,6 +99,16 @@ export function isProductionClient(): boolean {
 }
 
 /**
+ * True when runtime ad units must stay on official Yandex demo IDs.
+ * Isolated QA APKs use demo IDs even though `__DEV__` is false.
+ */
+export function shouldUseDemoAdUnits(
+  production = isProductionClient()
+): boolean {
+  return isQaAppVariant() || !production;
+}
+
+/**
  * Resolves the production banner unit for a placement.
  * Never falls back to demo IDs.
  */
@@ -119,7 +131,7 @@ export function resolveRuntimeBannerUnitId(
   placement: BannerPlacement,
   production = isProductionClient()
 ): string {
-  if (!production) {
+  if (shouldUseDemoAdUnits(production)) {
     return YANDEX_DEMO_AD_UNITS.banner;
   }
   return resolveBannerUnitId(placement);
@@ -131,7 +143,7 @@ export function resolveRuntimeBannerUnitId(
 export function resolveRuntimeInterstitialUnitId(
   production = isProductionClient()
 ): string {
-  if (!production) {
+  if (shouldUseDemoAdUnits(production)) {
     return YANDEX_DEMO_AD_UNITS.interstitial;
   }
   return resolveInterstitialUnitId();

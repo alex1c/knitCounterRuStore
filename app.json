@@ -38,7 +38,8 @@
       "./plugins/withRemoveSystemAlertWindow.js",
       "./plugins/withVyazalnyaReleaseSigning.js",
       "./plugins/withYandexAdsMavenRepo.js",
-      "./plugins/withYandexAdsManualInit.js"
+      "./plugins/withYandexAdsManualInit.js",
+      "./plugins/withQaApplicationId.js"
     ],
     "experiments": {
       "typedRoutes": true

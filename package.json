@@ -57,7 +57,11 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "doctor": "npx expo-doctor"
+    "doctor": "npx expo-doctor",
+    "validate:release-config": "node scripts/validate-release-config.cjs",
+    "validate:release-config:rustore": "node scripts/validate-release-config.cjs --store=rustore",
+    "validate:release-config:googleplay": "node scripts/validate-release-config.cjs --store=googleplay",
+    "check:16kb-native": "node scripts/check-16kb-native.cjs"
   },
   "private": true,
   "engines": {

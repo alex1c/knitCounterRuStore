@@ -8,6 +8,7 @@
 import AppMetrica from '@appmetrica/react-native-analytics';
 import { Platform } from 'react-native';
 
+import { areStoreAnalyticsEnabled } from '@/config/active-store';
 import {
   APPMETRICA_API_KEY,
   getAppVersion,
@@ -31,6 +32,10 @@ let activated = false;
 /** Initializes AppMetrica once. Best-effort — never throws to callers. */
 export function initAnalytics(): void {
   if (activated) return;
+  // Google Play stays uninitialized until G2.5 compliance acceptance.
+  if (!areStoreAnalyticsEnabled()) {
+    return;
+  }
   try {
     AppMetrica.activate({
       apiKey: APPMETRICA_API_KEY,
@@ -45,8 +50,14 @@ export function initAnalytics(): void {
 
 function report(eventName: string, attributes?: SafeAttrs): void {
   try {
+    if (!areStoreAnalyticsEnabled()) {
+      return;
+    }
     if (!activated) {
       initAnalytics();
+    }
+    if (!activated) {
+      return;
     }
     AppMetrica.reportEvent(eventName, compactAttrs(attributes));
   } catch {
