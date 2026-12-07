@@ -7,8 +7,11 @@
  * - Recording usage decrements inventory and increments project used atomically
  */
 
+import { getActiveStoreId } from '@/config/active-store';
+import type { MessageKey } from '@/i18n/dictionaries';
 import { formatNumber } from '@/i18n/format';
 import { getActiveLocale, uiT } from '@/i18n/runtime';
+import type { TranslateParams } from '@/i18n/translate';
 /** One full skein in normalized storage units. */
 export const MILLISKEINS_PER_SKEIN = 1000;
 
@@ -89,13 +92,45 @@ export function calcInventoryValueMinor(
   return Math.round(product / MILLISKEINS_PER_SKEIN);
 }
 
-/** Formats minor currency units as rubles with comma decimal. */
-export function formatMoneyMinor(minor: number, currency = 'RUB'): string {
-  if (currency === 'RUB') {
-    const rubles = minor / 100;
-    return `${formatNumber(rubles, 2)} ₽`;
+/**
+ * RuStore keeps the ruble mark. Google Play shows the amount only so the
+ * user can read it in their own local currency. Storage stays unchanged.
+ */
+export function showsCurrencySymbol(): boolean {
+  return getActiveStoreId() !== 'googleplay';
+}
+
+/**
+ * Localized money caption for the active store.
+ * Catalogs keep the RuStore ruble mark; Play strips that mark at display time.
+ */
+export function formatStoreMoneyLabel(
+  key: MessageKey,
+  params?: TranslateParams
+): string {
+  const text = uiT(key, params);
+  if (showsCurrencySymbol()) {
+    return text;
   }
-  return `${(minor / 100).toFixed(2)} ${currency}`;
+  return text
+    .replace(/\s*[、,]\s*₽/g, '')
+    .replace(/\s*₽/g, '')
+    .trim();
+}
+
+/** Formats stored minor units. RuStore appends ₽; Google Play prints the number. */
+export function formatMoneyMinor(minor: number, currency = 'RUB'): string {
+  const amount =
+    currency === 'RUB'
+      ? formatNumber(minor / 100, 2)
+      : (minor / 100).toFixed(2);
+  if (!showsCurrencySymbol()) {
+    return amount;
+  }
+  if (currency === 'RUB') {
+    return `${amount} ₽`;
+  }
+  return `${amount} ${currency}`;
 }
 
 /** Parses ruble price string to minor units (kopecks). */

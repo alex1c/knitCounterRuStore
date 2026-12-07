@@ -4,6 +4,7 @@
 
 import { formatNumber } from '@/i18n/format';
 import { uiT } from '@/i18n/runtime';
+import { formatStoreMoneyLabel } from '@/utils/yarnQuantity';
 import {
   applyReservePercent,
   ceilSkeins,
@@ -64,7 +65,9 @@ export function calculateYarnRequirement(
 
     const costMinor = calculateCostMinor(skeins, input.pricePerSkeinMinor);
     if (costMinor != null) {
-      explanation.push(uiT('m0690', { p0: formatNumber(costMinor / 100, 2) }));
+      explanation.push(
+        formatStoreMoneyLabel('m0690', { p0: formatNumber(costMinor / 100, 2) })
+      );
     }
 
     return {

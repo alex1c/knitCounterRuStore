@@ -55,31 +55,22 @@ Guide calculator examples keep the same stitch/row arithmetic as the metric form
 
 Backup restore categorization still matches localized error stems. Technical tokens (`data.json`, `.knitbackup`, `archive_path`) stay untranslated.
 
-## Price storage — no change in this phase
+## Cost display by store
 
-Current model:
+Stored amounts, formulas, SQLite schema 6, and backup v1 are unchanged.
+There is no currency setting, exchange rate, or extra dependency.
 
-- `yarns.purchase_price_minor` is an integer minor-unit amount.
-- `yarns.currency` defaults to `RUB`.
-- Display formats RUB with the active locale number format and a `₽` suffix.
-- Non-RUB values, if ever stored, print the raw currency code.
-
-Safe later task, not implemented here:
-
-1. Keep minor-unit storage and the existing `currency` column.
-2. Format with `Intl.NumberFormat` currency style for the stored ISO code.
-3. Do not convert amounts between currencies.
-4. Do not infer currency from UI language.
-5. Add a currency picker only after an owner decision; schema 6 can stay if the existing column is reused.
-
-Prices, labels with `₽`, and the database were not changed.
+- RuStore still shows the `₽` mark on amounts and on the price field labels.
+- Google Play shows the localized section title `Стоимость` / `Cost` and the same field captions without a currency symbol. Amounts are printed as locale numbers only. The user reads those numbers in their own local currency.
+- Catalogs keep the RuStore `₽` strings. Play display strips that mark at runtime.
 
 ## Checks
 
 | Check | Result |
 |---|---|
 | Targeted Jest: i18n, i18n-g24, units, calculators, numeric, guide | PASS |
-| Full Jest with `APP_VARIANT` / `APP_STORE` unset | 31 suites / 322 tests PASS |
+| Follow-up cost display: i18n, i18n-g24, calculators | 3 suites / 73 tests PASS |
+| Full Jest with `APP_VARIANT` / `APP_STORE` unset | 31 suites / 323 tests PASS |
 | `npm run typecheck` | PASS |
 | `npm run lint` | PASS |
 | `npm run validate:i18n` | PASS, 936 keys × 10 locales |
@@ -89,10 +80,10 @@ Prices, labels with `₽`, and the database were not changed.
 - Physical-device overflow checks for long DE/FR/PL buttons and Japanese tab labels were not run. Layout wrap was added from catalog length review.
 - CYC US/UK stitch names stay in English on the standards screen.
 - Polish fractional skeins use the genitive-style form already used by the three catalog words; a fourth dedicated fractional form is not stored.
-- Currency remains RUB-labelled. Locale money formatting is a separate later task.
+- Play cost labels follow the active UI language. They do not name a currency.
 - Play listing/ASO strings for the new locales are not part of this in-app catalog phase.
 - Consent, ads region, and SDK initialization remain later G2 work.
 
 ## Next phase
 
-Do not start Play privacy/consent, ads/SDK, listing upload, or currency conversion from this closeout.
+Do not start Play privacy/consent, ads/SDK, or listing upload from this closeout.

@@ -27,7 +27,11 @@ import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
 import { weightFieldLabel, yarnLengthFieldLabel } from '@/units/format';
-import { formatMoneyMinor, parsePriceToMinor } from '@/utils/yarnQuantity';
+import {
+  formatMoneyMinor,
+  formatStoreMoneyLabel,
+  parsePriceToMinor,
+} from '@/utils/yarnQuantity';
 
 export default function YarnSubstitutionCalculator() {
   useOptionalI18n();
@@ -132,7 +136,7 @@ export default function YarnSubstitutionCalculator() {
           keyboardType="numeric"
         />
         <ReserveField value={reserve} onChange={setReserve} />
-        <FormField label={uiT('m0788')} value={price} onChangeText={setPrice} keyboardType="numeric" />
+        <FormField label={formatStoreMoneyLabel('m0788')} value={price} onChangeText={setPrice} keyboardType="numeric" />
       </CalculatorLayout>
       <YarnPickerModal
         visible={pickerVisible}

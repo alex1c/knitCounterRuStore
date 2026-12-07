@@ -15,7 +15,13 @@ import {
 import { pluralCategory } from '@/i18n/plural';
 import { formatDateTime, formatNumber } from '@/i18n/format';
 import { setActiveLocaleForTests, uiT } from '@/i18n/runtime';
-import { formatSkeinQuantity } from '@/utils/yarnQuantity';
+import { setActiveStoreIdForTests } from '@/config/active-store';
+import {
+  formatMoneyMinor,
+  formatSkeinQuantity,
+  formatStoreMoneyLabel,
+} from '@/utils/yarnQuantity';
+import { calculateYarnRequirement } from '@/domain/calculators';
 import {
   getDefaultCounterNameForCreate,
   getDefaultPartNameForCreate,
@@ -51,6 +57,7 @@ const SAMPLE_KEYS = [
 describe('G2.4 international localization', () => {
   afterEach(() => {
     setActiveLocaleForTests('ru');
+    setActiveStoreIdForTests(null);
   });
 
   it('keeps schema 6 and backup format v1', () => {
@@ -159,5 +166,47 @@ describe('G2.4 international localization', () => {
       expect(catalogs[locale as keyof typeof catalogs].m0288).toBe(terms.crochet);
       expect(catalogs[locale as keyof typeof catalogs].m0509).toBe(terms.gauge);
     }
+  });
+
+  it('keeps the ruble mark on RuStore and hides currency symbols on Google Play', () => {
+    setActiveStoreIdForTests('rustore');
+    setActiveLocaleForTests('ru');
+    expect(formatMoneyMinor(35050)).toBe('350,5 ₽');
+    expect(formatStoreMoneyLabel('m0788')).toBe('Цена за моток, ₽');
+    expect(formatStoreMoneyLabel('m0688')).toBe('Стоимость');
+    const rustoreCost = calculateYarnRequirement({
+      mode: 'grams',
+      requiredGrams: 450,
+      weightPerSkeinG: 100,
+      reservePercent: 10,
+      pricePerSkeinMinor: 35050,
+    });
+    expect(rustoreCost.value.totalCostMinor).toBe(175250);
+    expect(rustoreCost.explanation.some((line) => line.includes('₽'))).toBe(true);
+
+    setActiveStoreIdForTests('googleplay');
+    setActiveLocaleForTests('en');
+    expect(formatMoneyMinor(35050)).toBe('350.5');
+    expect(formatMoneyMinor(35050)).not.toContain('₽');
+    expect(formatStoreMoneyLabel('m0788')).toBe('Price per skein');
+    expect(formatStoreMoneyLabel('m0789')).toBe('Price per skein (optional)');
+    expect(formatStoreMoneyLabel('m0688')).toBe('Cost');
+    expect(formatStoreMoneyLabel('m0690', { p0: '350.50' })).toBe('Cost: 350.50');
+    const playCost = calculateYarnRequirement({
+      mode: 'grams',
+      requiredGrams: 450,
+      weightPerSkeinG: 100,
+      reservePercent: 10,
+      pricePerSkeinMinor: 35050,
+    });
+    expect(playCost.value.totalCostMinor).toBe(175250);
+    expect(playCost.explanation.join(' ')).not.toContain('₽');
+
+    setActiveLocaleForTests('ja');
+    expect(formatStoreMoneyLabel('m0788')).toBe('1玉あたりの価格');
+    expect(formatStoreMoneyLabel('m0789')).toBe('1玉あたりの価格（任意）');
+    setActiveLocaleForTests('de');
+    expect(formatStoreMoneyLabel('m0788')).toBe('Preis pro Knäuel');
+    expect(formatStoreMoneyLabel('m0690', { p0: '350,50' })).toBe('Kosten: 350,50');
   });
 });

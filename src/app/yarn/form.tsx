@@ -27,6 +27,7 @@ import { Analytics } from '@/services/AnalyticsService';
 import { colors, spacing, typography } from '@/theme/tokens';
 import { weightFieldLabel, yarnLengthFieldLabel } from '@/units/format';
 import {
+  formatStoreMoneyLabel,
   milliskeinsToSkeins,
   parsePriceToMinor,
 } from '@/utils/yarnQuantity';
@@ -210,7 +211,7 @@ export default function YarnFormScreen() {
             placeholder="1,5"
           />
           <FormField
-            label={uiT('m0788')}
+            label={formatStoreMoneyLabel('m0788')}
             value={price}
             onChangeText={setPrice}
             keyboardType="numeric"
