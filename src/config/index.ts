@@ -18,6 +18,14 @@ export {
   releaseIdentity,
 } from './release';
 export {
+  APP_VARIANTS,
+  isAppVariant,
+  requiresExplicitStoreForVariant,
+  resolveAppVariant,
+  type AppVariant,
+  type ResolveAppVariantOptions,
+} from './variant';
+export {
   ANDROID_PACKAGE_ID,
   PUBLISHED_PRIVACY_POLICY_EN_URL,
   PUBLISHED_PRIVACY_POLICY_RU_URL,

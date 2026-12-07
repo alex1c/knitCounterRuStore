@@ -18,6 +18,11 @@ import {
   type StoreConfig,
   type StoreId,
 } from './store';
+import {
+  resolveAppVariant,
+  requiresExplicitStoreForVariant,
+  type AppVariant,
+} from './variant';
 
 let testOverride: StoreId | null = null;
 let variantTestOverride: string | null | undefined;
@@ -53,44 +58,41 @@ function readEmbeddedAppVariant(): string | undefined {
   return readEmbeddedExtra()?.appVariant;
 }
 
+function isReleaseRuntime(
+  isDev: boolean = typeof __DEV__ === 'boolean' ? __DEV__ : true
+): boolean {
+  if (isDev === false) {
+    return true;
+  }
+  return (
+    typeof process !== 'undefined' && process.env.NODE_ENV === 'production'
+  );
+}
+
 /**
  * True when the JS runtime must fail closed without an explicit APP_STORE.
- * Covers production/QA prebuild and any release bundle where `__DEV__ === false`.
+ * Covers production/QA and any release bundle where `__DEV__ === false`.
  */
 export function requiresExplicitStoreId(
   appVariant: string | undefined = readEmbeddedAppVariant(),
   isDev: boolean = typeof __DEV__ === 'boolean' ? __DEV__ : true
 ): boolean {
-  if (appVariant === 'production' || appVariant === 'qa') {
-    return true;
-  }
-  if (
-    typeof process !== 'undefined' &&
-    (process.env.APP_VARIANT === 'production' ||
-      process.env.APP_VARIANT === 'qa')
-  ) {
-    return true;
-  }
-  if (isDev === false) {
-    return true;
-  }
-  return false;
+  const resolved = resolveAppVariant(
+    appVariant ??
+      (typeof process !== 'undefined' ? process.env.APP_VARIANT : undefined),
+    { requireExplicit: isReleaseRuntime(isDev) }
+  );
+  return requiresExplicitStoreForVariant(resolved) || isReleaseRuntime(isDev);
 }
 
 /** Active Expo variant: development, qa, or production. */
-export function getActiveAppVariant(): 'development' | 'qa' | 'production' {
+export function getActiveAppVariant(): AppVariant {
   const embedded = readEmbeddedAppVariant();
-  if (embedded === 'production' || embedded === 'qa') {
-    return embedded;
-  }
-  if (
-    typeof process !== 'undefined' &&
-    (process.env.APP_VARIANT === 'production' ||
-      process.env.APP_VARIANT === 'qa')
-  ) {
-    return process.env.APP_VARIANT;
-  }
-  return 'development';
+  const env =
+    typeof process !== 'undefined' ? process.env.APP_VARIANT : undefined;
+  return resolveAppVariant(embedded ?? env, {
+    requireExplicit: isReleaseRuntime(),
+  });
 }
 
 /** True for isolated QA APKs that must use demo ads and a separate applicationId. */
@@ -133,5 +135,9 @@ export function areStoreAdsEnabled(): boolean {
 
 /** True when this store flavor may initialize AppMetrica. */
 export function areStoreAnalyticsEnabled(): boolean {
+  // Isolated QA builds of both stores keep analytics on the no-op path.
+  if (getActiveAppVariant() === 'qa') {
+    return false;
+  }
   return getActiveStoreConfig().optionalAnalyticsEnabled;
 }

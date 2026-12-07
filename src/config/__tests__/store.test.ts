@@ -23,6 +23,7 @@ import {
   BACKUP_FORMAT_VERSION,
 } from '@/backup/constants';
 import { CURRENT_SCHEMA_VERSION } from '@/db/migrations';
+import { resolveAppVariant } from '@/config/variant';
 import {
   INTERSTITIAL_ENABLED,
   isInterstitialEnabled,
@@ -31,6 +32,16 @@ import {
 } from '@/monetization/config';
 
 describe('APP_STORE resolution', () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  beforeEach(() => {
+    process.env.NODE_ENV = 'test';
+  });
+
+  afterEach(() => {
+    process.env.NODE_ENV = originalNodeEnv;
+  });
+
   it('accepts rustore and googleplay', () => {
     expect(resolveStoreId('rustore')).toBe('rustore');
     expect(resolveStoreId('googleplay')).toBe('googleplay');
@@ -57,7 +68,15 @@ describe('APP_STORE resolution', () => {
 });
 
 describe('store configs', () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  beforeEach(() => {
+    process.env.NODE_ENV = 'test';
+    setActiveAppVariantForTests('development');
+  });
+
   afterEach(() => {
+    process.env.NODE_ENV = originalNodeEnv;
     setActiveStoreIdForTests(null);
     setActiveAppVariantForTests(undefined);
   });
@@ -119,6 +138,14 @@ describe('store configs', () => {
     expect(requiresExplicitStoreId('qa', true)).toBe(true);
     expect(requiresExplicitStoreId('development', true)).toBe(false);
     expect(requiresExplicitStoreId('development', false)).toBe(true);
+  });
+
+  it('rejects unknown APP_VARIANT values, including typos', () => {
+    expect(() => resolveAppVariant('prodution')).toThrow(/Invalid APP_VARIANT/);
+    expect(() =>
+      resolveAppVariant(undefined, { requireExplicit: true })
+    ).toThrow(/APP_VARIANT must be/);
+    expect(resolveAppVariant('development')).toBe('development');
   });
 
   it('does not change SQLite schema 6 or backup format 1', () => {

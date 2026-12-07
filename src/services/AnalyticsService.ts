@@ -29,11 +29,26 @@ function compactAttrs(attributes?: SafeAttrs): Record<string, string | number | 
 
 let activated = false;
 
+/**
+ * Existing no-op analytics path.
+ * Used for Google Play (until G2.5) and for QA builds of both stores.
+ */
+function isNativeAnalyticsEnabled(): boolean {
+  return areStoreAnalyticsEnabled();
+}
+
+/** Test-only reset so QA / Play gate cases cannot inherit a previous activate. */
+export function resetAnalyticsForTests(): void {
+  if (process.env.NODE_ENV !== 'test') {
+    return;
+  }
+  activated = false;
+}
+
 /** Initializes AppMetrica once. Best-effort — never throws to callers. */
 export function initAnalytics(): void {
   if (activated) return;
-  // Google Play stays uninitialized until G2.5 compliance acceptance.
-  if (!areStoreAnalyticsEnabled()) {
+  if (!isNativeAnalyticsEnabled()) {
     return;
   }
   try {
@@ -50,7 +65,7 @@ export function initAnalytics(): void {
 
 function report(eventName: string, attributes?: SafeAttrs): void {
   try {
-    if (!areStoreAnalyticsEnabled()) {
+    if (!isNativeAnalyticsEnabled()) {
       return;
     }
     if (!activated) {

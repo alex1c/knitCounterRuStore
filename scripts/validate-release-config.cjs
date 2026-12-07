@@ -55,9 +55,14 @@ function ok(message) {
   console.log(`  ✓ ${message}`);
 }
 
+function parseFlag(name) {
+  const prefix = `--${name}=`;
+  const arg = process.argv.find((item) => item.startsWith(prefix));
+  return arg ? arg.slice(prefix.length).trim().toLowerCase() : '';
+}
+
 function parseStoreId() {
-  const arg = process.argv.find((item) => item.startsWith('--store='));
-  const fromArg = arg ? arg.slice('--store='.length) : '';
+  const fromArg = parseFlag('store');
   const raw = (fromArg || process.env.APP_STORE || '').trim().toLowerCase();
   if (raw !== 'rustore' && raw !== 'googleplay') {
     fail(
@@ -65,6 +70,31 @@ function parseStoreId() {
     );
   }
   return raw;
+}
+
+function parseStage() {
+  const stage = parseFlag('stage') || 'source';
+  if (stage !== 'source' && stage !== 'prebuild' && stage !== 'release') {
+    fail('stage must be source, prebuild, or release');
+  }
+  return stage;
+}
+
+function assertActualEnvironment(storeId, stage) {
+  const variant = (process.env.APP_VARIANT || '').trim().toLowerCase();
+  const store = (process.env.APP_STORE || '').trim().toLowerCase();
+  if (variant !== 'production' && variant !== 'qa') {
+    fail(
+      `actual APP_VARIANT must be production or qa for ${stage} validation (got: ${JSON.stringify(process.env.APP_VARIANT ?? '')})`
+    );
+  }
+  if (store !== storeId) {
+    fail(
+      `actual APP_STORE must be ${storeId} (got: ${JSON.stringify(process.env.APP_STORE ?? '')})`
+    );
+  }
+  ok(`actual environment APP_VARIANT=${variant} APP_STORE=${store}`);
+  return variant;
 }
 
 function resolveStore(storeId) {
@@ -92,21 +122,27 @@ function assertIncludes(source, needle, message) {
   }
 }
 
-function readExpoConfig(storeId, variant) {
-  const result = spawnSync(
-    process.platform === 'win32' ? 'npx.cmd' : 'npx',
-    ['expo', 'config', '--json'],
+function runExpoConfig(env) {
+  return spawnSync(
+    process.execPath,
+    [path.join(ROOT, 'node_modules', 'expo', 'bin', 'cli'), 'config', '--json'],
     {
       cwd: ROOT,
       encoding: 'utf8',
       env: {
         ...process.env,
-        APP_STORE: storeId,
-        APP_VARIANT: variant,
+        ...env,
       },
-      shell: process.platform === 'win32',
+      shell: false,
     }
   );
+}
+
+function readExpoConfig(storeId, variant) {
+  const result = runExpoConfig({
+    APP_STORE: storeId,
+    APP_VARIANT: variant,
+  });
   if (result.status !== 0) {
     fail(
       `expo config failed for ${storeId}/${variant}: ${result.stderr || result.stdout}`
@@ -119,9 +155,18 @@ function readExpoConfig(storeId, variant) {
   }
 }
 
+function assertExpoConfigFails(env, message) {
+  const result = runExpoConfig(env);
+  if (result.status === 0) {
+    fail(message);
+  }
+}
+
 const storeId = parseStoreId();
+const stage = parseStage();
 const expected = resolveStore(storeId);
-console.log(`validate:release-config — store=${storeId}`);
+console.log(`validate:release-config — store=${storeId} stage=${stage}`);
+const actualVariant = assertActualEnvironment(storeId, stage);
 
 for (const flag of ['APP_ADS_USE_DEMO', 'APP_ADS_DIAGNOSTICS']) {
   if (process.env[flag] === '1') {
@@ -241,28 +286,37 @@ if (qaConfig.extra?.adsUseDemo !== true) {
 if (qaConfig.extra?.storeId !== storeId) {
   fail(`QA extra.storeId must be ${storeId}`);
 }
+if (qaConfig.extra?.optionalAnalyticsEnabled !== false) {
+  fail('QA Expo config must disable native analytics for both stores');
+}
 ok(`QA Expo config resolved for ${storeId} with isolated applicationId`);
 
-const missingStore = spawnSync(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
-  ['expo', 'config', '--json'],
-  {
-    cwd: ROOT,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      APP_VARIANT: 'production',
-      APP_STORE: '',
-    },
-    shell: process.platform === 'win32',
-  }
-);
-if (missingStore.status === 0) {
-  fail('production expo config must fail closed when APP_STORE is missing');
+const developmentConfig = readExpoConfig('rustore', 'development');
+if (developmentConfig.extra?.appVariant !== 'development') {
+  fail('explicit development profile must resolve appVariant=development');
 }
-ok('production build-time validation fails closed without APP_STORE');
+ok('explicit development Expo config resolved for Metro');
+
+assertExpoConfigFails(
+  { APP_VARIANT: 'prodution', APP_STORE: storeId },
+  'unknown APP_VARIANT typo must fail closed'
+);
+assertExpoConfigFails(
+  { APP_VARIANT: 'production', APP_STORE: '' },
+  'production expo config must fail closed when APP_STORE is missing'
+);
+assertExpoConfigFails(
+  { NODE_ENV: 'production', APP_VARIANT: '', APP_STORE: '' },
+  'NODE_ENV=production without APP_VARIANT/APP_STORE must fail closed'
+);
+ok('invalid variant/store combinations fail closed on real Expo config');
 
 const gradlePath = path.join(ROOT, 'android', 'app', 'build.gradle');
+if (stage === 'prebuild' || stage === 'release') {
+  if (!fs.existsSync(gradlePath)) {
+    fail(`stage ${stage} requires android/app/build.gradle`);
+  }
+}
 if (fs.existsSync(gradlePath)) {
   const gradle = fs.readFileSync(gradlePath, 'utf8');
   if (!gradle.includes(`applicationId '${PACKAGE_ID}'`) &&
@@ -273,8 +327,8 @@ if (fs.existsSync(gradlePath)) {
     fail('generated android version identity drifted from 1.1.0 / 2');
   }
   ok('generated Gradle identity still matches 1.1.0 / versionCode 2');
-} else {
-  ok('android/ absent — source-level identity checks only (CNG pre-prebuild)');
+} else if (stage === 'source') {
+  ok('source stage does not claim generated native artifacts');
 }
 
 const mergedManifest = path.join(
@@ -288,7 +342,10 @@ const mergedManifest = path.join(
   'processReleaseManifest',
   'AndroidManifest.xml'
 );
-if (fs.existsSync(mergedManifest)) {
+if (stage === 'release' && !fs.existsSync(mergedManifest)) {
+  fail('stage release requires the merged release AndroidManifest.xml');
+}
+if (stage === 'release') {
   const manifest = fs.readFileSync(mergedManifest, 'utf8');
   if (!manifest.includes('android:targetSdkVersion="36"')) {
     fail('merged release manifest targetSdkVersion is not 36');
@@ -307,9 +364,10 @@ if (fs.existsSync(mergedManifest)) {
   ) {
     fail('SYSTEM_ALERT_WINDOW must stay removed from the merged manifest');
   }
-  ok('existing merged release manifest is target API 36 without extra sensitive permissions');
+  ok('release stage merged manifest is target API 36 without extra sensitive permissions');
 } else {
-  ok('merged release manifest absent — permission audit deferred to next native build');
+  ok(`${stage} stage does not claim a merged release manifest`);
 }
 
-console.log(`validate:release-config PASS — ${storeId}`);
+void actualVariant;
+console.log(`validate:release-config PASS — ${storeId} stage=${stage}`);

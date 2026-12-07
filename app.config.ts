@@ -3,6 +3,10 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 /**
  * Expo app config — overlays store identity onto static app.json.
  *
+ * Development / Metro:
+ *   APP_VARIANT=development
+ *   APP_STORE=rustore|googleplay   (optional; defaults to rustore)
+ *
  * Production:
  *   APP_VARIANT=production
  *   APP_STORE=rustore|googleplay
@@ -13,12 +17,38 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  *
  * NOTE: Do not import TypeScript modules from `src/` here. Expo compiles
  * app.config.ts to a temporary CJS file that can only `require` plain JS.
- * Keep store resolution inlined (mirrors `src/config/store.ts`).
+ * Keep variant/store resolution inlined (mirrors `src/config/*`).
  */
 
 type StoreId = 'rustore' | 'googleplay';
+type AppVariant = 'development' | 'qa' | 'production';
 
 const QA_APPLICATION_ID = 'com.calculatorplatform.knitcounter.qa';
+
+function resolveAppVariantForConfig(
+  raw: string | undefined,
+  options: { requireExplicit: boolean }
+): AppVariant {
+  const trimmed = raw?.trim().toLowerCase();
+  if (
+    trimmed === 'development' ||
+    trimmed === 'qa' ||
+    trimmed === 'production'
+  ) {
+    return trimmed;
+  }
+  if (trimmed) {
+    throw new Error(
+      `Invalid APP_VARIANT value: ${JSON.stringify(raw)}. Expected "development", "qa", or "production".`
+    );
+  }
+  if (options.requireExplicit) {
+    throw new Error(
+      `APP_VARIANT must be "development", "qa", or "production" (got: ${JSON.stringify(raw ?? '')})`
+    );
+  }
+  return 'development';
+}
 
 function resolveStoreIdForConfig(
   raw: string | undefined,
@@ -30,7 +60,7 @@ function resolveStoreIdForConfig(
   }
   if (options.requireExplicit) {
     throw new Error(
-      `APP_STORE must be "rustore" or "googleplay" for production (got: ${JSON.stringify(raw ?? '')})`
+      `APP_STORE must be "rustore" or "googleplay" (got: ${JSON.stringify(raw ?? '')})`
     );
   }
   if (trimmed === undefined || trimmed === '') {
@@ -42,11 +72,14 @@ function resolveStoreIdForConfig(
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const variantRaw = process.env.APP_VARIANT?.trim().toLowerCase();
-  const isProduction = variantRaw === 'production';
-  // Internal device-QA APK: separate package, demo ads, embedded JS.
-  // Never used for store submission.
-  const isQa = variantRaw === 'qa';
+  // Release config evaluation (NODE_ENV=production) must not silently become
+  // a development/RuStore build when APP_VARIANT / APP_STORE are omitted.
+  const isReleaseConfig = process.env.NODE_ENV === 'production';
+  const appVariant = resolveAppVariantForConfig(process.env.APP_VARIANT, {
+    requireExplicit: isReleaseConfig,
+  });
+  const isProduction = appVariant === 'production';
+  const isQa = appVariant === 'qa';
   const storeId = resolveStoreIdForConfig(process.env.APP_STORE, {
     requireExplicit: isProduction || isQa,
     developmentDefault: 'rustore',
@@ -55,14 +88,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const previousExtra =
     config.extra && typeof config.extra === 'object' ? config.extra : {};
 
-  const appVariant = isProduction
-    ? 'production'
-    : isQa
-      ? 'qa'
-      : 'development';
-
   const adsEnabled = storeId === 'rustore';
-  const analyticsEnabled = storeId === 'rustore';
+  // QA of both stores must not initialize native AppMetrica.
+  const analyticsEnabled = storeId === 'rustore' && !isQa;
 
   // Keep android.package (= Java/Kotlin namespace + BuildConfig) unchanged for
   // QA. applicationId is overridden to *.qa by withQaApplicationId so the

@@ -6,14 +6,27 @@ import AppMetrica from '@appmetrica/react-native-analytics';
 import { MobileAds } from 'yandex-mobile-ads';
 
 import {
+  setActiveAppVariantForTests,
   setActiveStoreIdForTests,
 } from '@/config/active-store';
 import { initializeYandexAds } from '@/monetization/ads/yandexAdsNative';
-import { Analytics, initAnalytics } from '@/services/AnalyticsService';
+import {
+  Analytics,
+  initAnalytics,
+  resetAnalyticsForTests,
+} from '@/services/AnalyticsService';
 
 describe('Play SDK initialization gates', () => {
+  beforeEach(() => {
+    process.env.NODE_ENV = 'test';
+    resetAnalyticsForTests();
+    setActiveAppVariantForTests('production');
+  });
+
   afterEach(() => {
+    resetAnalyticsForTests();
     setActiveStoreIdForTests(null);
+    setActiveAppVariantForTests(undefined);
     jest.clearAllMocks();
   });
 
