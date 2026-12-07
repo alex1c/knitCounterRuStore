@@ -19,16 +19,20 @@ import {
   parseRequiredNumber,
   useCalculatorRunner,
 } from '@/hooks/useCalculatorRunner';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { Analytics } from '@/services/AnalyticsService';
+import { lengthFieldLabel } from '@/units/format';
 
 export default function FinishedSizeCalculator() {
   useOptionalI18n();
+  const unitSystem = useUnitSystem();
   const [stitches, setStitches] = useState('96');
   const [rows, setRows] = useState('');
   const [gaugeStitches, setGaugeStitches] = useState('20');
   const [gaugeRows, setGaugeRows] = useState('28');
-  const [gaugeWidth, setGaugeWidth] = useState('10');
-  const [gaugeHeight, setGaugeHeight] = useState('10');
+  const gaugeWidth = useUnitBoundField(10, 'length');
+  const gaugeHeight = useUnitBoundField(10, 'length');
   const { result, explanation, error, run, clear } = useCalculatorRunner<
     ReturnType<typeof calculateFinishedSize>['value']
   >('finished_size');
@@ -37,7 +41,18 @@ export default function FinishedSizeCalculator() {
     Analytics.calculatorOpened('finished_size');
   }, []);
 
-  useEffect(() => clear(), [clear, stitches, rows, gaugeStitches, gaugeRows, gaugeWidth, gaugeHeight]);
+  useEffect(
+    () => clear(),
+    [
+      clear,
+      stitches,
+      rows,
+      gaugeStitches,
+      gaugeRows,
+      gaugeWidth.value,
+      gaugeHeight.value,
+    ]
+  );
 
   return (
     <CalculatorLayout
@@ -50,8 +65,8 @@ export default function FinishedSizeCalculator() {
             rowCount: parseOptionalNumber(rows),
             gaugeStitches: parseRequiredNumber(gaugeStitches, uiT('m0502')),
             gaugeRows: parseOptionalNumber(gaugeRows),
-            gaugeWidthCm: parseRequiredNumber(gaugeWidth, uiT('m0812')),
-            gaugeHeightCm: parseOptionalNumber(gaugeHeight),
+            gaugeWidthCm: gaugeWidth.requireCanonical(uiT('units.gaugeWidth')),
+            gaugeHeightCm: gaugeHeight.optionalCanonical(),
           })
         )
       }
@@ -61,8 +76,8 @@ export default function FinishedSizeCalculator() {
         setRows('');
         setGaugeStitches('20');
         setGaugeRows('28');
-        setGaugeWidth('10');
-        setGaugeHeight('10');
+        gaugeWidth.reset(10);
+        gaugeHeight.reset(10);
       }}
       error={error}
       explanation={explanation}
@@ -81,8 +96,18 @@ export default function FinishedSizeCalculator() {
       <FormField label={uiT('m0619')} value={rows} onChangeText={setRows} keyboardType="numeric" />
       <FormField label={uiT('m0499')} value={gaugeStitches} onChangeText={setGaugeStitches} keyboardType="numeric" />
       <FormField label={uiT('m0620')} value={gaugeRows} onChangeText={setGaugeRows} keyboardType="numeric" />
-      <FormField label={uiT('m0810')} value={gaugeWidth} onChangeText={setGaugeWidth} keyboardType="numeric" />
-      <FormField label={uiT('m0141')} value={gaugeHeight} onChangeText={setGaugeHeight} keyboardType="numeric" />
+      <FormField
+        label={lengthFieldLabel(uiT('units.gaugeWidth'), unitSystem)}
+        value={gaugeWidth.value}
+        onChangeText={gaugeWidth.setValue}
+        keyboardType="numeric"
+      />
+      <FormField
+        label={lengthFieldLabel(uiT('units.gaugeHeight'), unitSystem)}
+        value={gaugeHeight.value}
+        onChangeText={gaugeHeight.setValue}
+        keyboardType="numeric"
+      />
     </CalculatorLayout>
   );
 }

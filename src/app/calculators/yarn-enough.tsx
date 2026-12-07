@@ -24,8 +24,11 @@ import {
   parseRequiredNumber,
   useCalculatorRunner,
 } from '@/hooks/useCalculatorRunner';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
+import { formatWeightG, formatYarnLengthM, weightFieldLabel, yarnLengthFieldLabel } from '@/units/format';
 import { formatYarnTitle } from '@/utils/yarnDisplay';
 import { MILLISKEINS_PER_SKEIN } from '@/utils/yarnQuantity';
 import { parseSkeinQuantityInput } from '@/domain/yarnValidation';
@@ -62,6 +65,7 @@ function resolveProjectYarnSeed(
 
 export default function YarnEnoughCalculator() {
   useOptionalI18n();
+  const unitSystem = useUnitSystem();
   const { projectId, linkId } = useLocalSearchParams<{
     projectId?: string;
     linkId?: string;
@@ -69,7 +73,9 @@ export default function YarnEnoughCalculator() {
   const { yarnRepository, projectYarnRepository } = useDatabase();
   const seed = resolveProjectYarnSeed(projectId, linkId, projectYarnRepository, yarnRepository);
   const [unit, setUnit] = useState<UnitMode>('skeins');
-  const [required, setRequired] = useState(seed.required);
+  const boundKind = unit === 'grams' ? 'weight' : 'yarnLength';
+  const requiredField = useUnitBoundField(null, boundKind);
+  const [requiredSkeins, setRequiredSkeins] = useState(seed.required);
   const [reserve, setReserve] = useState('0');
   const [selectedYarn, setSelectedYarn] = useState<Yarn | null>(seed.yarn);
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -81,7 +87,10 @@ export default function YarnEnoughCalculator() {
     Analytics.calculatorOpened('yarn_enough');
   }, []);
 
-  useEffect(() => clear(), [clear, unit, required, reserve, selectedYarn]);
+  useEffect(
+    () => clear(),
+    [clear, unit, requiredSkeins, requiredField.value, reserve, selectedYarn]
+  );
 
   const pickYarn = (yarn: Yarn) => {
     clear();
@@ -126,24 +135,25 @@ export default function YarnEnoughCalculator() {
             if (unit === 'skeins') {
               return checkYarnAvailability({
                 ...base,
-                requiredMilliskeins: parseSkeinQuantityInput(required),
+                requiredMilliskeins: parseSkeinQuantityInput(requiredSkeins),
               });
             }
             if (unit === 'grams') {
               return checkYarnAvailability({
                 ...base,
-                requiredGrams: parseRequiredNumber(required, uiT('m0150')),
+                requiredGrams: requiredField.requireCanonical(uiT('units.requiredWeight')),
               });
             }
             return checkYarnAvailability({
               ...base,
-              requiredMeters: parseRequiredNumber(required, uiT('m0305')),
+              requiredMeters: requiredField.requireCanonical(uiT('units.requiredLength')),
             });
           });
         }}
         onClear={() => {
           clear();
-          setRequired('4,3');
+          setRequiredSkeins('4,3');
+          requiredField.reset(null);
           setReserve('0');
           setSelectedYarn(null);
         }}
@@ -156,7 +166,13 @@ export default function YarnEnoughCalculator() {
               {result.differenceGrams != null ? (
                 <Text>
                   {result.enough ? uiT('m0459') : uiT('m0381')}: ≈{' '}
-                  {uiT('calc.gramsLeft', { p0: Math.abs(result.differenceGrams) })}
+                  {formatWeightG(Math.abs(result.differenceGrams), 1)}
+                </Text>
+              ) : null}
+              {result.differenceMeters != null ? (
+                <Text>
+                  {result.enough ? uiT('m0459') : uiT('m0381')}: ≈{' '}
+                  {formatYarnLengthM(Math.abs(result.differenceMeters), 1)}
                 </Text>
               ) : null}
               {projectId && linkId && result ? (
@@ -186,9 +202,31 @@ export default function YarnEnoughCalculator() {
           label={uiT('m0198')}
           options={unitOptions()}
           value={unit}
-          onChange={(value) => { clear(); setUnit(value); }}
+          onChange={(value) => {
+            clear();
+            setUnit(value);
+            requiredField.reset(null);
+          }}
         />
-        <FormField label={uiT('m0431')} value={required} onChangeText={(value) => { clear(); setRequired(value); }} keyboardType="numeric" />
+        {unit === 'skeins' ? (
+          <FormField
+            label={uiT('m0431')}
+            value={requiredSkeins}
+            onChangeText={(value) => { clear(); setRequiredSkeins(value); }}
+            keyboardType="numeric"
+          />
+        ) : (
+          <FormField
+            label={
+              unit === 'grams'
+                ? weightFieldLabel(uiT('units.requiredWeight'), unitSystem)
+                : yarnLengthFieldLabel(uiT('units.requiredLength'), unitSystem)
+            }
+            value={requiredField.value}
+            onChangeText={(value) => { clear(); requiredField.setValue(value); }}
+            keyboardType="numeric"
+          />
+        )}
         <ReserveField value={reserve} onChange={(value) => { clear(); setReserve(value); }} />
       </CalculatorLayout>
       <YarnPickerModal

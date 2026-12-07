@@ -16,12 +16,16 @@ import { FormField } from '@/components/ui/FormField';
 import { calculateGauge } from '@/domain/calculators';
 import { formatGaugePer10 } from '@/domain/calculators/rounding';
 import { parseRequiredNumber, useCalculatorRunner } from '@/hooks/useCalculatorRunner';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { Analytics } from '@/services/AnalyticsService';
+import { lengthFieldLabel } from '@/units/format';
 
 export default function GaugeCalculator() {
   useOptionalI18n();
-  const [width, setWidth] = useState('12');
-  const [height, setHeight] = useState('12');
+  const unitSystem = useUnitSystem();
+  const width = useUnitBoundField(12, 'length');
+  const height = useUnitBoundField(12, 'length');
   const [stitches, setStitches] = useState('24');
   const [rows, setRows] = useState('33');
   const { result, explanation, error, run, clear } = useCalculatorRunner<
@@ -32,7 +36,7 @@ export default function GaugeCalculator() {
     Analytics.calculatorOpened('gauge');
   }, []);
 
-  useEffect(() => clear(), [clear, width, height, stitches, rows]);
+  useEffect(() => clear(), [clear, width.value, height.value, stitches, rows]);
 
   return (
     <CalculatorLayout
@@ -41,8 +45,8 @@ export default function GaugeCalculator() {
       onCalculate={() =>
         run(() =>
           calculateGauge({
-            sampleWidthCm: parseRequiredNumber(width, uiT('m0811')),
-            sampleHeightCm: parseRequiredNumber(height, uiT('m0142')),
+            sampleWidthCm: width.requireCanonical(uiT('units.sampleWidth')),
+            sampleHeightCm: height.requireCanonical(uiT('units.sampleHeight')),
             stitchesCounted: parseRequiredNumber(stitches, uiT('m0500')),
             rowsCounted: parseRequiredNumber(rows, uiT('m0621')),
           })
@@ -50,8 +54,8 @@ export default function GaugeCalculator() {
       }
       onClear={() => {
         clear();
-        setWidth('12');
-        setHeight('12');
+        width.reset(12);
+        height.reset(12);
         setStitches('24');
         setRows('33');
       }}
@@ -74,8 +78,18 @@ export default function GaugeCalculator() {
         ) : null
       }
     >
-      <FormField label={uiT('m0810')} value={width} onChangeText={setWidth} keyboardType="numeric" />
-      <FormField label={uiT('m0141')} value={height} onChangeText={setHeight} keyboardType="numeric" />
+      <FormField
+        label={lengthFieldLabel(uiT('units.sampleWidth'), unitSystem)}
+        value={width.value}
+        onChangeText={width.setValue}
+        keyboardType="numeric"
+      />
+      <FormField
+        label={lengthFieldLabel(uiT('units.sampleHeight'), unitSystem)}
+        value={height.value}
+        onChangeText={height.setValue}
+        keyboardType="numeric"
+      />
       <FormField label={uiT('m0499')} value={stitches} onChangeText={setStitches} keyboardType="numeric" />
       <FormField label={uiT('m0620')} value={rows} onChangeText={setRows} keyboardType="numeric" />
     </CalculatorLayout>

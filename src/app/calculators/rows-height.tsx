@@ -17,13 +17,17 @@ import {
   parseRequiredNumber,
   useCalculatorRunner,
 } from '@/hooks/useCalculatorRunner';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { Analytics } from '@/services/AnalyticsService';
+import { lengthFieldLabel } from '@/units/format';
 
 export default function RowsHeightCalculator() {
   useOptionalI18n();
+  const unitSystem = useUnitSystem();
   const [gaugeRows, setGaugeRows] = useState('28');
-  const [gaugeHeight, setGaugeHeight] = useState('10');
-  const [desiredHeight, setDesiredHeight] = useState('35');
+  const gaugeHeight = useUnitBoundField(10, 'length');
+  const desiredHeight = useUnitBoundField(35, 'length');
   const [rowRepeat, setRowRepeat] = useState('');
   const { result, explanation, error, run, clear } = useCalculatorRunner<
     ReturnType<typeof calculateRowsForHeight>['value']
@@ -33,7 +37,10 @@ export default function RowsHeightCalculator() {
     Analytics.calculatorOpened('rows_height');
   }, []);
 
-  useEffect(() => clear(), [clear, gaugeRows, gaugeHeight, desiredHeight, rowRepeat]);
+  useEffect(
+    () => clear(),
+    [clear, gaugeRows, gaugeHeight.value, desiredHeight.value, rowRepeat]
+  );
 
   return (
     <CalculatorLayout
@@ -43,8 +50,8 @@ export default function RowsHeightCalculator() {
         run(() =>
           calculateRowsForHeight({
             gaugeRows: parseRequiredNumber(gaugeRows, uiT('m0624')),
-            gaugeHeightCm: parseRequiredNumber(gaugeHeight, uiT('m0143')),
-            desiredHeightCm: parseRequiredNumber(desiredHeight, uiT('m0440')),
+            gaugeHeightCm: gaugeHeight.requireCanonical(uiT('units.gaugeHeight')),
+            desiredHeightCm: desiredHeight.requireCanonical(uiT('units.desiredHeight')),
             rowRepeatSize: parseOptionalNumber(rowRepeat),
           })
         )
@@ -52,8 +59,8 @@ export default function RowsHeightCalculator() {
       onClear={() => {
         clear();
         setGaugeRows('28');
-        setGaugeHeight('10');
-        setDesiredHeight('35');
+        gaugeHeight.reset(10);
+        desiredHeight.reset(35);
         setRowRepeat('');
       }}
       error={error}
@@ -65,8 +72,18 @@ export default function RowsHeightCalculator() {
       }
     >
       <FormField label={uiT('m0620')} value={gaugeRows} onChangeText={setGaugeRows} keyboardType="numeric" />
-      <FormField label={uiT('m0141')} value={gaugeHeight} onChangeText={setGaugeHeight} keyboardType="numeric" />
-      <FormField label={uiT('m0427')} value={desiredHeight} onChangeText={setDesiredHeight} keyboardType="numeric" />
+      <FormField
+        label={lengthFieldLabel(uiT('units.gaugeHeight'), unitSystem)}
+        value={gaugeHeight.value}
+        onChangeText={gaugeHeight.setValue}
+        keyboardType="numeric"
+      />
+      <FormField
+        label={lengthFieldLabel(uiT('units.desiredHeight'), unitSystem)}
+        value={desiredHeight.value}
+        onChangeText={desiredHeight.setValue}
+        keyboardType="numeric"
+      />
       <FormField label={uiT('m0591')} value={rowRepeat} onChangeText={setRowRepeat} keyboardType="numeric" />
     </CalculatorLayout>
   );

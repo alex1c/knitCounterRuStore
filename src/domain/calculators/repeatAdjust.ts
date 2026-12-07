@@ -8,6 +8,7 @@
 import { uiT } from '@/i18n/runtime';
 import type { RepeatCandidate } from './types';
 import { requirePositiveInt } from './validation';
+import { formatLengthCm } from './rounding';
 
 export type RepeatAdjustInput = {
   rawBodyCount: number;
@@ -84,7 +85,7 @@ export function adjustForPatternRepeat(input: RepeatAdjustInput): RepeatAdjustRe
   }
 
   for (const c of candidates) {
-    const widthPart = c.dimensionCm != null ? uiT('m0005', { p0: c.dimensionCm.toFixed(1) }) : '';
+    const widthPart = c.dimensionCm != null ? uiT('units.dimensionHint', { p0: formatLengthCm(c.dimensionCm, 1) }) : '';
     const mark = c.isClosest ? uiT('m0007') : '';
     explanation.push(uiT('m0096', { p0: c.count, p1: widthPart, p2: mark }));
   }

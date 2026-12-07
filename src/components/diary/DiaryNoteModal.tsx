@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import {
   Modal,
@@ -74,6 +75,7 @@ function formatOccurredAtInput(iso: string): string {
 }
 
 export function DiaryNoteModal({ visible, entry, onCancel, onSubmit }: Props) {
+  useOptionalI18n();
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [occurredAtInput, setOccurredAtInput] = useState('');

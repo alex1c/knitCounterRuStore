@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function YarnPickerModal({ visible, yarns, onSelect, onClose }: Props) {
+  useOptionalI18n();
   return (
     <Modal visible={visible} transparent animationType="slide">
       <View style={styles.backdrop}>

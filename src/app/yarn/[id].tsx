@@ -23,6 +23,7 @@ import {
   formatYarnTitle,
 } from '@/utils/yarnDisplay';
 import { formatSkeinQuantity } from '@/utils/yarnQuantity';
+import { formatWeightG, formatYarnLengthM } from '@/units/format';
 
 type UsageRow = ProjectYarn & { project: KnittingProject | null };
 
@@ -123,10 +124,10 @@ export default function YarnDetailScreen() {
       <Card style={styles.section}>
         <Text style={styles.sectionTitle}>{uiT('m0322')}</Text>
         {yarn.weightPerSkeinG != null ? (
-          <Text style={styles.row}>{uiT('m0029', { p0: yarn.weightPerSkeinG })}</Text>
+          <Text style={styles.row}>{formatWeightG(yarn.weightPerSkeinG)}</Text>
         ) : null}
         {yarn.lengthPerSkeinM != null ? (
-          <Text style={styles.row}>{uiT('m0030', { p0: yarn.lengthPerSkeinM })}</Text>
+          <Text style={styles.row}>{formatYarnLengthM(yarn.lengthPerSkeinM)}</Text>
         ) : null}
         {yarn.weightPerSkeinG == null && yarn.lengthPerSkeinM == null ? (
           <Text style={styles.muted}>{uiT('m0380')}</Text>

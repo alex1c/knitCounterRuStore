@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -36,6 +37,7 @@ export function ProjectCard({
   actionLabel,
   onAction,
 }: ProjectCardProps) {
+  useOptionalI18n();
   const progress = primaryCounter ? formatCounterProgress(primaryCounter) : null;
   const rowValue = primaryCounter?.currentValue;
 

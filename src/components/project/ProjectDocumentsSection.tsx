@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function ProjectDocumentsSection({ projectId, documents, onChanged }: Props) {
+  useOptionalI18n();
   const { projectDocumentService } = useDatabase();
   const [renameTarget, setRenameTarget] = useState<ProjectDocument | null>(null);
   const [importing, setImporting] = useState(false);

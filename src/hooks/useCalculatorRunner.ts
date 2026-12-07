@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { useCallback, useState } from 'react';
 
 import { CalculatorValidationError } from '@/domain/calculators/validation';
@@ -11,9 +12,13 @@ import { InterstitialAdService } from '@/services/InterstitialAdService';
 import { finalizeNumber } from '@/utils/numeric';
 
 export function useCalculatorRunner<T>(calculatorType?: string) {
+  const { locale, unitSystem } = useOptionalI18n();
   const [result, setResult] = useState<T | null>(null);
   const [explanation, setExplanation] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [resultLocale, setResultLocale] = useState(locale);
+  const [resultUnits, setResultUnits] = useState(unitSystem);
+  const stale = resultLocale !== locale || resultUnits !== unitSystem;
 
   const run = useCallback((fn: () => { value: T; explanation: string[] }) => {
     try {
@@ -21,6 +26,8 @@ export function useCalculatorRunner<T>(calculatorType?: string) {
       const out = fn();
       setResult(out.value);
       setExplanation(out.explanation);
+      setResultLocale(locale);
+      setResultUnits(unitSystem);
       // Monetization/analytics after result is already applied — never delay UI
       if (calculatorType) {
         Analytics.calculatorCalculated(calculatorType);
@@ -29,6 +36,8 @@ export function useCalculatorRunner<T>(calculatorType?: string) {
     } catch (err) {
       setResult(null);
       setExplanation([]);
+      setResultLocale(locale);
+      setResultUnits(unitSystem);
       if (err instanceof CalculatorValidationError) {
         setError(err.message);
       } else if (err instanceof Error) {
@@ -37,7 +46,7 @@ export function useCalculatorRunner<T>(calculatorType?: string) {
         setError(uiT('m0374'));
       }
     }
-  }, [calculatorType]);
+  }, [calculatorType, locale, unitSystem]);
 
   const clear = useCallback(() => {
     setResult(null);
@@ -45,7 +54,15 @@ export function useCalculatorRunner<T>(calculatorType?: string) {
     setError(null);
   }, []);
 
-  return { result, explanation, error, run, clear };
+  // Explanation strings are generated at calculate time. Hide stale copy
+  // when language or units change so the next result uses the new labels.
+  return {
+    result: stale ? null : result,
+    explanation: stale ? [] : explanation,
+    error: stale ? null : error,
+    run,
+    clear,
+  };
 }
 
 /** Parses required numeric field from form string. */

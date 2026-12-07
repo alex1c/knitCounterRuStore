@@ -20,12 +20,14 @@ import { calculateYarnRequirement } from '@/domain/calculators';
 import { formatSkeinPurchase } from '@/domain/calculators/rounding';
 import type { Yarn } from '@/domain/types';
 import {
-  parseOptionalNumber,
   parseRequiredNumber,
   useCalculatorRunner,
 } from '@/hooks/useCalculatorRunner';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
+import { weightFieldLabel, yarnLengthFieldLabel } from '@/units/format';
 import { formatMoneyMinor, parsePriceToMinor } from '@/utils/yarnQuantity';
 
 function modeOptions() {
@@ -39,11 +41,12 @@ type RequirementMode = 'grams' | 'meters';
 
 export default function YarnRequiredCalculator() {
   useOptionalI18n();
+  const unitSystem = useUnitSystem();
   const { yarnRepository } = useDatabase();
   const [mode, setMode] = useState<RequirementMode>('grams');
-  const [required, setRequired] = useState('450');
-  const [weight, setWeight] = useState('100');
-  const [length, setLength] = useState('');
+  const required = useUnitBoundField(450, mode === 'grams' ? 'weight' : 'yarnLength');
+  const weight = useUnitBoundField(100, 'weight');
+  const length = useUnitBoundField(null, 'yarnLength');
   const [reserve, setReserve] = useState('10');
   const [price, setPrice] = useState('');
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -55,11 +58,14 @@ export default function YarnRequiredCalculator() {
     Analytics.calculatorOpened('yarn_required');
   }, []);
 
-  useEffect(() => clear(), [clear, mode, required, weight, length, reserve, price]);
+  useEffect(
+    () => clear(),
+    [clear, mode, required.value, weight.value, length.value, reserve, price]
+  );
 
   const pickYarn = (yarn: Yarn) => {
-    if (yarn.weightPerSkeinG) setWeight(String(yarn.weightPerSkeinG));
-    if (yarn.lengthPerSkeinM) setLength(String(yarn.lengthPerSkeinM));
+    if (yarn.weightPerSkeinG) weight.setFromCanonical(yarn.weightPerSkeinG);
+    if (yarn.lengthPerSkeinM) length.setFromCanonical(yarn.lengthPerSkeinM);
     if (yarn.purchasePriceMinor != null) {
       setPrice(String(yarn.purchasePriceMinor / 100).replace('.', ','));
     }
@@ -80,17 +86,21 @@ export default function YarnRequiredCalculator() {
             if (mode === 'grams') {
               return calculateYarnRequirement({
                 mode: 'grams',
-                requiredGrams: parseRequiredNumber(required, uiT('m0100')),
-                weightPerSkeinG: parseRequiredNumber(weight, uiT('m0101')),
-                lengthPerSkeinM: parseOptionalNumber(length),
+                requiredGrams: required.requireCanonical(uiT('units.requiredWeight')),
+                weightPerSkeinG: weight.requireCanonical(uiT('units.weightPerSkein')),
+                lengthPerSkeinM: length.optionalCanonical(),
                 reservePercent,
                 pricePerSkeinMinor: priceMinor,
               });
             }
+            const metersPerSkein =
+              length.value.trim() !== ''
+                ? length.requireCanonical(uiT('units.lengthPerSkein'))
+                : weight.requireCanonical(uiT('units.lengthPerSkein'));
             return calculateYarnRequirement({
               mode: 'meters',
-              requiredMeters: parseRequiredNumber(required, uiT('m0168')),
-              metersPerSkein: parseRequiredNumber(length || weight, uiT('m0296')),
+              requiredMeters: required.requireCanonical(uiT('units.requiredLength')),
+              metersPerSkein,
               reservePercent,
               pricePerSkeinMinor: priceMinor,
             });
@@ -98,9 +108,9 @@ export default function YarnRequiredCalculator() {
         }
         onClear={() => {
           clear();
-          setRequired('450');
-          setWeight('100');
-          setLength('');
+          required.reset(450);
+          weight.reset(100);
+          length.reset(null);
           setReserve('10');
           setPrice('');
         }}
@@ -121,22 +131,44 @@ export default function YarnRequiredCalculator() {
           label={uiT('m0607')}
           options={modeOptions()}
           value={mode}
-          onChange={(value) => setMode(value)}
+          onChange={(value) => {
+            setMode(value);
+            required.reset(value === 'grams' ? 450 : null);
+          }}
         />
         <Button title={uiT('m0136')} variant="secondary" onPress={() => setPickerVisible(true)} />
         <FormField
-          label={mode === 'grams' ? uiT('m0435') : uiT('m0436')}
-          value={required}
-          onChangeText={setRequired}
+          label={
+            mode === 'grams'
+              ? weightFieldLabel(uiT('units.requiredWeight'), unitSystem)
+              : yarnLengthFieldLabel(uiT('units.requiredLength'), unitSystem)
+          }
+          value={required.value}
+          onChangeText={required.setValue}
           keyboardType="numeric"
         />
         {mode === 'grams' ? (
           <>
-            <FormField label={uiT('m0104')} value={weight} onChangeText={setWeight} keyboardType="numeric" />
-            <FormField label={uiT('m0300')} value={length} onChangeText={setLength} keyboardType="numeric" />
+            <FormField
+              label={weightFieldLabel(uiT('units.weightPerSkein'), unitSystem)}
+              value={weight.value}
+              onChangeText={weight.setValue}
+              keyboardType="numeric"
+            />
+            <FormField
+              label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+              value={length.value}
+              onChangeText={length.setValue}
+              keyboardType="numeric"
+            />
           </>
         ) : (
-          <FormField label={uiT('m0299')} value={length} onChangeText={setLength} keyboardType="numeric" />
+          <FormField
+            label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+            value={length.value}
+            onChangeText={length.setValue}
+            keyboardType="numeric"
+          />
         )}
         <ReserveField value={reserve} onChange={setReserve} />
         <FormField label={uiT('m0789')} value={price} onChangeText={setPrice} keyboardType="numeric" />

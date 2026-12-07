@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function RowRuleBanner({ rules, currentRow }: Props) {
+  useOptionalI18n();
   const activeRules = rules.filter((r) => r.isActive);
   const due = getDueRowRules(activeRules, currentRow);
   const next = getNextRuleOccurrence(activeRules, currentRow);

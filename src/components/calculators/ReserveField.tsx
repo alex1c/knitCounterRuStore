@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function ReserveField({ value, onChange }: Props) {
+  useOptionalI18n();
   return (
     <View style={styles.wrap}>
       <FormField

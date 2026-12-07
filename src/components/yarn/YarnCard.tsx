@@ -2,6 +2,7 @@
  * Yarn inventory list card.
  */
 
+import { useOptionalI18n } from '@/i18n/provider';
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function YarnCard({ yarn, onPress }: Props) {
+  useOptionalI18n();
   const colorLine = formatYarnColorLine(yarn);
 
   return (

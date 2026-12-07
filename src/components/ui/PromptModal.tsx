@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import {
   Modal,
@@ -35,6 +36,7 @@ export function PromptModal({
   onCancel,
   onSubmit,
 }: PromptModalProps) {
+  useOptionalI18n();
   const [value, setValue] = useState(defaultValue);
 
   useEffect(() => {

@@ -2,11 +2,21 @@
  * Quick-start helpers that reuse the existing project/counter model.
  */
 
+import { getActiveLocale } from '@/i18n/runtime';
 import type { KnittingProject } from '@/domain/types';
 import type { ProjectService } from '@/services/ProjectService';
 
-/** Default name for a one-tap knitting start. The user can rename later. */
+/** Canonical Russian quick-start name. Existing projects keep this stored value. */
 export const QUICK_START_PROJECT_NAME = 'Моё вязание';
+/** English quick-start name written only for newly created projects. */
+export const QUICK_START_PROJECT_NAME_EN = 'My knitting';
+
+/** Localized quick-start name for a newly created project. */
+export function getQuickStartProjectName (): string {
+  return getActiveLocale() === 'en'
+    ? QUICK_START_PROJECT_NAME_EN
+    : QUICK_START_PROJECT_NAME;
+}
 
 /**
  * Creates an active project with the default part and primary counter.
@@ -14,7 +24,7 @@ export const QUICK_START_PROJECT_NAME = 'Моё вязание';
  */
 export function createQuickStartProject(service: ProjectService) {
   return service.createProjectWithDefaults({
-    name: QUICK_START_PROJECT_NAME,
+    name: getQuickStartProjectName(),
     craftType: 'knitting',
     status: 'active',
     projectType: null,

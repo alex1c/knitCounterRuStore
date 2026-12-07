@@ -4,6 +4,15 @@
 
 import { getActiveLocale, uiT } from '@/i18n/runtime';
 import { formatNumberRu } from '@/utils/numeric';
+import { getActiveUnitSystem } from '@/units/runtime';
+import {
+  formatGaugeCount,
+  formatLengthCm,
+  formatWeightG,
+  formatYarnLengthM,
+} from '@/units/format';
+
+export { formatLengthCm } from '@/units/format';
 
 /** Round to nearest integer for stitch/row theoretical counts. */
 export function roundToNearestInt(value: number): number {
@@ -25,9 +34,9 @@ export function applyReservePercent(value: number, reservePercent: number): numb
   return value * (1 + reservePercent / 100);
 }
 
-/** Format cm with up to 1 decimal. */
+/** Format a canonical centimetre length for the active unit system. */
 export function formatCm(value: number): string {
-  return uiT('m0032', { p0: formatNumberRu(value, 1) });
+  return formatLengthCm(value, 1);
 }
 
 /** Format gauge per 10 cm. Unit tokens stay language-neutral at the call site. */
@@ -35,19 +44,24 @@ export function formatGaugePer10(
   value: number,
   unit: 'петель' | 'petель' | 'рядов' | 'stitches' | 'rows'
 ): string {
-  const label =
-    unit === 'рядов' || unit === 'rows' ? uiT('m0618') : uiT('m0497');
-  return uiT('m0033', { p0: formatNumberRu(value, 2), p1: label });
+  const kind = unit === 'рядов' || unit === 'rows' ? 'rows' : 'stitches';
+  return formatGaugeCount(value, kind);
 }
 
-/** Format grams. */
+/** Format canonical grams for the active unit system. */
 export function formatGrams(value: number): string {
-  return uiT('m0029', { p0: formatNumberRu(Math.round(value), 0) });
+  const digits =
+    getActiveUnitSystem() === 'imperial'
+      ? 2
+      : getActiveLocale() === 'en'
+        ? 1
+        : 0;
+  return formatWeightG(value, digits);
 }
 
-/** Format meters. */
+/** Format canonical metres for the active unit system. */
 export function formatMeters(value: number): string {
-  return uiT('m0030', { p0: formatNumberRu(value, 0) });
+  return formatYarnLengthM(value, 1);
 }
 
 /** Format fractional skeins for estimates. */

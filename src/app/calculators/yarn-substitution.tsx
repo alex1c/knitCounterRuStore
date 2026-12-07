@@ -19,21 +19,24 @@ import { calculateYarnSubstitution } from '@/domain/calculators';
 import { formatSkeinPurchase } from '@/domain/calculators/rounding';
 import type { Yarn } from '@/domain/types';
 import {
-  parseOptionalNumber,
   parseRequiredNumber,
   useCalculatorRunner,
 } from '@/hooks/useCalculatorRunner';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
+import { weightFieldLabel, yarnLengthFieldLabel } from '@/units/format';
 import { formatMoneyMinor, parsePriceToMinor } from '@/utils/yarnQuantity';
 
 export default function YarnSubstitutionCalculator() {
   useOptionalI18n();
+  const unitSystem = useUnitSystem();
   const { yarnRepository } = useDatabase();
   const [origSkeins, setOrigSkeins] = useState('8');
-  const [origMeters, setOrigMeters] = useState('120');
-  const [replMeters, setReplMeters] = useState('175');
-  const [replWeight, setReplWeight] = useState('');
+  const origMeters = useUnitBoundField(120, 'yarnLength');
+  const replMeters = useUnitBoundField(175, 'yarnLength');
+  const replWeight = useUnitBoundField(null, 'weight');
   const [reserve, setReserve] = useState('10');
   const [price, setPrice] = useState('');
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -45,11 +48,22 @@ export default function YarnSubstitutionCalculator() {
     Analytics.calculatorOpened('yarn_substitution');
   }, []);
 
-  useEffect(() => clear(), [clear, origSkeins, origMeters, replMeters, replWeight, reserve, price]);
+  useEffect(
+    () => clear(),
+    [
+      clear,
+      origSkeins,
+      origMeters.value,
+      replMeters.value,
+      replWeight.value,
+      reserve,
+      price,
+    ]
+  );
 
   const pickYarn = (yarn: Yarn) => {
-    if (yarn.lengthPerSkeinM) setReplMeters(String(yarn.lengthPerSkeinM));
-    if (yarn.weightPerSkeinG) setReplWeight(String(yarn.weightPerSkeinG));
+    if (yarn.lengthPerSkeinM) replMeters.setFromCanonical(yarn.lengthPerSkeinM);
+    if (yarn.weightPerSkeinG) replWeight.setFromCanonical(yarn.weightPerSkeinG);
     if (yarn.purchasePriceMinor != null) {
       setPrice(String(yarn.purchasePriceMinor / 100).replace('.', ','));
     }
@@ -64,9 +78,9 @@ export default function YarnSubstitutionCalculator() {
           run(() =>
             calculateYarnSubstitution({
               originalSkeinCount: parseRequiredNumber(origSkeins, uiT('m0315')),
-              originalMetersPerSkein: parseRequiredNumber(origMeters, uiT('m0295')),
-              replacementMetersPerSkein: parseRequiredNumber(replMeters, uiT('m0301')),
-              replacementWeightPerSkeinG: parseOptionalNumber(replWeight),
+              originalMetersPerSkein: origMeters.requireCanonical(uiT('units.lengthPerSkein')),
+              replacementMetersPerSkein: replMeters.requireCanonical(uiT('units.lengthPerSkein')),
+              replacementWeightPerSkeinG: replWeight.optionalCanonical(),
               reservePercent: parseRequiredNumber(reserve, uiT('m0224')),
               replacementPricePerSkeinMinor:
                 price.trim() === ''
@@ -78,9 +92,9 @@ export default function YarnSubstitutionCalculator() {
         onClear={() => {
           clear();
           setOrigSkeins('8');
-          setOrigMeters('120');
-          setReplMeters('175');
-          setReplWeight('');
+          origMeters.reset(120);
+          replMeters.reset(175);
+          replWeight.reset(null);
           setReserve('10');
           setPrice('');
         }}
@@ -98,10 +112,25 @@ export default function YarnSubstitutionCalculator() {
         }
       >
         <FormField label={uiT('m0320')} value={origSkeins} onChangeText={setOrigSkeins} keyboardType="numeric" />
-        <FormField label={uiT('m0304')} value={origMeters} onChangeText={setOrigMeters} keyboardType="numeric" />
+        <FormField
+          label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+          value={origMeters.value}
+          onChangeText={origMeters.setValue}
+          keyboardType="numeric"
+        />
         <Button title={uiT('m0137')} variant="secondary" onPress={() => setPickerVisible(true)} />
-        <FormField label={uiT('m0303')} value={replMeters} onChangeText={setReplMeters} keyboardType="numeric" />
-        <FormField label={uiT('m0105')} value={replWeight} onChangeText={setReplWeight} keyboardType="numeric" />
+        <FormField
+          label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+          value={replMeters.value}
+          onChangeText={replMeters.setValue}
+          keyboardType="numeric"
+        />
+        <FormField
+          label={weightFieldLabel(uiT('units.weightPerSkein'), unitSystem)}
+          value={replWeight.value}
+          onChangeText={replWeight.setValue}
+          keyboardType="numeric"
+        />
         <ReserveField value={reserve} onChange={setReserve} />
         <FormField label={uiT('m0788')} value={price} onChangeText={setPrice} keyboardType="numeric" />
       </CalculatorLayout>

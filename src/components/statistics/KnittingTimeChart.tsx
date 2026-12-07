@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function KnittingTimeChart({ data }: Props) {
+  useOptionalI18n();
   const maxMinutes = Math.max(1, ...data.map((d) => d.minutes));
 
   return (

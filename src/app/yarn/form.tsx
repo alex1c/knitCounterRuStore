@@ -20,10 +20,12 @@ import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Screen } from '@/components/ui/Screen';
 import { parseSkeinQuantityInput } from '@/domain/yarnValidation';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
 import { colors, spacing, typography } from '@/theme/tokens';
-import { finalizeNumber } from '@/utils/numeric';
+import { weightFieldLabel, yarnLengthFieldLabel } from '@/units/format';
 import {
   milliskeinsToSkeins,
   parsePriceToMinor,
@@ -31,6 +33,7 @@ import {
 
 export default function YarnFormScreen() {
   useOptionalI18n();
+  const unitSystem = useUnitSystem();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const isEdit = Boolean(id);
   const { yarnRepository } = useDatabase();
@@ -41,8 +44,8 @@ export default function YarnFormScreen() {
   const [colorCode, setColorCode] = useState('');
   const [dyeLot, setDyeLot] = useState('');
   const [composition, setComposition] = useState('');
-  const [weightG, setWeightG] = useState('');
-  const [lengthM, setLengthM] = useState('');
+  const weightField = useUnitBoundField(null, 'weight');
+  const lengthField = useUnitBoundField(null, 'yarnLength');
   const [quantity, setQuantity] = useState('1');
   const [price, setPrice] = useState('');
   const [notes, setNotes] = useState('');
@@ -60,8 +63,8 @@ export default function YarnFormScreen() {
       setColorCode(yarn.colorCode ?? '');
       setDyeLot(yarn.dyeLot ?? '');
       setComposition(yarn.composition ?? '');
-      setWeightG(yarn.weightPerSkeinG?.toString() ?? '');
-      setLengthM(yarn.lengthPerSkeinM?.toString() ?? '');
+      weightField.setFromCanonical(yarn.weightPerSkeinG);
+      lengthField.setFromCanonical(yarn.lengthPerSkeinM);
       setQuantity(String(milliskeinsToSkeins(yarn.quantityMilliskeins)));
       setPrice(
         yarn.purchasePriceMinor != null
@@ -70,6 +73,9 @@ export default function YarnFormScreen() {
       );
       setNotes(yarn.notes ?? '');
     });
+    // Reload only when the edited yarn identity changes. Unit switches
+    // reformat the bound fields from their canonical grams/metres.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEdit, id, yarnRepository]);
 
   const handleSave = () => {
@@ -77,17 +83,23 @@ export default function YarnFormScreen() {
 
     try {
       const quantityMilliskeins = parseSkeinQuantityInput(quantity);
-      const weightParsed =
-        weightG.trim() === '' ? null : finalizeNumber(weightG);
-      const lengthParsed =
-        lengthM.trim() === '' ? null : finalizeNumber(lengthM);
+      const weightCanonical = weightField.optionalCanonical() ?? null;
+      const lengthCanonical = lengthField.optionalCanonical() ?? null;
       const priceMinor =
         price.trim() === '' ? null : parsePriceToMinor(price);
 
-      if (weightParsed != null && (!Number.isInteger(weightParsed) || weightParsed <= 0)) {
+      if (
+        weightCanonical != null &&
+        (weightCanonical <= 0 ||
+          (unitSystem === 'metric' && !Number.isInteger(weightCanonical)))
+      ) {
         throw new Error(uiT('m0103'));
       }
-      if (lengthParsed != null && (!Number.isInteger(lengthParsed) || lengthParsed <= 0)) {
+      if (
+        lengthCanonical != null &&
+        (lengthCanonical <= 0 ||
+          (unitSystem === 'metric' && !Number.isInteger(lengthCanonical)))
+      ) {
         throw new Error(uiT('m0298'));
       }
 
@@ -99,10 +111,11 @@ export default function YarnFormScreen() {
         colorCode: colorCode.trim() || null,
         dyeLot: dyeLot.trim() || null,
         composition: composition.trim() || null,
+        // Integer grams/metres stay the storage boundary after unit conversion.
         weightPerSkeinG:
-          weightParsed != null ? Math.round(weightParsed) : null,
+          weightCanonical != null ? Math.round(weightCanonical) : null,
         lengthPerSkeinM:
-          lengthParsed != null ? Math.round(lengthParsed) : null,
+          lengthCanonical != null ? Math.round(lengthCanonical) : null,
         quantityMilliskeins,
         purchasePriceMinor: priceMinor,
         notes: notes.trim() || null,
@@ -177,15 +190,15 @@ export default function YarnFormScreen() {
             placeholder={uiT('m0068')}
           />
           <FormField
-            label={uiT('m0104')}
-            value={weightG}
-            onChangeText={setWeightG}
+            label={weightFieldLabel(uiT('units.weightPerSkein'), unitSystem)}
+            value={weightField.value}
+            onChangeText={weightField.setValue}
             keyboardType="numeric"
           />
           <FormField
-            label={uiT('m0299')}
-            value={lengthM}
-            onChangeText={setLengthM}
+            label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+            value={lengthField.value}
+            onChangeText={lengthField.setValue}
             keyboardType="numeric"
           />
           <FormField

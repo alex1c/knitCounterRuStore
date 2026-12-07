@@ -23,7 +23,7 @@ import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function MoreScreen() {
   const version = Constants.expoConfig?.version ?? APP_VERSION_NAME;
-  const { preference, setLocalePreference, nativeName } = useI18n();
+  const { preference, setLocalePreference, nativeName, unitSystem, setUnitSystem } = useI18n();
 
   return (
     <Screen scroll banner="yarn">
@@ -53,6 +53,43 @@ export default function MoreScreen() {
             );
           })}
         </View>
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.cardTitle}>{uiT('units.title')}</Text>
+        <Text style={styles.cardHint}>{uiT('units.hint')}</Text>
+        <View style={styles.langRow}>
+          {(['metric', 'imperial'] as const).map((item) => {
+            const selected = unitSystem === item;
+            const label = item === 'metric' ? uiT('units.metric') : uiT('units.imperial');
+            return (
+              <Pressable
+                key={item}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                accessibilityLabel={label}
+                onPress={() => {
+                  void setUnitSystem(item);
+                }}
+                style={[styles.langChip, selected && styles.langChipOn]}
+              >
+                <Text style={[styles.langText, selected && styles.langTextOn]}>
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.cardTitle}>{uiT('units.standardsTitle')}</Text>
+        <Text style={styles.cardHint}>{uiT('units.standardsHint')}</Text>
+        <Button
+          title={uiT('units.openStandards')}
+          variant="secondary"
+          onPress={() => router.push('/standards' as Href)}
+        />
       </Card>
 
       <Card style={styles.card}>

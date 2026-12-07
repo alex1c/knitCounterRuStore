@@ -19,13 +19,17 @@ import {
   parseRequiredNumber,
   useCalculatorRunner,
 } from '@/hooks/useCalculatorRunner';
+import { useUnitBoundField } from '@/hooks/useUnitBoundField';
+import { useUnitSystem } from '@/hooks/useUnitSystem';
 import { Analytics } from '@/services/AnalyticsService';
+import { lengthFieldLabel } from '@/units/format';
 
 export default function StitchesWidthCalculator() {
   useOptionalI18n();
+  const unitSystem = useUnitSystem();
   const [gaugeStitches, setGaugeStitches] = useState('20');
-  const [gaugeWidth, setGaugeWidth] = useState('10');
-  const [desiredWidth, setDesiredWidth] = useState('48');
+  const gaugeWidth = useUnitBoundField(10, 'length');
+  const desiredWidth = useUnitBoundField(48, 'length');
   const [edgeStitches, setEdgeStitches] = useState('0');
   const [repeatSize, setRepeatSize] = useState('');
   const [repeatFixed, setRepeatFixed] = useState('0');
@@ -37,14 +41,25 @@ export default function StitchesWidthCalculator() {
     Analytics.calculatorOpened('stitches_width');
   }, []);
 
-  useEffect(() => clear(), [clear, gaugeStitches, gaugeWidth, desiredWidth, edgeStitches, repeatSize, repeatFixed]);
+  useEffect(
+    () => clear(),
+    [
+      clear,
+      gaugeStitches,
+      gaugeWidth.value,
+      desiredWidth.value,
+      edgeStitches,
+      repeatSize,
+      repeatFixed,
+    ]
+  );
 
   const handleCalculate = () => {
     run(() =>
       calculateStitchesForWidth({
         gaugeStitches: parseRequiredNumber(gaugeStitches, uiT('m0502')),
-        gaugeWidthCm: parseRequiredNumber(gaugeWidth, uiT('m0812')),
-        desiredWidthCm: parseRequiredNumber(desiredWidth, uiT('m0441')),
+        gaugeWidthCm: gaugeWidth.requireCanonical(uiT('units.gaugeWidth')),
+        desiredWidthCm: desiredWidth.requireCanonical(uiT('units.desiredWidth')),
         edgeStitches: parseOptionalInt(edgeStitches, 0),
         repeatSize: parseOptionalNumber(repeatSize),
         repeatFixed: parseOptionalInt(repeatFixed, 0),
@@ -55,8 +70,8 @@ export default function StitchesWidthCalculator() {
   const handleClear = () => {
     clear();
     setGaugeStitches('20');
-    setGaugeWidth('10');
-    setDesiredWidth('48');
+    gaugeWidth.reset(10);
+    desiredWidth.reset(48);
     setEdgeStitches('0');
     setRepeatSize('');
     setRepeatFixed('0');
@@ -87,8 +102,18 @@ export default function StitchesWidthCalculator() {
       }
     >
       <FormField label={uiT('m0499')} value={gaugeStitches} onChangeText={setGaugeStitches} keyboardType="numeric" />
-      <FormField label={uiT('m0810')} value={gaugeWidth} onChangeText={setGaugeWidth} keyboardType="numeric" />
-      <FormField label={uiT('m0430')} value={desiredWidth} onChangeText={setDesiredWidth} keyboardType="numeric" />
+      <FormField
+        label={lengthFieldLabel(uiT('units.gaugeWidth'), unitSystem)}
+        value={gaugeWidth.value}
+        onChangeText={gaugeWidth.setValue}
+        keyboardType="numeric"
+      />
+      <FormField
+        label={lengthFieldLabel(uiT('units.desiredWidth'), unitSystem)}
+        value={desiredWidth.value}
+        onChangeText={desiredWidth.setValue}
+        keyboardType="numeric"
+      />
       <FormField label={uiT('m0287')} value={edgeStitches} onChangeText={setEdgeStitches} keyboardType="numeric" />
       <FormField label={uiT('m0592')} value={repeatSize} onChangeText={setRepeatSize} keyboardType="numeric" placeholder="6" />
       <FormField label={uiT('m0191')} value={repeatFixed} onChangeText={setRepeatFixed} keyboardType="numeric" placeholder="2" />

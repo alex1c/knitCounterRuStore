@@ -2,7 +2,7 @@
  * Root layout — theme, database provider, and stack navigation.
  */
 
-import { I18nProvider, useI18n } from '@/i18n/provider';
+import { I18nProvider, useI18n, useOptionalI18n } from '@/i18n/provider';
 import { uiT } from '@/i18n/runtime';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -117,6 +117,10 @@ function LocalizedStack() {
               name="calculators"
               options={{ headerShown: false }}
             />
+            <Stack.Screen
+              name="standards/index"
+              options={{ title: uiT('units.standardsTitle') }}
+            />
           </Stack>
   );
 }
@@ -138,27 +142,35 @@ function DatabaseGate({ children }: { children: React.ReactNode }) {
     void bootstrapMonetization(settingsRepository, knittingSessionRepository);
   }, [ready, settingsRepository, knittingSessionRepository]);
 
-  let body: React.ReactNode = children;
+  return (
+    <I18nProvider settings={settingsRepository} dataEpoch={dataEpoch}>
+      {error ? (
+        <GateStatus error />
+      ) : !ready ? (
+        <GateStatus error={false} />
+      ) : (
+        children
+      )}
+    </I18nProvider>
+  );
+}
+
+/** Gate copy subscribes so a later language restore updates the message. */
+function GateStatus({ error }: { error: boolean }) {
+  useOptionalI18n();
   if (error) {
-    body = (
+    return (
       <View style={styles.gate}>
         <Text style={styles.gateTitle}>{uiT('m0368')}</Text>
         <Text style={styles.gateMessage}>{uiT('m0493')}</Text>
       </View>
     );
-  } else if (!ready) {
-    body = (
-      <View style={styles.gate}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.gateMessage}>{uiT('m0211')}</Text>
-      </View>
-    );
   }
-
   return (
-    <I18nProvider settings={settingsRepository} dataEpoch={dataEpoch}>
-      {body}
-    </I18nProvider>
+    <View style={styles.gate}>
+      <ActivityIndicator size="large" color={colors.primary} />
+      <Text style={styles.gateMessage}>{uiT('m0211')}</Text>
+    </View>
   );
 }
 

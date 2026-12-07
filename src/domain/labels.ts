@@ -2,7 +2,7 @@
  * Russian UI labels for persisted domain codes.
  */
 
-import { uiT } from '@/i18n/runtime';
+import { getActiveLocale, uiT } from '@/i18n/runtime';
 import type { CraftType, ProjectStatus } from './codes';
 
 export function getCraftTypeLabels (): Record<CraftType, string> {
@@ -87,10 +87,24 @@ export const PROJECT_TYPE_PRESETS = [
 
 export type ProjectTypePreset = (typeof PROJECT_TYPE_PRESETS)[number];
 
-/** Persisted default part name. Display copy is translated separately. */
+/** Canonical Russian stored default. Existing rows keep this value. */
 export const DEFAULT_PART_NAME = 'Основная часть';
-/** Persisted default primary counter name. */
+/** Canonical Russian stored default. Existing rows keep this value. */
 export const DEFAULT_COUNTER_NAME = 'Ряд';
+/** English stored default written only for newly created parts. */
+export const DEFAULT_PART_NAME_EN = 'Main part';
+/** English stored default written only for newly created counters. */
+export const DEFAULT_COUNTER_NAME_EN = 'Row';
+
+/** Localized default part name written only when a new project is created. */
+export function getDefaultPartNameForCreate (): string {
+  return getActiveLocale() === 'en' ? DEFAULT_PART_NAME_EN : DEFAULT_PART_NAME;
+}
+
+/** Localized default counter name written only when a new counter is created. */
+export function getDefaultCounterNameForCreate (): string {
+  return getActiveLocale() === 'en' ? DEFAULT_COUNTER_NAME_EN : DEFAULT_COUNTER_NAME;
+}
 
 export function getCraftTypeLabel(craftType: CraftType): string {
   return getCraftTypeLabels()[craftType];
@@ -102,11 +116,11 @@ export function getProjectStatusLabel(status: ProjectStatus): string {
 
 /** Display label for a stored default part/counter name when it is still the system default. */
 export function localizeStoredDefaultName (name: string): string {
-  if (name === DEFAULT_PART_NAME) {
-    return uiT('m0456');
+  if (name === DEFAULT_PART_NAME || name === DEFAULT_PART_NAME_EN) {
+    return uiT('defaults.part');
   }
-  if (name === DEFAULT_COUNTER_NAME) {
-    return uiT('m0617');
+  if (name === DEFAULT_COUNTER_NAME || name === DEFAULT_COUNTER_NAME_EN) {
+    return uiT('defaults.counter');
   }
   return name;
 }

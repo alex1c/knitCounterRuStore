@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -39,6 +40,7 @@ function iconForKind(kind: ActivityKind): keyof typeof Ionicons.glyphMap {
 }
 
 export function ActivityTimelineRow({ item, onEdit, onDelete }: Props) {
+  useOptionalI18n();
   const time = formatLocalTime(item.occurredAt);
 
   return (

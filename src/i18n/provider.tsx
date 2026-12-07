@@ -14,6 +14,12 @@ import {
 
 import { getActiveStoreId } from '@/config/active-store'
 import type { SettingsRepository } from '@/repositories/SettingsRepository'
+import type { UnitSystem } from '@/units/convert'
+import {
+	readUnitSystem,
+	writeUnitSystem,
+} from '@/units/settings'
+import { setActiveUnitSystem } from '@/units/runtime'
 
 import type { MessageKey } from './dictionaries'
 import {
@@ -35,8 +41,10 @@ import { translate, type TranslateParams } from './translate'
 type I18nContextValue = {
 	preference: LocalePreference
 	locale: AppLocale
+	unitSystem: UnitSystem
 	t: (key: MessageKey, params?: TranslateParams) => string
 	setLocalePreference: (next: LocalePreference) => Promise<void>
+	setUnitSystem: (next: UnitSystem) => Promise<void>
 	reloadLocaleFromSettings: () => Promise<void>
 	nativeName: (pref: LocalePreference) => string
 }
@@ -70,6 +78,7 @@ export function I18nProvider ({
 	const [locale, setLocale] = useState<AppLocale>(() =>
 		resolveLocaleFromPreference('system')
 	)
+	const [unitSystem, setUnitSystemState] = useState<UnitSystem>('metric')
 
 	const applyPreference = useCallback((next: LocalePreference) => {
 		const resolved = resolveLocaleFromPreference(next)
@@ -84,10 +93,13 @@ export function I18nProvider ({
 	if (settings && loadedToken !== settingsToken) {
 		const pref = readLocalePreference(settings)
 		const resolved = resolveLocaleFromPreference(pref)
+		const units = readUnitSystem(settings)
 		setLoadedToken(settingsToken)
 		setPreference(pref)
 		setLocale(resolved)
+		setUnitSystemState(units)
 		setActiveLocaleState(pref, resolved)
+		setActiveUnitSystem(units)
 	}
 
 	const setLocalePreference = useCallback(
@@ -100,11 +112,25 @@ export function I18nProvider ({
 		[applyPreference, settings]
 	)
 
+	const setUnitSystem = useCallback(
+		async (next: UnitSystem) => {
+			setUnitSystemState(next)
+			setActiveUnitSystem(next)
+			if (settings) {
+				writeUnitSystem(settings, next)
+			}
+		},
+		[settings]
+	)
+
 	const reloadLocaleFromSettings = useCallback(async () => {
 		if (!settings) {
 			return
 		}
 		applyPreference(readLocalePreference(settings))
+		const units = readUnitSystem(settings)
+		setUnitSystemState(units)
+		setActiveUnitSystem(units)
 	}, [applyPreference, settings])
 
 	const t = useCallback(
@@ -127,16 +153,20 @@ export function I18nProvider ({
 		() => ({
 			preference,
 			locale,
+			unitSystem,
 			t,
 			setLocalePreference,
+			setUnitSystem,
 			reloadLocaleFromSettings,
 			nativeName,
 		}),
 		[
 			preference,
 			locale,
+			unitSystem,
 			t,
 			setLocalePreference,
+			setUnitSystem,
 			reloadLocaleFromSettings,
 			nativeName,
 		]
@@ -164,8 +194,10 @@ export function useOptionalI18n (): I18nContextValue {
 	return {
 		preference: 'system',
 		locale,
+		unitSystem: 'metric',
 		t: (key, params) => translate(locale, key, params),
 		setLocalePreference: async () => {},
+		setUnitSystem: async () => {},
 		reloadLocaleFromSettings: async () => {},
 		nativeName: (pref) =>
 			pref === 'system' ? 'System' : LOCALE_NATIVE_NAMES[pref],

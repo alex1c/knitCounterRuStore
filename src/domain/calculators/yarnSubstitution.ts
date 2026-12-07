@@ -3,6 +3,7 @@
  */
 
 import { uiT } from '@/i18n/runtime';
+import { formatWeightG } from '@/units/format';
 import {
   applyReservePercent,
   ceilSkeins,
@@ -72,7 +73,7 @@ export function calculateYarnSubstitution(
   if (input.replacementWeightPerSkeinG != null && input.replacementWeightPerSkeinG > 0) {
     estimatedWeight = skeins * input.replacementWeightPerSkeinG;
     explanation.push(
-      uiT('m0551', { p0: estimatedWeight })
+      uiT('m0551', { p0: formatWeightG(estimatedWeight, 1) })
     );
   }
 

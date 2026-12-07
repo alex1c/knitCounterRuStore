@@ -3,7 +3,10 @@
  */
 
 import type { CraftType, ProjectStatus } from '@/domain/codes';
-import { DEFAULT_COUNTER_NAME, DEFAULT_PART_NAME } from '@/domain/labels';
+import {
+  getDefaultCounterNameForCreate,
+  getDefaultPartNameForCreate,
+} from '@/domain/labels';
 import { StorageError } from '@/domain/errors';
 import type { Counter, KnittingProject, ProjectPart } from '@/domain/types';
 import type { SqlDatabase } from '@/db/types';
@@ -61,14 +64,14 @@ export class ProjectService {
 
         const defaultPart = parts.createPart({
           projectId: project.id,
-          name: DEFAULT_PART_NAME,
+          name: getDefaultPartNameForCreate(),
           position: 0,
         });
 
         const primaryCounter = counters.createCounter({
           projectId: project.id,
           projectPartId: defaultPart.id,
-          name: DEFAULT_COUNTER_NAME,
+          name: getDefaultCounterNameForCreate(),
           isPrimary: true,
           position: 0,
         });

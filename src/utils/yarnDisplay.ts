@@ -10,6 +10,7 @@ import {
   formatMoneyMinor,
   formatSkeinQuantity,
 } from '@/utils/yarnQuantity';
+import { formatWeightG, formatYarnLengthM } from '@/units/format';
 
 /** Primary title line: "Alize Lanagold" or just name. */
 export function formatYarnTitle(yarn: Yarn): string {
@@ -42,7 +43,7 @@ export function formatYarnQuantitySummary(yarn: Yarn): string {
     yarn.weightPerSkeinG
   );
   if (weight != null) {
-    parts.push(uiT('m0059', { p0: weight }));
+    parts.push(formatWeightG(weight, 0));
   }
 
   const length = calcTotalLengthM(
@@ -50,7 +51,7 @@ export function formatYarnQuantitySummary(yarn: Yarn): string {
     yarn.lengthPerSkeinM
   );
   if (length != null) {
-    parts.push(uiT('m0021', { p0: length }));
+    parts.push(formatYarnLengthM(length, 0));
   }
 
   return parts.join(' · ');

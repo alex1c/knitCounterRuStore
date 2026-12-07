@@ -11,6 +11,7 @@ import {
   milliskeinsToSkeins,
 } from '@/utils/yarnQuantity';
 import { applyReservePercent } from './rounding';
+import { formatWeightG, formatYarnLengthM } from '@/units/format';
 import type { CalculatorResult } from './types';
 import { requireFiniteResult, requireNonNegative, requirePositive, CalculatorValidationError } from './validation';
 
@@ -88,7 +89,7 @@ export function checkYarnAvailability(
     const skeins = withReserve / weight;
     requiredMs = Math.round(requireFiniteResult(skeins * MILLISKEINS_PER_SKEIN));
     explanation.push(
-      uiT('m0036', { p0: input.requiredGrams, p1: 1 + reserve / 100, p2: withReserve.toFixed(0) }),
+      uiT('m0036', { p0: formatWeightG(input.requiredGrams, 1), p1: 1 + reserve / 100, p2: formatWeightG(withReserve, 1) }),
       `≈ ${formatSkeins(requiredMs)}`
     );
   } else if (input.requiredMeters != null) {
@@ -104,7 +105,7 @@ export function checkYarnAvailability(
     const skeins = withReserve / length;
     requiredMs = Math.round(requireFiniteResult(skeins * MILLISKEINS_PER_SKEIN));
     explanation.push(
-      uiT('m0037', { p0: input.requiredMeters, p1: 1 + reserve / 100, p2: withReserve.toFixed(0) }),
+      uiT('m0037', { p0: formatYarnLengthM(input.requiredMeters, 1), p1: 1 + reserve / 100, p2: formatYarnLengthM(withReserve, 1) }),
       `≈ ${formatSkeins(requiredMs)}`
     );
   } else {

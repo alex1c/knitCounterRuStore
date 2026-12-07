@@ -40,3 +40,8 @@ export {
 	setActiveLocaleForTests,
 } from './runtime'
 export { I18nProvider, useI18n, useOptionalI18n } from './provider'
+export type { UnitSystem } from '@/units'
+export {
+	getActiveUnitSystem,
+	setActiveUnitSystemForTests,
+} from '@/units'
