@@ -9,6 +9,7 @@
  * Correcting used amount adjusts inventory by the delta (return or consume).
  */
 
+import { uiT } from '@/i18n/runtime';
 import { StorageError } from '@/domain/errors';
 import type { ProjectYarn } from '@/domain/types';
 import { validateQuantityMilliskeins } from '@/domain/yarnValidation';
@@ -30,7 +31,7 @@ export class YarnUsageService {
   /** Records additional yarn consumption for a project link. */
   recordUsage(linkId: string, amountMilliskeins: number): ProjectYarn {
     if (!Number.isSafeInteger(amountMilliskeins) || amountMilliskeins <= 0) {
-      throw new StorageError('Укажите положительное количество');
+      throw new StorageError(uiT('m0756'));
     }
 
     return this.db.withTransaction(() => {
@@ -45,7 +46,7 @@ export class YarnUsageService {
       }
 
       if (yarn.quantityMilliskeins < amountMilliskeins) {
-        throw new StorageError('Недостаточно пряжи на складе');
+        throw new StorageError(uiT('m0391'));
       }
 
       this.yarns.adjustQuantityMilliskeins(link.yarnId, -amountMilliskeins);
@@ -80,7 +81,7 @@ export class YarnUsageService {
       if (delta > 0) {
         const yarn = this.yarns.getYarnById(link.yarnId);
         if (!yarn || yarn.quantityMilliskeins < delta) {
-          throw new StorageError('Недостаточно пряжи на складе');
+          throw new StorageError(uiT('m0391'));
         }
       }
 

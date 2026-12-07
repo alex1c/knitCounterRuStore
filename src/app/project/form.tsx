@@ -2,6 +2,8 @@
  * Create / edit project form screen.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -25,21 +27,27 @@ import {
   EDITABLE_PROJECT_STATUSES,
   PROJECT_STATUS_LABELS,
   PROJECT_TYPE_PRESETS,
+  getProjectTypePresets,
 } from '@/domain/labels';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { colors, spacing, typography } from '@/theme/tokens';
 
-const CRAFT_OPTIONS = (['knitting', 'crochet'] as const).map((value) => ({
-  value,
-  label: CRAFT_TYPE_LABELS[value],
-}));
+function craftOptions() {
+  return (['knitting', 'crochet'] as const).map((value) => ({
+    value,
+    label: CRAFT_TYPE_LABELS[value],
+  }));
+}
 
-const STATUS_OPTIONS = EDITABLE_PROJECT_STATUSES.map((value) => ({
-  value,
-  label: PROJECT_STATUS_LABELS[value],
-}));
+function statusOptions() {
+  return EDITABLE_PROJECT_STATUSES.map((value) => ({
+    value,
+    label: PROJECT_STATUS_LABELS[value],
+  }));
+}
 
 export default function ProjectFormScreen() {
+  useOptionalI18n();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const isEdit = Boolean(id);
   const { projectRepository, projectService } = useDatabase();
@@ -83,7 +91,7 @@ export default function ProjectFormScreen() {
   const handleSave = () => {
     const trimmedName = name.trim();
     if (!trimmedName) {
-      Alert.alert('Ошибка', 'Введите название проекта.');
+      Alert.alert(uiT('m0484'), uiT('m0097'));
       return;
     }
     if (!projectService || !projectRepository) return;
@@ -110,18 +118,18 @@ export default function ProjectFormScreen() {
         notes: notes.trim() || null,
       });
       dismissFirstRunHint();
-      Alert.alert('Проект создан', 'Можно сразу перейти к вязанию.', [
+      Alert.alert(uiT('m0560'), uiT('m0312'), [
         {
-          text: 'Карточка проекта',
+          text: uiT('m0266'),
           onPress: () => router.replace(`/project/${created.project.id}`),
         },
         {
-          text: 'Начать вязание',
+          text: uiT('m0350'),
           onPress: () => router.replace(`/project/knit/${created.project.id}`),
         },
       ]);
     } catch {
-      Alert.alert('Ошибка', 'Не удалось сохранить проект.');
+      Alert.alert(uiT('m0484'), uiT('m0377'));
     } finally {
       setSaving(false);
     }
@@ -138,64 +146,67 @@ export default function ProjectFormScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <Text style={styles.title}>
-            {isEdit ? 'Редактировать проект' : 'Новый проект'}
+            {isEdit ? uiT('m0605') : uiT('m0420')}
           </Text>
 
           <FormField
-            label="Название"
+            label={uiT('m0342')}
             required
             value={name}
             onChangeText={setName}
-            placeholder="Например, Свитер для мамы"
+            placeholder={uiT('m0348')}
             autoFocus={!isEdit}
           />
 
           <OptionPicker
-            label="Что вяжем"
-            options={PROJECT_TYPE_PRESETS.map((value) => ({ value, label: value }))}
+            label={uiT('m0800')}
+            options={PROJECT_TYPE_PRESETS.map((value, index) => ({
+              value,
+              label: getProjectTypePresets()[index] ?? value,
+            }))}
             value={projectType}
             onChange={setProjectType}
           />
 
           {projectType === 'Другое' ? (
             <FormField
-              label="Свой тип"
+              label={uiT('m0629')}
               value={customType}
               onChangeText={setCustomType}
-              placeholder="Опишите изделие"
+              placeholder={uiT('m0455')}
             />
           ) : null}
 
           <OptionPicker
-            label="Техника"
-            options={CRAFT_OPTIONS}
+            label={uiT('m0716')}
+            options={craftOptions()}
             value={craftType}
             onChange={setCraftType}
           />
 
           <OptionPicker
-            label="Статус"
-            options={STATUS_OPTIONS}
+            label={uiT('m0686')}
+            options={statusOptions()}
             value={status}
             onChange={setStatus}
           />
 
           <FormField
-            label="Заметка"
+            label={uiT('m0216')}
             value={notes}
             onChangeText={setNotes}
-            placeholder="Необязательно"
+            placeholder={uiT('m0404')}
             multiline
             style={styles.notes}
           />
 
           <View style={styles.actions}>
             <Button
-              title={isEdit ? 'Сохранить' : 'Создать проект'}
+              title={isEdit ? uiT('m0675') : uiT('m0670')}
               onPress={handleSave}
               disabled={saving}
             />
-            <Button title="Отмена" variant="ghost" onPress={() => router.back()} />
+            <Button title={uiT('m0477')} variant="ghost" onPress={() => router.back()} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

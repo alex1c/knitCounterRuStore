@@ -2,6 +2,8 @@
  * Calculator — stitches for width.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -20,6 +22,7 @@ import {
 import { Analytics } from '@/services/AnalyticsService';
 
 export default function StitchesWidthCalculator() {
+  useOptionalI18n();
   const [gaugeStitches, setGaugeStitches] = useState('20');
   const [gaugeWidth, setGaugeWidth] = useState('10');
   const [desiredWidth, setDesiredWidth] = useState('48');
@@ -39,9 +42,9 @@ export default function StitchesWidthCalculator() {
   const handleCalculate = () => {
     run(() =>
       calculateStitchesForWidth({
-        gaugeStitches: parseRequiredNumber(gaugeStitches, 'петли в образце'),
-        gaugeWidthCm: parseRequiredNumber(gaugeWidth, 'ширину образца'),
-        desiredWidthCm: parseRequiredNumber(desiredWidth, 'нужную ширину'),
+        gaugeStitches: parseRequiredNumber(gaugeStitches, uiT('m0502')),
+        gaugeWidthCm: parseRequiredNumber(gaugeWidth, uiT('m0812')),
+        desiredWidthCm: parseRequiredNumber(desiredWidth, uiT('m0441')),
         edgeStitches: parseOptionalInt(edgeStitches, 0),
         repeatSize: parseOptionalNumber(repeatSize),
         repeatFixed: parseOptionalInt(repeatFixed, 0),
@@ -61,8 +64,8 @@ export default function StitchesWidthCalculator() {
 
   return (
     <CalculatorLayout
-      title="Петли по ширине"
-      description="Сколько петель нужно для заданной ширины по вашей плотности."
+      title={uiT('m0504')}
+      description={uiT('m0655')}
       onCalculate={handleCalculate}
       onClear={handleClear}
       error={error}
@@ -70,22 +73,25 @@ export default function StitchesWidthCalculator() {
       result={
         result ? (
           <>
-            <CalculatorPrimaryResult text={`${result.totalStitches} петель`} />
+            <CalculatorPrimaryResult text={uiT('m0049', { p0: result.totalStitches })} />
             {result.edgeStitches > 0 ? (
               <Text>
-                {result.recommendedBodyStitches} + {result.edgeStitches} кромочные
+                {uiT('calc.edgeLine', {
+                  p0: result.recommendedBodyStitches,
+                  p1: result.edgeStitches,
+                })}
               </Text>
             ) : null}
           </>
         ) : null
       }
     >
-      <FormField label="Петель в образце" value={gaugeStitches} onChangeText={setGaugeStitches} keyboardType="numeric" />
-      <FormField label="Ширина образца, см" value={gaugeWidth} onChangeText={setGaugeWidth} keyboardType="numeric" />
-      <FormField label="Нужная ширина, см" value={desiredWidth} onChangeText={setDesiredWidth} keyboardType="numeric" />
-      <FormField label="Кромочные петли" value={edgeStitches} onChangeText={setEdgeStitches} keyboardType="numeric" />
-      <FormField label="Раппорт тела изделия (необязательно)" value={repeatSize} onChangeText={setRepeatSize} keyboardType="numeric" placeholder="6" />
-      <FormField label="Доп. петли тела (+N, меньше раппорта)" value={repeatFixed} onChangeText={setRepeatFixed} keyboardType="numeric" placeholder="2" />
+      <FormField label={uiT('m0499')} value={gaugeStitches} onChangeText={setGaugeStitches} keyboardType="numeric" />
+      <FormField label={uiT('m0810')} value={gaugeWidth} onChangeText={setGaugeWidth} keyboardType="numeric" />
+      <FormField label={uiT('m0430')} value={desiredWidth} onChangeText={setDesiredWidth} keyboardType="numeric" />
+      <FormField label={uiT('m0287')} value={edgeStitches} onChangeText={setEdgeStitches} keyboardType="numeric" />
+      <FormField label={uiT('m0592')} value={repeatSize} onChangeText={setRepeatSize} keyboardType="numeric" placeholder="6" />
+      <FormField label={uiT('m0191')} value={repeatFixed} onChangeText={setRepeatFixed} keyboardType="numeric" placeholder="2" />
     </CalculatorLayout>
   );
 }

@@ -2,6 +2,8 @@
  * Сегодня — quick access to active knitting projects.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { type Href, router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
@@ -61,7 +63,7 @@ function ActiveProjectCard({
   const ruleHint = nextRule ? formatNextRuleHint(nextRule) : null;
   const yarnHint =
     detail.projectYarns.length > 0
-      ? `Пряжа: ${formatYarnTitle(detail.projectYarns[0].yarn)}`
+      ? uiT('m0576', { p0: formatYarnTitle(detail.projectYarns[0].yarn) })
       : null;
 
   let todayHint: string | null = null;
@@ -69,7 +71,7 @@ function ActiveProjectCard({
     const statsService = new ProjectStatisticsService(db);
     const todaySeconds = statsService.getTodayKnittingSeconds(projectId);
     if (todaySeconds >= 60) {
-      todayHint = `Сегодня: ${Math.round(todaySeconds / 60)} мин · ряд ${primaryCounter.currentValue}`;
+      todayHint = uiT('m0641', { p0: Math.round(todaySeconds / 60), p1: primaryCounter.currentValue });
     }
   }
 
@@ -82,13 +84,14 @@ function ActiveProjectCard({
       activePart={activePart}
       subtitle={subtitle}
       onPress={() => router.push(`/project/${projectId}`)}
-      actionLabel="Продолжить вязание"
+      actionLabel={uiT('m0555')}
       onAction={onContinue}
     />
   );
 }
 
 export default function TodayScreen() {
+  useOptionalI18n();
   const { items, loading, reload } = useProjectList();
   const { projectService } = useDatabase();
   const [hintDismissed, setHintDismissed] = useState(() =>
@@ -123,7 +126,7 @@ export default function TodayScreen() {
       router.push(`/project/knit/${created.project.id}`);
     } catch {
       failQuickStart();
-      Alert.alert('Ошибка', 'Не удалось начать вязание.');
+      Alert.alert(uiT('m0484'), uiT('m0365'));
     }
   };
 
@@ -134,25 +137,23 @@ export default function TodayScreen() {
 
   const firstRunHint = !hintDismissed ? (
     <Card style={styles.hintCard}>
-      <Text style={styles.hintTitle}>Можно начать сразу</Text>
+      <Text style={styles.hintTitle}>{uiT('m0311')}</Text>
       <Text style={styles.hintText}>
-        Нажмите «Начать вязание» — проект создастся сам. Обучение можно открыть
-        сейчас или пропустить.
-      </Text>
-      <Button title="Начать вязание" onPress={startQuickKnit} />
+		{uiT('m0337')}</Text>
+      <Button title={uiT('m0350')} onPress={startQuickKnit} />
       <Button
-        title="Как пользоваться"
+        title={uiT('m0261')}
         variant="secondary"
         onPress={() => router.push('/guide' as Href)}
       />
-      <Button title="Пропустить" variant="ghost" onPress={skipHint} />
+      <Button title={uiT('m0565')} variant="ghost" onPress={skipHint} />
     </Card>
   ) : null;
 
   if (loading) {
     return (
       <Screen scroll banner="projects">
-        <Text style={styles.loading}>Загрузка…</Text>
+        <Text style={styles.loading}>{uiT('m0211')}</Text>
       </Screen>
     );
   }
@@ -166,16 +167,16 @@ export default function TodayScreen() {
         banner="projects"
         contentStyle={styles.emptyContent}
       >
-        <Text style={styles.screenTitle}>Сегодня</Text>
+        <Text style={styles.screenTitle}>{uiT('m0640')}</Text>
         {firstRunHint}
         <EmptyState
-          title="Пока нет активного проекта"
-          description="Начните вязание одним нажатием. Карточку проекта можно заполнить позже."
+          title={uiT('m0530')}
+          description={uiT('m0356')}
         />
         <View style={styles.cta}>
-          <Button title="Начать вязание" onPress={startQuickKnit} />
+          <Button title={uiT('m0350')} onPress={startQuickKnit} />
           <Button
-            title="Создать проект"
+            title={uiT('m0670')}
             variant="secondary"
             onPress={() => router.push('/project/form')}
           />
@@ -186,11 +187,11 @@ export default function TodayScreen() {
 
   return (
     <Screen scroll banner="projects">
-      <Text style={styles.screenTitle}>Сегодня</Text>
+      <Text style={styles.screenTitle}>{uiT('m0640')}</Text>
       {featuredId ? (
         <>
           <Button
-            title="Продолжить вязание"
+            title={uiT('m0555')}
             onPress={() => router.push(`/project/knit/${featuredId}`)}
             style={styles.continueBtn}
           />
@@ -203,7 +204,7 @@ export default function TodayScreen() {
 
       {activeProjects.filter((p) => p.id !== featuredId).length > 0 ? (
         <View style={styles.more}>
-          <Text style={styles.moreLabel}>Другие активные проекты</Text>
+          <Text style={styles.moreLabel}>{uiT('m0193')}</Text>
           {activeProjects
             .filter((p) => p.id !== featuredId)
             .map((p) => (
@@ -214,7 +215,7 @@ export default function TodayScreen() {
                 items.find((i) => i.project.id === p.id)?.primaryCounter ?? null
               }
               onPress={() => router.push(`/project/${p.id}`)}
-              actionLabel="Продолжить вязание"
+              actionLabel={uiT('m0555')}
               onAction={() => router.push(`/project/knit/${p.id}`)}
             />
           ))}

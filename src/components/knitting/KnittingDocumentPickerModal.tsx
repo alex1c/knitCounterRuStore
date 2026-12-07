@@ -2,6 +2,7 @@
  * Compact document picker for knitting mode — opens scheme without counter reset.
  */
 
+import { uiT } from '@/i18n/runtime';
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -25,12 +26,12 @@ export function KnittingDocumentPickerModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
         <View style={styles.sheet}>
-          <Text style={styles.title}>Схемы и документы</Text>
+          <Text style={styles.title}>{uiT('m0693')}</Text>
           {documents.map((doc) => (
             <Pressable
               key={doc.id}
               accessibilityRole="button"
-              accessibilityLabel={`Открыть ${doc.title}`}
+              accessibilityLabel={uiT('m0474', { p0: doc.title })}
               onPress={() => onSelect(doc)}
               style={styles.item}
             >
@@ -39,8 +40,8 @@ export function KnittingDocumentPickerModal({
               </Text>
             </Pressable>
           ))}
-          <Pressable accessibilityRole="button" accessibilityLabel="Закрыть" onPress={onClose}>
-            <Text style={styles.cancel}>Отмена</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={uiT('m0212')} onPress={onClose}>
+            <Text style={styles.cancel}>{uiT('m0477')}</Text>
           </Pressable>
         </View>
       </Pressable>

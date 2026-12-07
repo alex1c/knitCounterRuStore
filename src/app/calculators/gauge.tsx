@@ -2,6 +2,9 @@
  * Calculator — knitting gauge density.
  */
 
+import { formatNumber } from '@/i18n/format';
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -16,6 +19,7 @@ import { parseRequiredNumber, useCalculatorRunner } from '@/hooks/useCalculatorR
 import { Analytics } from '@/services/AnalyticsService';
 
 export default function GaugeCalculator() {
+  useOptionalI18n();
   const [width, setWidth] = useState('12');
   const [height, setHeight] = useState('12');
   const [stitches, setStitches] = useState('24');
@@ -32,15 +36,15 @@ export default function GaugeCalculator() {
 
   return (
     <CalculatorLayout
-      title="Плотность вязания"
-      description="Переводит размер образца в плотность на 10 см."
+      title={uiT('m0509')}
+      description={uiT('m0491')}
       onCalculate={() =>
         run(() =>
           calculateGauge({
-            sampleWidthCm: parseRequiredNumber(width, 'ширину'),
-            sampleHeightCm: parseRequiredNumber(height, 'высоту'),
-            stitchesCounted: parseRequiredNumber(stitches, 'петли'),
-            rowsCounted: parseRequiredNumber(rows, 'ряды'),
+            sampleWidthCm: parseRequiredNumber(width, uiT('m0811')),
+            sampleHeightCm: parseRequiredNumber(height, uiT('m0142')),
+            stitchesCounted: parseRequiredNumber(stitches, uiT('m0500')),
+            rowsCounted: parseRequiredNumber(rows, uiT('m0621')),
           })
         )
       }
@@ -57,21 +61,23 @@ export default function GaugeCalculator() {
         result ? (
           <>
             <CalculatorPrimaryResult
-              text={formatGaugePer10(result.stitchesPer10Cm, 'петель')}
+              text={formatGaugePer10(result.stitchesPer10Cm, 'stitches')}
             />
-            <Text>{formatGaugePer10(result.rowsPer10Cm, 'рядов')}</Text>
+            <Text>{formatGaugePer10(result.rowsPer10Cm, 'rows')}</Text>
             <Text style={{ opacity: 0.7 }}>
-              {result.stitchesPerCm.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} п/см ·{' '}
-              {result.rowsPerCm.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} р/см
+              {uiT('calc.perCm', {
+                p0: formatNumber(result.stitchesPerCm, 2),
+                p1: formatNumber(result.rowsPerCm, 2),
+              })}
             </Text>
           </>
         ) : null
       }
     >
-      <FormField label="Ширина образца, см" value={width} onChangeText={setWidth} keyboardType="numeric" />
-      <FormField label="Высота образца, см" value={height} onChangeText={setHeight} keyboardType="numeric" />
-      <FormField label="Петель в образце" value={stitches} onChangeText={setStitches} keyboardType="numeric" />
-      <FormField label="Рядов в образце" value={rows} onChangeText={setRows} keyboardType="numeric" />
+      <FormField label={uiT('m0810')} value={width} onChangeText={setWidth} keyboardType="numeric" />
+      <FormField label={uiT('m0141')} value={height} onChangeText={setHeight} keyboardType="numeric" />
+      <FormField label={uiT('m0499')} value={stitches} onChangeText={setStitches} keyboardType="numeric" />
+      <FormField label={uiT('m0620')} value={rows} onChangeText={setRows} keyboardType="numeric" />
     </CalculatorLayout>
   );
 }

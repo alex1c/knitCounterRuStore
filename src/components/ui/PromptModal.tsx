@@ -2,6 +2,7 @@
  * Cross-platform text prompt modal (Alert.prompt is iOS-only).
  */
 
+import { uiT } from '@/i18n/runtime';
 import React, { useEffect, useState } from 'react';
 import {
   Modal,
@@ -57,7 +58,7 @@ export function PromptModal({
             placeholderTextColor={colors.textMuted}
           />
           <View style={styles.actions}>
-            <Button title="Отмена" variant="ghost" onPress={onCancel} />
+            <Button title={uiT('m0477')} variant="ghost" onPress={onCancel} />
             <Button title="OK" onPress={() => onSubmit(value)} />
           </View>
         </Pressable>

@@ -62,6 +62,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "doctor": "npx expo-doctor",
+    "validate:i18n": "node scripts/validate-i18n.cjs",
     "validate:release-config": "node scripts/validate-release-config.cjs",
     "validate:release-config:rustore": "node scripts/run-with-store-env.cjs --variant=production --store=rustore -- node scripts/validate-release-config.cjs --store=rustore --stage=source",
     "validate:release-config:googleplay": "node scripts/run-with-store-env.cjs --variant=production --store=googleplay -- node scripts/validate-release-config.cjs --store=googleplay --stage=source",

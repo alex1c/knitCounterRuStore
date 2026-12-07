@@ -5,6 +5,7 @@
  * Valid body count = repeat × n + fixedOffset (n ≥ 0, result > 0).
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { RepeatCandidate } from './types';
 import { requirePositiveInt } from './validation';
 
@@ -25,13 +26,13 @@ export type RepeatAdjustResult = {
 
 /** Finds nearest valid repeat counts around raw body value. */
 export function adjustForPatternRepeat(input: RepeatAdjustInput): RepeatAdjustResult {
-  const repeat = requirePositiveInt(input.repeatSize, 'Раппорт');
+  const repeat = requirePositiveInt(input.repeatSize, uiT('m0589'));
   const fixed = input.fixedOffset ?? 0;
   if (!Number.isSafeInteger(fixed) || fixed < 0 || fixed >= repeat) {
-    throw new Error('Дополнительные петли должны быть целым числом от 0 до раппорта − 1');
+    throw new Error(uiT('m0192'));
   }
   if (!Number.isFinite(input.rawBodyCount) || input.rawBodyCount <= 0) {
-    throw new Error('Расчётное количество должно быть больше 0');
+    throw new Error(uiT('m0600'));
   }
 
   const raw = input.rawBodyCount;
@@ -63,7 +64,7 @@ export function adjustForPatternRepeat(input: RepeatAdjustInput): RepeatAdjustRe
       rawBodyCount: raw,
       candidates: [],
       recommendedCount: raw,
-      explanation: [`По плотности: ${raw}`],
+      explanation: [uiT('m0518', { p0: raw })],
     };
   }
 
@@ -75,17 +76,17 @@ export function adjustForPatternRepeat(input: RepeatAdjustInput): RepeatAdjustRe
   closest[0].isClosest = true;
   const recommendedCount = closest[0].count;
 
-  explanation.push(`По плотности: ${raw}`);
+  explanation.push(uiT('m0518', { p0: raw }));
   if (fixed > 0) {
-    explanation.push(`Раппорт: кратно ${repeat} + ${fixed}`);
+    explanation.push(uiT('m0594', { p0: repeat, p1: fixed }));
   } else {
-    explanation.push(`Раппорт: кратно ${repeat}`);
+    explanation.push(uiT('m0593', { p0: repeat }));
   }
 
   for (const c of candidates) {
-    const widthPart = c.dimensionCm != null ? ` (${c.dimensionCm.toFixed(1)} см)` : '';
-    const mark = c.isClosest ? ' ← ближе всего' : '';
-    explanation.push(`Вариант: ${c.count}${widthPart}${mark}`);
+    const widthPart = c.dimensionCm != null ? uiT('m0005', { p0: c.dimensionCm.toFixed(1) }) : '';
+    const mark = c.isClosest ? uiT('m0007') : '';
+    explanation.push(uiT('m0096', { p0: c.count, p1: widthPart, p2: mark }));
   }
 
   return {

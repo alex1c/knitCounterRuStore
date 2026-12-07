@@ -2,6 +2,7 @@
  * Single row in the project activity timeline.
  */
 
+import { uiT } from '@/i18n/runtime';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -56,22 +57,20 @@ export function ActivityTimelineRow({ item, onEdit, onDelete }: Props) {
             {onEdit ? (
               <Text
                 accessibilityRole="button"
-                accessibilityLabel="Редактировать заметку"
+                accessibilityLabel={uiT('m0604')}
                 onPress={onEdit}
                 style={styles.action}
               >
-                Изменить
-              </Text>
+		{uiT('m0238')}</Text>
             ) : null}
             {onDelete ? (
               <Text
                 accessibilityRole="button"
-                accessibilityLabel="Удалить заметку"
+                accessibilityLabel={uiT('m0731')}
                 onPress={onDelete}
                 style={[styles.action, styles.danger]}
               >
-                Удалить
-              </Text>
+		{uiT('m0728')}</Text>
             ) : null}
           </View>
         ) : null}

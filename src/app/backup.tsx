@@ -2,6 +2,8 @@
  * Backup / restore screen — create archive and replace-restore from .knitbackup.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
@@ -30,15 +32,15 @@ function categorizeRestoreFailure(
 ): 'invalid_backup' | 'unsupported_version' | 'file_error' | 'database_error' | 'unknown' {
   const m = message.toLowerCase();
   if (
-    m.includes('верси') ||
+    m.includes(uiT('m0099')) ||
     m.includes('version') ||
-    m.includes('несовместим') ||
-    m.includes('неподдерживаем')
+    m.includes(uiT('m0410')) ||
+    m.includes(uiT('m0405'))
   ) {
     return 'unsupported_version';
   }
   if (
-    m.includes('внешн') ||
+    m.includes(uiT('m0109')) ||
     m.includes('foreign') ||
     m.includes('sqlite') ||
     m.includes('database')
@@ -46,21 +48,21 @@ function categorizeRestoreFailure(
     return 'database_error';
   }
   if (
-    m.includes('файл') ||
-    m.includes('архив') ||
+    m.includes(uiT('m0766')) ||
+    m.includes(uiT('m0075')) ||
     m.includes('file') ||
     m.includes('zip') ||
-    m.includes('прочитать') ||
-    m.includes('путь') ||
+    m.includes(uiT('m0568')) ||
+    m.includes(uiT('m0582')) ||
     m.includes('path')
   ) {
     return 'file_error';
   }
   if (
-    m.includes('поврежд') ||
-    m.includes('некоррект') ||
-    m.includes('отсутствует') ||
-    m.includes('недопустим') ||
+    m.includes(uiT('m0519')) ||
+    m.includes(uiT('m0392')) ||
+    m.includes(uiT('m0479')) ||
+    m.includes(uiT('m0388')) ||
     m.includes('invalid') ||
     m.includes('manifest') ||
     m.includes('data.json')
@@ -73,25 +75,25 @@ function categorizeRestoreFailure(
 function PreviewCard({ preview }: { preview: BackupPreview }) {
   return (
     <Card style={styles.previewCard}>
-      <Text style={styles.previewTitle}>Содержимое копии</Text>
+      <Text style={styles.previewTitle}>{uiT('m0662')}</Text>
       <Text style={styles.previewLine}>
-        Дата: {formatDateTimeRu(preview.createdAt)}
+        {uiT('backup.date', { p0: formatDateTimeRu(preview.createdAt) })}
       </Text>
-      <Text style={styles.previewLine}>Проектов: {preview.projectCount}</Text>
-      <Text style={styles.previewLine}>Пряжи: {preview.yarnCount}</Text>
+      <Text style={styles.previewLine}>{uiT('backup.projects', { p0: preview.projectCount })}</Text>
+      <Text style={styles.previewLine}>{uiT('backup.yarn', { p0: preview.yarnCount })}</Text>
       <Text style={styles.previewLine}>
-        Записей дневника: {preview.diaryCount}
+        {uiT('backup.diary', { p0: preview.diaryCount })}
       </Text>
-      <Text style={styles.previewLine}>Документов: {preview.documentCount}</Text>
+      <Text style={styles.previewLine}>{uiT('backup.documents', { p0: preview.documentCount })}</Text>
       <Text style={styles.previewLine}>
-        Файлов в архиве: {preview.filesPresent}
+        {uiT('backup.files', { p0: preview.filesPresent })}
         {preview.filesMissing > 0
-          ? ` (отсутствует: ${preview.filesMissing})`
+          ? uiT('m0006', { p0: preview.filesMissing })
           : ''}
       </Text>
       {preview.warnings.length > 0 ? (
         <Text style={styles.warning}>
-          Предупреждения: {preview.warnings.length}
+          {uiT('backup.warnings', { p0: preview.warnings.length })}
         </Text>
       ) : null}
     </Card>
@@ -99,6 +101,7 @@ function PreviewCard({ preview }: { preview: BackupPreview }) {
 }
 
 export default function BackupScreen() {
+  useOptionalI18n();
   const { db, notifyDataReset } = useDatabase();
   const [busy, setBusy] = useState<'create' | 'pick' | 'restore' | null>(null);
   const [pending, setPending] = useState<{
@@ -119,7 +122,7 @@ export default function BackupScreen() {
   const handleCreate = async () => {
     if (!service || busy) return;
     setBusy('create');
-    setStatus('Создаём резервную копию…');
+    setStatus(uiT('m0663'));
     setPending(null);
     try {
       const result = await service.createBackup();
@@ -128,16 +131,16 @@ export default function BackupScreen() {
       await service.saveBackup(result.archiveBytes, result.fileName);
       service.cleanupTempBackups();
       Alert.alert(
-        'Готово',
+        uiT('m0149'),
         result.manifest.files_missing > 0
-          ? `Копия сохранена: ${result.fileName}. Некоторые файлы документов отсутствовали (${result.manifest.files_missing}).`
-          : `Резервная копия сохранена: ${result.fileName}.`
+          ? uiT('m0283', { p0: result.fileName, p1: result.manifest.files_missing })
+          : uiT('m0611', { p0: result.fileName })
       );
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Не удалось создать копию';
+        err instanceof Error ? err.message : uiT('m0375');
       setStatus(null);
-      Alert.alert('Ошибка', message);
+      Alert.alert(uiT('m0484'), message);
     } finally {
       setBusy(null);
     }
@@ -152,9 +155,9 @@ export default function BackupScreen() {
       setPending(picked);
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Не удалось открыть копию';
-      if (message !== 'Выбор файла отменён') {
-        Alert.alert('Ошибка', message);
+        err instanceof Error ? err.message : uiT('m0369');
+      if (message !== uiT('m0135')) {
+        Alert.alert(uiT('m0484'), message);
       }
       setPending(null);
     } finally {
@@ -165,17 +168,17 @@ export default function BackupScreen() {
   const handleRestore = () => {
     if (!service || !pending || busy) return;
     Alert.alert(
-      'Восстановить из копии?',
-      'Текущие проекты и данные будут заменены данными из резервной копии.',
+      uiT('m0116'),
+      uiT('m0713'),
       [
-        { text: 'Отмена', style: 'cancel' },
+        { text: uiT('m0477'), style: 'cancel' },
         {
-          text: 'Восстановить',
+          text: uiT('m0114'),
           style: 'destructive',
           onPress: () => {
             void (async () => {
               setBusy('restore');
-              setStatus('Восстанавливаем данные…');
+              setStatus(uiT('m0113'));
               Analytics.restoreStarted();
               try {
                 const result = service.restoreFromArchive(pending.archiveBytes);
@@ -185,11 +188,11 @@ export default function BackupScreen() {
                 setStatus(null);
                 const warnText =
                   result.warnings.length > 0
-                    ? `\n\nПредупреждения: ${result.warnings.slice(0, 3).join('; ')}`
+                    ? uiT('m0001', { p0: result.warnings.slice(0, 3).join('; ') })
                     : '';
                 Alert.alert(
-                  'Восстановление завершено',
-                  `Данные заменены.${warnText}`,
+                  uiT('m0117'),
+                  uiT('m0155', { p0: warnText }),
                   [
                     {
                       text: 'OK',
@@ -201,10 +204,10 @@ export default function BackupScreen() {
                 const message =
                   err instanceof Error
                     ? err.message
-                    : 'Не удалось восстановить';
+                    : uiT('m0359');
                 Analytics.restoreFailed(categorizeRestoreFailure(message));
                 setStatus(null);
-                Alert.alert('Ошибка восстановления', message);
+                Alert.alert(uiT('m0485'), message);
               } finally {
                 setBusy(null);
               }
@@ -218,25 +221,24 @@ export default function BackupScreen() {
   return (
     <Screen scroll={false}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>Резервная копия</Text>
+        <Text style={styles.title}>{uiT('m0608')}</Text>
         <Text style={styles.hint}>
-          Копия хранит проекты, счётчики, пряжу, дневник и локальные документы.
-        </Text>
+		{uiT('m0284')}</Text>
 
         <Button
-          title="Создать резервную копию"
+          title={uiT('m0671')}
           onPress={() => void handleCreate()}
           disabled={busy != null}
         />
         <Button
-          title="Восстановить из копии"
+          title={uiT('m0115')}
           variant="secondary"
           onPress={() => void handlePick()}
           disabled={busy != null}
         />
 
         {busy ? (
-          <View style={styles.busy} accessibilityLabel={status ?? 'Выполняется'}>
+          <View style={styles.busy} accessibilityLabel={status ?? uiT('m0139')}>
             <ActivityIndicator size="large" color={colors.primary} />
             {status ? <Text style={styles.busyText}>{status}</Text> : null}
           </View>
@@ -246,16 +248,14 @@ export default function BackupScreen() {
           <View style={styles.pending}>
             <PreviewCard preview={pending.preview} />
             <Text style={styles.replaceWarning}>
-              Восстановление заменит текущие данные приложения данными из
-              резервной копии.
-            </Text>
+		{uiT('m0118')}</Text>
             <Button
-              title="Восстановить"
+              title={uiT('m0114')}
               onPress={handleRestore}
               disabled={busy != null}
             />
             <Button
-              title="Отмена"
+              title={uiT('m0477')}
               variant="ghost"
               onPress={() => setPending(null)}
               disabled={busy != null}

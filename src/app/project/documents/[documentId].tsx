@@ -2,6 +2,8 @@
  * Document viewer — PDF or image with missing-file handling.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -24,6 +26,7 @@ import { InterstitialAdService } from '@/services/InterstitialAdService';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function ProjectDocumentViewerScreen() {
+  useOptionalI18n();
   const { documentId, projectId } = useLocalSearchParams<{
     documentId: string;
     projectId?: string;
@@ -56,8 +59,8 @@ export default function ProjectDocumentViewerScreen() {
   if (!projectId || !documentId) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>Документ не найден</Text>
-        <Button title="Назад" variant="secondary" onPress={() => router.back()} />
+        <Text style={styles.message}>{uiT('m0186')}</Text>
+        <Button title={uiT('m0341')} variant="secondary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -65,8 +68,8 @@ export default function ProjectDocumentViewerScreen() {
   if (!document) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>Документ не найден</Text>
-        <Button title="Назад" variant="secondary" onPress={() => router.back()} />
+        <Text style={styles.message}>{uiT('m0186')}</Text>
+        <Button title={uiT('m0341')} variant="secondary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -75,7 +78,7 @@ export default function ProjectDocumentViewerScreen() {
     return (
       <View style={[styles.root, { paddingTop: insets.top }]}>
         <View style={styles.toolbar}>
-          <Pressable accessibilityLabel="Назад" onPress={() => router.back()} hitSlop={12}>
+          <Pressable accessibilityLabel={uiT('m0341')} onPress={() => router.back()} hitSlop={12}>
             <Ionicons name="chevron-back" size={28} color={colors.text} />
           </Pressable>
           <Text style={styles.toolbarTitle} numberOfLines={1}>
@@ -83,8 +86,8 @@ export default function ProjectDocumentViewerScreen() {
           </Text>
         </View>
         <View style={styles.center}>
-          <Text style={styles.message}>Файл не найден</Text>
-          <Button title="Удалить запись" variant="danger" onPress={handleDeleteRecord} />
+          <Text style={styles.message}>{uiT('m0771')}</Text>
+          <Button title={uiT('m0733')} variant="danger" onPress={handleDeleteRecord} />
         </View>
       </View>
     );
@@ -93,7 +96,7 @@ export default function ProjectDocumentViewerScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <View style={styles.toolbar}>
-        <Pressable accessibilityLabel="Закрыть просмотр" onPress={() => router.back()} hitSlop={12}>
+        <Pressable accessibilityLabel={uiT('m0214')} onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-back" size={28} color={colors.text} />
         </Pressable>
         <Text style={styles.toolbarTitle} numberOfLines={1}>

@@ -2,6 +2,7 @@
  * Simple bar chart for daily knitting minutes — no external chart library.
  */
 
+import { uiT } from '@/i18n/runtime';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -18,7 +19,7 @@ export function KnittingTimeChart({ data }: Props) {
 
   return (
     <View style={styles.wrap} accessibilityRole="summary">
-      <Text style={styles.title}>Время вязания по дням</Text>
+      <Text style={styles.title}>{uiT('m0121')}</Text>
       <View style={styles.bars}>
         {data.map((day) => {
           const heightPct = day.minutes / maxMinutes;

@@ -2,6 +2,8 @@
  * Enough-yarn check — read-only inventory planning (milliskein integer math).
  */
 
+import { formatNumber } from '@/i18n/format';
+import { uiT } from '@/i18n/runtime';
 import {
   MILLISKEINS_PER_SKEIN,
   calcTotalLengthM,
@@ -40,17 +42,17 @@ export type YarnAvailabilityResult = {
 export function checkYarnAvailability(
   input: YarnAvailabilityInput
 ): CalculatorResult<YarnAvailabilityResult> {
-  const stock = requireNonNegative(input.stockMilliskeins, 'Остаток');
+  const stock = requireNonNegative(input.stockMilliskeins, uiT('m0462'));
   if (!Number.isSafeInteger(stock)) {
-    throw new CalculatorValidationError('Остаток должен быть целым количеством тысячных мотка');
+    throw new CalculatorValidationError(uiT('m0463'));
   }
-  const reserve = requireNonNegative(input.reservePercent ?? 0, 'Запас');
+  const reserve = requireNonNegative(input.reservePercent ?? 0, uiT('m0225'));
   const weightMetadata = input.weightPerSkeinG == null
     ? null
-    : requirePositive(input.weightPerSkeinG, 'Вес мотка');
+    : requirePositive(input.weightPerSkeinG, uiT('m0102'));
   const lengthMetadata = input.lengthPerSkeinM == null
     ? null
-    : requirePositive(input.lengthPerSkeinM, 'Метраж мотка');
+    : requirePositive(input.lengthPerSkeinM, uiT('m0297'));
 
   const suppliedModes = [
     input.requiredMilliskeins,
@@ -58,72 +60,72 @@ export function checkYarnAvailability(
     input.requiredMeters,
   ].filter((value) => value != null).length;
   if (suppliedModes !== 1) {
-    throw new CalculatorValidationError('Укажите нужное количество ровно в одной единице');
+    throw new CalculatorValidationError(uiT('m0755'));
   }
 
   let requiredMs: number;
   const explanation: string[] = [];
 
   if (input.requiredMilliskeins != null) {
-    const required = requireNonNegative(input.requiredMilliskeins, 'Нужное количество');
+    const required = requireNonNegative(input.requiredMilliskeins, uiT('m0438'));
     if (!Number.isSafeInteger(required)) {
-      throw new CalculatorValidationError('Количество должно быть целым числом тысячных мотка');
+      throw new CalculatorValidationError(uiT('m0272'));
     }
     requiredMs = Math.round(requireFiniteResult(applyReservePercent(required, reserve)));
     explanation.push(
-      `Нужно: ${formatSkeins(input.requiredMilliskeins)} × ${1 + reserve / 100} = ${formatSkeins(requiredMs)}`
+      uiT('m0437', { p0: formatSkeins(input.requiredMilliskeins), p1: 1 + reserve / 100, p2: formatSkeins(requiredMs) })
     );
   } else if (input.requiredGrams != null) {
-    const requiredGrams = requireNonNegative(input.requiredGrams, 'Нужный вес');
+    const requiredGrams = requireNonNegative(input.requiredGrams, uiT('m0444'));
     const weightValue = weightMetadata;
     if (weightValue == null) {
       throw new CalculatorValidationError(
-        'Укажите вес мотка для расчёта по граммам'
+        uiT('m0745')
       );
     }
-    const weight = requirePositive(weightValue, 'Вес мотка');
+    const weight = requirePositive(weightValue, uiT('m0102'));
     const withReserve = applyReservePercent(requiredGrams, reserve);
     const skeins = withReserve / weight;
     requiredMs = Math.round(requireFiniteResult(skeins * MILLISKEINS_PER_SKEIN));
     explanation.push(
-      `${input.requiredGrams} г × ${1 + reserve / 100} = ${withReserve.toFixed(0)} г`,
+      uiT('m0036', { p0: input.requiredGrams, p1: 1 + reserve / 100, p2: withReserve.toFixed(0) }),
       `≈ ${formatSkeins(requiredMs)}`
     );
   } else if (input.requiredMeters != null) {
-    const requiredMeters = requireNonNegative(input.requiredMeters, 'Нужная длина');
+    const requiredMeters = requireNonNegative(input.requiredMeters, uiT('m0428'));
     const lengthValue = lengthMetadata;
     if (lengthValue == null) {
       throw new CalculatorValidationError(
-        'Укажите метраж мотка для расчёта по метрам'
+        uiT('m0749')
       );
     }
-    const length = requirePositive(lengthValue, 'Метраж мотка');
+    const length = requirePositive(lengthValue, uiT('m0297'));
     const withReserve = applyReservePercent(requiredMeters, reserve);
     const skeins = withReserve / length;
     requiredMs = Math.round(requireFiniteResult(skeins * MILLISKEINS_PER_SKEIN));
     explanation.push(
-      `${input.requiredMeters} м × ${1 + reserve / 100} = ${withReserve.toFixed(0)} м`,
+      uiT('m0037', { p0: input.requiredMeters, p1: 1 + reserve / 100, p2: withReserve.toFixed(0) }),
       `≈ ${formatSkeins(requiredMs)}`
     );
   } else {
-    throw new CalculatorValidationError('Укажите нужное количество');
+    throw new CalculatorValidationError(uiT('m0754'));
   }
 
   if (!Number.isSafeInteger(requiredMs)) {
-    throw new CalculatorValidationError('Нужное количество слишком велико');
+    throw new CalculatorValidationError(uiT('m0439'));
   }
   const diff = stock - requiredMs;
   if (!Number.isSafeInteger(diff)) {
-    throw new CalculatorValidationError('Разница количества слишком велика');
+    throw new CalculatorValidationError(uiT('m0588'));
   }
   const enough = diff >= 0;
 
-  explanation.push(`В наличии: ${formatSkeins(stock)}`);
-  explanation.push(enough ? 'Хватит' : 'Не хватает');
+  explanation.push(uiT('m0088', { p0: formatSkeins(stock) }));
+  explanation.push(enough ? uiT('m0778') : uiT('m0381'));
   if (enough) {
-    explanation.push(`Останется: ≈ ${formatSkeins(diff)}`);
+    explanation.push(uiT('m0460', { p0: formatSkeins(diff) }));
   } else {
-    explanation.push(`Не хватает: ≈ ${formatSkeins(Math.abs(diff))}`);
+    explanation.push(uiT('m0382', { p0: formatSkeins(Math.abs(diff)) }));
   }
 
   const weight = weightMetadata;
@@ -161,8 +163,5 @@ export function checkYarnAvailability(
 }
 
 function formatSkeins(milliskeins: number): string {
-  return milliskeinsToSkeins(milliskeins).toLocaleString('ru-RU', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 1,
-  }) + ' мотка';
+  return `${formatNumber(milliskeinsToSkeins(milliskeins), 1)}${uiT('m0008')}`;
 }

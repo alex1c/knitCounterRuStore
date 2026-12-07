@@ -2,6 +2,8 @@
  * Active knitting screen — counter, rules, linked patterns, timer.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -49,6 +51,7 @@ import { hapticCounterAdjust, hapticIncrementSuccess } from '@/utils/haptics';
 const KEEP_AWAKE_TAG = 'knitting-mode';
 
 export default function KnittingScreen() {
+  useOptionalI18n();
   const { id, counterId: initialCounterId } = useLocalSearchParams<{
     id: string;
     counterId?: string;
@@ -219,8 +222,8 @@ export default function KnittingScreen() {
         reload();
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : 'Не удалось изменить счётчик';
-        Alert.alert('Ошибка', message);
+          err instanceof Error ? err.message : uiT('m0363');
+        Alert.alert(uiT('m0484'), message);
         reload();
       } finally {
         setBusy(false);
@@ -305,7 +308,7 @@ export default function KnittingScreen() {
   if (!project || !displayCounter) {
     return (
       <View style={[styles.root, { paddingTop: insets.top }]}>
-        <Text style={styles.loading}>Загрузка…</Text>
+        <Text style={styles.loading}>{uiT('m0211')}</Text>
       </View>
     );
   }
@@ -317,7 +320,7 @@ export default function KnittingScreen() {
     <View style={[styles.root, { paddingBottom: insets.bottom }]}>
       <View style={[styles.header, { paddingTop: insets.top + spacing.sm }]}>
         <Pressable
-          accessibilityLabel="Назад"
+          accessibilityLabel={uiT('m0341')}
           onPress={() => router.back()}
           hitSlop={12}
           style={styles.backBtn}
@@ -337,16 +340,16 @@ export default function KnittingScreen() {
         {documents.length > 0 ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Схема"
+            accessibilityLabel={uiT('m0692')}
             onPress={openScheme}
             style={styles.schemeBtn}
           >
             <Ionicons name="document-text-outline" size={22} color={colors.textSecondary} />
-            <Text style={styles.schemeText}>Схема</Text>
+            <Text style={styles.schemeText}>{uiT('m0692')}</Text>
           </Pressable>
         ) : null}
         <Pressable
-          accessibilityLabel={activeSession?.isActive ? 'Остановить таймер' : 'Начать таймер'}
+          accessibilityLabel={activeSession?.isActive ? uiT('m0461') : uiT('m0352')}
           onPress={handleTimerToggle}
           style={styles.timerBtn}
         >
@@ -356,7 +359,7 @@ export default function KnittingScreen() {
             color={colors.textSecondary}
           />
           <Text style={styles.timerText}>
-            {activeSession?.isActive ? formatDuration(elapsed) : 'Таймер'}
+            {activeSession?.isActive ? formatDuration(elapsed) : uiT('m0705')}
           </Text>
         </Pressable>
       </View>
@@ -403,7 +406,7 @@ export default function KnittingScreen() {
           {displayCounter.currentValue}
         </Text>
         {progress ? <Text style={styles.progress}>{progress}</Text> : null}
-        {repeat ? <Text style={styles.repeat}>Узор: {repeat}</Text> : null}
+        {repeat ? <Text style={styles.repeat}>{uiT('project.pattern', { p0: repeat })}</Text> : null}
         {linkedCounters.map((linked) => {
           const line = formatLinkedRepeatProgress(displayCounter, linked);
           return line ? (
@@ -416,7 +419,7 @@ export default function KnittingScreen() {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Добавить ряд"
+        accessibilityLabel={uiT('m0180')}
         disabled={busy}
         onPress={handleIncrement}
         style={({ pressed }) => [
@@ -426,13 +429,13 @@ export default function KnittingScreen() {
         ]}
       >
         <Text style={styles.incrementText}>+1</Text>
-        <Text style={styles.incrementHint}>Нажмите для следующего ряда</Text>
+        <Text style={styles.incrementHint}>{uiT('m0340')}</Text>
       </Pressable>
 
       <View style={styles.controls}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Убавить ряд"
+          accessibilityLabel={uiT('m0724')}
           disabled={busy || displayCounter.currentValue <= 0}
           onPress={handleDecrement}
           style={styles.secondaryBtn}
@@ -442,13 +445,13 @@ export default function KnittingScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Отменить последнее действие"
+          accessibilityLabel={uiT('m0478')}
           disabled={busy}
           onPress={handleUndo}
           style={styles.secondaryBtn}
         >
           <Ionicons name="arrow-undo-outline" size={24} color={colors.textSecondary} />
-          <Text style={styles.secondaryLabel}>Отмена</Text>
+          <Text style={styles.secondaryLabel}>{uiT('m0477')}</Text>
         </Pressable>
       </View>
 

@@ -2,6 +2,8 @@
  * Rows for height calculator.
  */
 
+import { formatNumber } from '@/i18n/format';
+import { uiT } from '@/i18n/runtime';
 import { adjustForPatternRepeat } from './repeatAdjust';
 import { formatCm, roundToNearestInt } from './rounding';
 import type { CalculatorResult } from './types';
@@ -17,17 +19,17 @@ export type RowsForHeightInput = {
 export function calculateRowsForHeight(
   input: RowsForHeightInput
 ): CalculatorResult<{ theoreticalRows: number; recommendedRows: number }> {
-  const gaugeRows = requirePositive(input.gaugeRows, 'Ряды в образце');
-  const gaugeHeight = requirePositive(input.gaugeHeightCm, 'Высота образца');
-  const desiredHeight = requirePositive(input.desiredHeightCm, 'Нужная высота');
+  const gaugeRows = requirePositive(input.gaugeRows, uiT('m0625'));
+  const gaugeHeight = requirePositive(input.gaugeHeightCm, uiT('m0140'));
+  const desiredHeight = requirePositive(input.desiredHeightCm, uiT('m0426'));
 
   const raw = requireFiniteResult(desiredHeight * gaugeRows / gaugeHeight);
   const theoretical = raw;
   const rounded = roundToNearestInt(raw);
 
   const explanation: string[] = [
-    `${gaugeRows} рядов / ${formatCm(gaugeHeight)} = ${(gaugeRows / gaugeHeight).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ряд/см`,
-    `${formatCm(desiredHeight)} × ${(gaugeRows / gaugeHeight).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} = ${theoretical.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ряда (теоретически)`,
+    uiT('m0034', { p0: gaugeRows, p1: formatCm(gaugeHeight), p2: formatNumber(gaugeRows / gaugeHeight, 2) }),
+    uiT('m0026', { p0: formatCm(desiredHeight), p1: formatNumber(gaugeRows / gaugeHeight, 2), p2: formatNumber(theoretical, 2) }),
   ];
 
   let recommended = rounded;
@@ -41,7 +43,7 @@ export function calculateRowsForHeight(
     recommended = repeat.recommendedCount;
     explanation.push(...repeat.explanation);
   } else {
-    explanation.push(`Рекомендуемое целое значение: ${rounded} рядов (округление до ближайшего)`);
+    explanation.push(uiT('m0615', { p0: rounded }));
   }
 
   return {

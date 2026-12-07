@@ -2,6 +2,7 @@
  * Validation helpers for project document imports and metadata.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { ProjectDocumentType } from '@/domain/codes';
 import { DomainValidationError } from '@/domain/validation';
 
@@ -27,7 +28,7 @@ const MIME_TO_TYPE: Record<string, ProjectDocumentType> = {
 export function validateDocumentTitle(title: string): string {
   const trimmed = title.trim();
   if (!trimmed) {
-    throw new DomainValidationError('Укажите название документа');
+    throw new DomainValidationError(uiT('m0750'));
   }
   return trimmed;
 }
@@ -47,7 +48,7 @@ export function titleFromFileName(fileName: string): string {
   const stem = idx > 0 ? base.slice(0, idx) : base;
   const trimmed = stem.trim();
   if (!trimmed) {
-    throw new DomainValidationError('Не удалось определить название файла');
+    throw new DomainValidationError(uiT('m0366'));
   }
   return trimmed;
 }
@@ -63,7 +64,7 @@ export function resolveDocumentType(
     if (ext) {
       const fromExt = EXTENSION_TO_TYPE[ext];
       if (fromExt && fromExt !== fromMime) {
-        throw new DomainValidationError('Тип файла не совпадает с расширением');
+        throw new DomainValidationError(uiT('m0718'));
       }
     }
     return fromMime;
@@ -72,7 +73,7 @@ export function resolveDocumentType(
     return EXTENSION_TO_TYPE[ext];
   }
   throw new DomainValidationError(
-    'Поддерживаются PDF и изображения JPEG, PNG или WebP'
+    uiT('m0524')
   );
 }
 
@@ -84,26 +85,26 @@ export function trustedExtensionForType(
   const ext = extractExtension(fileName);
   if (type === 'pdf') {
     if (ext !== 'pdf') {
-      throw new DomainValidationError('Ожидается PDF-файл');
+      throw new DomainValidationError(uiT('m0450'));
     }
     return 'pdf';
   }
   if (type === 'image') {
     if (!ext || !['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
-      throw new DomainValidationError('Неподдерживаемый формат изображения');
+      throw new DomainValidationError(uiT('m0408'));
     }
     return ext === 'jpeg' ? 'jpg' : ext;
   }
-  throw new DomainValidationError('Неподдерживаемый тип документа');
+  throw new DomainValidationError(uiT('m0407'));
 }
 
 /** Rejects imports above configured size when metadata is available. */
 export function validateDocumentSize(sizeBytes: number | null | undefined): void {
   if (sizeBytes == null) return;
   if (!Number.isFinite(sizeBytes) || sizeBytes < 0) {
-    throw new DomainValidationError('Не удалось определить размер файла');
+    throw new DomainValidationError(uiT('m0367'));
   }
   if (sizeBytes > MAX_DOCUMENT_BYTES) {
-    throw new DomainValidationError('Файл слишком большой (максимум 50 МБ)');
+    throw new DomainValidationError(uiT('m0773'));
   }
 }

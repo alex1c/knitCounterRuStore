@@ -2,11 +2,17 @@
  * Project summary card for Today and Projects list.
  */
 
+import { uiT } from '@/i18n/runtime';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/Card';
-import { getCraftTypeLabel, getProjectStatusLabel } from '@/domain/labels';
+import {
+  getCraftTypeLabel,
+  getProjectStatusLabel,
+  localizeStoredDefaultName,
+  DEFAULT_COUNTER_NAME,
+} from '@/domain/labels';
 import type { Counter, KnittingProject, ProjectPart } from '@/domain/types';
 import { colors, spacing, typography } from '@/theme/tokens';
 import { formatCounterProgress } from '@/utils/counterDisplay';
@@ -36,7 +42,7 @@ export function ProjectCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Проект ${project.name}`}
+      accessibilityLabel={uiT('m0558', { p0: project.name })}
       onPress={onPress}
     >
       <Card style={styles.card}>
@@ -57,12 +63,12 @@ export function ProjectCard({
         </Text>
 
         {activePart ? (
-          <Text style={styles.part}>Часть: {activePart.name}</Text>
+          <Text style={styles.part}>{uiT('project.part', { p0: localizeStoredDefaultName(activePart.name) })}</Text>
         ) : null}
 
         {rowValue != null ? (
           <Text style={styles.counter}>
-            {primaryCounter?.name ?? 'Ряд'}: {rowValue}
+            {localizeStoredDefaultName(primaryCounter?.name ?? DEFAULT_COUNTER_NAME)}: {rowValue}
             {progress ? ` (${progress})` : ''}
           </Text>
         ) : null}

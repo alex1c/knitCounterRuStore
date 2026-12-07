@@ -2,6 +2,7 @@
  * Yarn picker modal for calculators — read-only inventory access.
  */
 
+import { uiT } from '@/i18n/runtime';
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -23,7 +24,7 @@ export function YarnPickerModal({ visible, yarns, onSelect, onClose }: Props) {
     <Modal visible={visible} transparent animationType="slide">
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
-          <Text style={styles.title}>Выбрать из моей пряжи</Text>
+          <Text style={styles.title}>{uiT('m0136')}</Text>
           <ScrollView style={styles.list}>
             {yarns.map((yarn) => (
               <Pressable
@@ -39,12 +40,12 @@ export function YarnPickerModal({ visible, yarns, onSelect, onClose }: Props) {
                   <Text style={styles.meta}>{formatYarnColorLine(yarn)}</Text>
                 ) : null}
                 <Text style={styles.stock}>
-                  В наличии: {formatSkeinQuantity(yarn.quantityMilliskeins)}
+                  {uiT('yarn.onHand', { p0: formatSkeinQuantity(yarn.quantityMilliskeins) })}
                 </Text>
               </Pressable>
             ))}
           </ScrollView>
-          <Button title="Отмена" variant="ghost" onPress={onClose} />
+          <Button title={uiT('m0477')} variant="ghost" onPress={onClose} />
         </View>
       </View>
     </Modal>

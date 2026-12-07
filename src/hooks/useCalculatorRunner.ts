@@ -2,6 +2,7 @@
  * Hook to run calculator with validation error handling.
  */
 
+import { uiT } from '@/i18n/runtime';
 import { useCallback, useState } from 'react';
 
 import { CalculatorValidationError } from '@/domain/calculators/validation';
@@ -33,7 +34,7 @@ export function useCalculatorRunner<T>(calculatorType?: string) {
       } else if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError('Не удалось рассчитать');
+        setError(uiT('m0374'));
       }
     }
   }, [calculatorType]);
@@ -51,7 +52,7 @@ export function useCalculatorRunner<T>(calculatorType?: string) {
 export function parseRequiredNumber(input: string, label: string): number {
   const value = finalizeNumber(input);
   if (value == null) {
-    throw new CalculatorValidationError(`Укажите ${label}`);
+    throw new CalculatorValidationError(uiT('m0744', { p0: label }));
   }
   return value;
 }
@@ -61,7 +62,7 @@ export function parseOptionalNumber(input: string): number | undefined {
   if (input.trim() === '') return undefined;
   const value = finalizeNumber(input);
   if (value == null) {
-    throw new CalculatorValidationError('Некорректное число');
+    throw new CalculatorValidationError(uiT('m0399'));
   }
   return value;
 }
@@ -71,7 +72,7 @@ export function parseOptionalInt(input: string, fallback = 0): number {
   if (input.trim() === '') return fallback;
   const value = finalizeNumber(input);
   if (value == null || !Number.isInteger(value) || value < 0) {
-    throw new CalculatorValidationError('Укажите целое число ≥ 0');
+    throw new CalculatorValidationError(uiT('m0758'));
   }
   return value;
 }

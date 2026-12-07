@@ -2,6 +2,7 @@
  * Inline row-rule due/next display for knitting screen.
  */
 
+import { uiT } from '@/i18n/runtime';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -32,7 +33,7 @@ export function RowRuleBanner({ rules, currentRow }: Props) {
     return (
       <Card style={styles.dueCard}>
         <Text style={styles.dueTitle}>
-          {due.length === 1 ? 'Сейчас' : 'На этом ряду'}
+          {due.length === 1 ? uiT('m0642') : uiT('m0336')}
         </Text>
         {due.map(({ rule }) => (
           <Text key={rule.id} style={styles.dueText}>

@@ -2,6 +2,8 @@
  * Project diary — reverse-chronological activity timeline with manual notes.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import {
@@ -23,14 +25,17 @@ import { useProjectDiary } from '@/hooks/useProjectDiary';
 import { useDatabase } from '@/providers/DatabaseProvider';
 import { colors, spacing, typography } from '@/theme/tokens';
 
-const FILTERS: { id: DiaryFilter; label: string }[] = [
-  { id: 'all', label: 'Все' },
-  { id: 'notes', label: 'Заметки' },
-  { id: 'knitting', label: 'Вязание' },
-  { id: 'yarn', label: 'Пряжа' },
-];
+function diaryFilters(): { id: DiaryFilter; label: string }[] {
+  return [
+    { id: 'all', label: uiT('m0123') },
+    { id: 'notes', label: uiT('m0218') },
+    { id: 'knitting', label: uiT('m0147') },
+    { id: 'yarn', label: uiT('m0569') },
+  ];
+}
 
 export default function ProjectDiaryScreen() {
+  useOptionalI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { projectDiaryEntryRepository } = useDatabase();
   const {
@@ -85,16 +90,16 @@ export default function ProjectDiaryScreen() {
       setModalVisible(false);
       setEditingEntry(null);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Не удалось сохранить';
-      Alert.alert('Ошибка', message);
+      const message = err instanceof Error ? err.message : uiT('m0376');
+      Alert.alert(uiT('m0484'), message);
     }
   };
 
   const handleDelete = (entryId: string) => {
-    Alert.alert('Удалить заметку?', 'Запись будет удалена безвозвратно.', [
-      { text: 'Отмена', style: 'cancel' },
+    Alert.alert(uiT('m0732'), uiT('m0228'), [
+      { text: uiT('m0477'), style: 'cancel' },
       {
-        text: 'Удалить',
+        text: uiT('m0728'),
         style: 'destructive',
         onPress: () => deleteNote(entryId),
       },
@@ -107,11 +112,11 @@ export default function ProjectDiaryScreen() {
     <Screen scroll={false} banner="projects">
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.filters}>
-          {FILTERS.map((f) => (
+          {diaryFilters().map((f) => (
             <Pressable
               key={f.id}
               accessibilityRole="button"
-              accessibilityLabel={`Фильтр ${f.label}`}
+              accessibilityLabel={uiT('m0776', { p0: f.label })}
               accessibilityState={{ selected: filter === f.id }}
               onPress={() => setFilter(f.id)}
               style={[styles.chip, filter === f.id && styles.chipActive]}
@@ -136,8 +141,8 @@ export default function ProjectDiaryScreen() {
 
         {isEmpty ? (
           <EmptyState
-            title="Дневник пока пуст"
-            description="Добавьте заметку или начните вязать — здесь появится история проекта."
+            title={uiT('m0173')}
+            description={uiT('m0183')}
           />
         ) : (
           timeline.map((group) => (
@@ -169,7 +174,7 @@ export default function ProjectDiaryScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button title="Добавить заметку" onPress={openCreate} />
+        <Button title={uiT('m0177')} onPress={openCreate} />
       </View>
 
       <DiaryNoteModal

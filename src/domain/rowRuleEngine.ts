@@ -5,6 +5,7 @@
  * A rule for row N is due when current_value === N (not after leaving N).
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { RowRule } from '@/domain/types';
 
 export type RuleMatch = {
@@ -156,10 +157,10 @@ export function getNextRuleOccurrence(
 export function formatNextRuleHint(match: NextRuleMatch): string {
   const { rule, dueAtRow, rowsUntil } = match;
   if (rowsUntil === 1) {
-    return `На следующем ряду — ${rule.instruction}`;
+    return uiT('m0332', { p0: rule.instruction });
   }
   if (rowsUntil <= 5) {
-    return `Через ${rowsUntil} ряда — ${rule.instruction}`;
+    return uiT('m0796', { p0: rowsUntil, p1: rule.instruction });
   }
-  return `На ${dueAtRow}-м ряду — ${rule.instruction}`;
+  return uiT('m0323', { p0: dueAtRow, p1: rule.instruction });
 }

@@ -3,6 +3,8 @@
  * Supports comma and dot as decimal separators.
  */
 
+import { formatDateTime, formatNumber } from '@/i18n/format';
+
 /**
  * Parses a user-typed number string that may use "," or "." as decimal separator.
  */
@@ -56,28 +58,16 @@ export function finalizeNumber(input: string): number | null {
 }
 
 /**
- * Formats a number for Russian locale display (decimal comma).
+ * Formats a number for the active UI locale.
+ * Kept as formatNumberRu for existing call sites; display follows language.
  */
 export function formatNumberRu(value: number, fractionDigits = 2): string {
-  return value.toLocaleString('ru-RU', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: fractionDigits,
-  });
+  return formatNumber(value, fractionDigits);
 }
 
 /**
- * Formats an ISO timestamp for Russian locale display.
+ * Formats an ISO timestamp for the active UI locale.
  */
 export function formatDateTimeRu(isoTimestamp: string): string {
-  const date = new Date(isoTimestamp);
-  if (Number.isNaN(date.getTime())) {
-    return isoTimestamp;
-  }
-  return date.toLocaleString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatDateTime(isoTimestamp);
 }

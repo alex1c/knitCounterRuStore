@@ -2,6 +2,8 @@
  * Calculator — yarn requirement (grams or meters).
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -26,14 +28,17 @@ import { useDatabase } from '@/providers/DatabaseProvider';
 import { Analytics } from '@/services/AnalyticsService';
 import { formatMoneyMinor, parsePriceToMinor } from '@/utils/yarnQuantity';
 
-const MODE_OPTIONS = [
-  { value: 'grams', label: 'По весу (г)' },
-  { value: 'meters', label: 'По длине (м)' },
-] as const;
+function modeOptions() {
+  return [
+    { value: 'grams' as const, label: uiT('m0510') },
+    { value: 'meters' as const, label: uiT('m0511') },
+  ];
+}
 
-type RequirementMode = (typeof MODE_OPTIONS)[number]['value'];
+type RequirementMode = 'grams' | 'meters';
 
 export default function YarnRequiredCalculator() {
+  useOptionalI18n();
   const { yarnRepository } = useDatabase();
   const [mode, setMode] = useState<RequirementMode>('grams');
   const [required, setRequired] = useState('450');
@@ -63,11 +68,11 @@ export default function YarnRequiredCalculator() {
   return (
     <>
       <CalculatorLayout
-        title="Сколько нужно пряжи"
-        description="Расчёт целых мотков с запасом по известному расходу."
+        title={uiT('m0654')}
+        description={uiT('m0599')}
         onCalculate={() =>
           run(() => {
-            const reservePercent = parseRequiredNumber(reserve, 'запас');
+            const reservePercent = parseRequiredNumber(reserve, uiT('m0224'));
             const priceMinor =
               price.trim() === ''
                 ? undefined
@@ -75,8 +80,8 @@ export default function YarnRequiredCalculator() {
             if (mode === 'grams') {
               return calculateYarnRequirement({
                 mode: 'grams',
-                requiredGrams: parseRequiredNumber(required, 'вес'),
-                weightPerSkeinG: parseRequiredNumber(weight, 'вес мотка'),
+                requiredGrams: parseRequiredNumber(required, uiT('m0100')),
+                weightPerSkeinG: parseRequiredNumber(weight, uiT('m0101')),
                 lengthPerSkeinM: parseOptionalNumber(length),
                 reservePercent,
                 pricePerSkeinMinor: priceMinor,
@@ -84,8 +89,8 @@ export default function YarnRequiredCalculator() {
             }
             return calculateYarnRequirement({
               mode: 'meters',
-              requiredMeters: parseRequiredNumber(required, 'длину'),
-              metersPerSkein: parseRequiredNumber(length || weight, 'метраж мотка'),
+              requiredMeters: parseRequiredNumber(required, uiT('m0168')),
+              metersPerSkein: parseRequiredNumber(length || weight, uiT('m0296')),
               reservePercent,
               pricePerSkeinMinor: priceMinor,
             });
@@ -106,35 +111,35 @@ export default function YarnRequiredCalculator() {
             <>
               <CalculatorPrimaryResult text={formatSkeinPurchase(result.skeinsToBuy)} />
               {result.totalCostMinor != null ? (
-                <Text>Стоимость: {formatMoneyMinor(result.totalCostMinor)}</Text>
+                <Text>{uiT('project.cost', { p0: formatMoneyMinor(result.totalCostMinor) })}</Text>
               ) : null}
             </>
           ) : null
         }
       >
         <OptionPicker
-          label="Режим"
-          options={MODE_OPTIONS}
+          label={uiT('m0607')}
+          options={modeOptions()}
           value={mode}
           onChange={(value) => setMode(value)}
         />
-        <Button title="Выбрать из моей пряжи" variant="secondary" onPress={() => setPickerVisible(true)} />
+        <Button title={uiT('m0136')} variant="secondary" onPress={() => setPickerVisible(true)} />
         <FormField
-          label={mode === 'grams' ? 'Нужно, г' : 'Нужно, м'}
+          label={mode === 'grams' ? uiT('m0435') : uiT('m0436')}
           value={required}
           onChangeText={setRequired}
           keyboardType="numeric"
         />
         {mode === 'grams' ? (
           <>
-            <FormField label="Вес мотка, г" value={weight} onChangeText={setWeight} keyboardType="numeric" />
-            <FormField label="Метраж мотка, м (необязательно)" value={length} onChangeText={setLength} keyboardType="numeric" />
+            <FormField label={uiT('m0104')} value={weight} onChangeText={setWeight} keyboardType="numeric" />
+            <FormField label={uiT('m0300')} value={length} onChangeText={setLength} keyboardType="numeric" />
           </>
         ) : (
-          <FormField label="Метраж мотка, м" value={length} onChangeText={setLength} keyboardType="numeric" />
+          <FormField label={uiT('m0299')} value={length} onChangeText={setLength} keyboardType="numeric" />
         )}
         <ReserveField value={reserve} onChange={setReserve} />
-        <FormField label="Цена за моток, ₽ (необязательно)" value={price} onChangeText={setPrice} keyboardType="numeric" />
+        <FormField label={uiT('m0789')} value={price} onChangeText={setPrice} keyboardType="numeric" />
       </CalculatorLayout>
       <YarnPickerModal
         visible={pickerVisible}

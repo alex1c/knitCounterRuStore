@@ -2,6 +2,7 @@
  * Expo FileSystem adapter for managed project document storage.
  */
 
+import { uiT } from '@/i18n/runtime';
 import { Directory, File, Paths } from 'expo-file-system';
 
 import {
@@ -45,7 +46,7 @@ export function copyToManagedStorage(params: CopyToManagedParams): string {
   const destination = new File(dir, fileName);
   const source = new File(params.sourceUri);
   if (!source.exists) {
-    throw new Error('Исходный файл недоступен');
+    throw new Error(uiT('m0251'));
   }
   source.copy(destination);
   return destination.uri;
@@ -62,7 +63,7 @@ export function materializeRestoreFile(
   const destination = new File(dir, fileName);
   if (destination.exists) destination.delete();
   const source = new File(params.sourceUri);
-  if (!source.exists) throw new Error('Исходный файл недоступен');
+  if (!source.exists) throw new Error(uiT('m0251'));
   source.copy(destination);
   return destination.uri;
 }

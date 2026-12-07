@@ -4,6 +4,7 @@
  * Does not duplicate events into a separate activity table.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type {
   ActivityDayGroup,
   ActivityTimelineItem,
@@ -65,7 +66,7 @@ export class ProjectActivityService {
       id: `active-session:${active.id}`,
       kind: 'active_session',
       occurredAt: active.startedAt,
-      primaryText: `Сейчас вяжете · ${minutes} мин`,
+      primaryText: uiT('m0645', { p0: minutes }),
     };
   }
 
@@ -111,7 +112,7 @@ export class ProjectActivityService {
         id: `document:${doc.id}`,
         kind: 'document_added',
         occurredAt: doc.createdAt,
-        primaryText: `Добавлен документ: ${doc.title}`,
+        primaryText: uiT('m0181', { p0: doc.title }),
         secondaryText: doc.type.toUpperCase(),
       });
     }
@@ -125,7 +126,7 @@ export class ProjectActivityService {
         id: `yarn:${link.id}`,
         kind: 'yarn_attached',
         occurredAt: link.createdAt,
-        primaryText: `Пряжа добавлена: ${formatYarnTitle(yarn)}`,
+        primaryText: uiT('m0572', { p0: formatYarnTitle(yarn) }),
       });
     }
 
@@ -151,16 +152,16 @@ export class ProjectActivityService {
         ? netRowChangeInWindow(slices, session.startedAt, session.endedAt)
         : null;
 
-    let secondary = `${minutes} мин`;
+    let secondary = uiT('m0042', { p0: minutes });
     if (rowDelta != null && rowDelta > 0) {
-      secondary = `${minutes} мин · +${formatRowCount(rowDelta)}`;
+      secondary = uiT('m0043', { p0: minutes, p1: formatRowCount(rowDelta) });
     }
 
     return {
       id: `session:${session.id}`,
       kind: 'session',
       occurredAt: session.startedAt,
-      primaryText: timeLabel ? `Занятие, ${timeLabel}` : 'Занятие вязанием',
+      primaryText: timeLabel ? uiT('m0222', { p0: timeLabel }) : uiT('m0221'),
       secondaryText: secondary,
     };
   }
@@ -227,11 +228,11 @@ function groupByDay(
 /** Formats session duration for statistics cards. */
 export function formatSessionDurationLabel(seconds: number): string {
   if (seconds < 60) {
-    return `${seconds} сек`;
+    return uiT('m0053', { p0: seconds });
   }
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) {
-    return `${minutes} мин`;
+    return uiT('m0042', { p0: minutes });
   }
   return formatDuration(seconds);
 }

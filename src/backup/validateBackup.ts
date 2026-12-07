@@ -2,6 +2,7 @@
  * Validates backup manifest and data.json before any live DB mutation.
  */
 
+import { uiT } from '@/i18n/runtime';
 import {
   BACKUP_FORMAT_VERSION,
   BACKUP_TABLE_ORDER,
@@ -38,7 +39,7 @@ function isSafeInteger(value: unknown): value is number {
 
 function assertId(value: unknown, field: string): string {
   if (typeof value !== 'string' || !ID_REGEX.test(value)) {
-    throw new Error(`Некорректный идентификатор (${field})`);
+    throw new Error(uiT('m0400', { p0: field }));
   }
   return value;
 }
@@ -49,26 +50,26 @@ function assertEnum(
   field: string
 ): string {
   if (typeof value !== 'string' || !allowed.includes(value)) {
-    throw new Error(`Недопустимое значение «${String(value)}» для ${field}`);
+    throw new Error(uiT('m0389', { p0: String(value), p1: field }));
   }
   return value;
 }
 
 function assertIso(value: unknown, field: string): string {
   if (typeof value !== 'string') {
-    throw new Error(`Ожидалась метка времени для ${field}`);
+    throw new Error(uiT('m0451', { p0: field }));
   }
   try {
     assertIsoTimestamp(value);
   } catch {
-    throw new Error(`Некорректная метка времени (${field}): ${value}`);
+    throw new Error(uiT('m0394', { p0: field, p1: value }));
   }
   return value;
 }
 
 function assertNonNegInt(value: unknown, field: string): number {
   if (!isSafeInteger(value) || value < 0) {
-    throw new Error(`Некорректное целое число (${field})`);
+    throw new Error(uiT('m0398', { p0: field }));
   }
   return value;
 }
@@ -83,7 +84,7 @@ function assertNullableNonNegInt(
 
 function assertBool01(value: unknown, field: string): number {
   if (value !== 0 && value !== 1) {
-    throw new Error(`Ожидалось 0 или 1 для ${field}`);
+    throw new Error(uiT('m0452', { p0: field }));
   }
   return value;
 }
@@ -91,7 +92,7 @@ function assertBool01(value: unknown, field: string): number {
 /** Validates manifest shape and supported versions. */
 export function validateManifest(raw: unknown): BackupManifest {
   if (!raw || typeof raw !== 'object') {
-    throw new Error('Отсутствует или повреждён manifest.json');
+    throw new Error(uiT('m0481'));
   }
   const m = raw as Record<string, unknown>;
 
@@ -101,17 +102,17 @@ export function validateManifest(raw: unknown): BackupManifest {
       m.backup_format_version > BACKUP_FORMAT_VERSION
     ) {
       throw new Error(
-        'Эта резервная копия создана более новой версией приложения.'
+        uiT('m0816')
       );
     }
     throw new Error(
-      `Неподдерживаемая версия формата резервной копии: ${String(m.backup_format_version)}`
+      uiT('m0406', { p0: String(m.backup_format_version) })
     );
   }
 
   if (m.schema_version !== SUPPORTED_SCHEMA_VERSION) {
     throw new Error(
-      `Несовместимая версия схемы БД в копии: ${String(m.schema_version)} (ожидается ${SUPPORTED_SCHEMA_VERSION})`
+      uiT('m0411', { p0: String(m.schema_version), p1: SUPPORTED_SCHEMA_VERSION })
     );
   }
 
@@ -122,7 +123,7 @@ export function validateManifest(raw: unknown): BackupManifest {
       : '1.0.0';
 
   if (!m.tables || typeof m.tables !== 'object') {
-    throw new Error('В манифесте отсутствует tables');
+    throw new Error(uiT('m0086'));
   }
 
   return {
@@ -145,7 +146,7 @@ function requireTable(
 ): Record<string, unknown>[] {
   const rows = tables[name];
   if (!Array.isArray(rows)) {
-    throw new Error(`В data.json отсутствует таблица ${name}`);
+    throw new Error(uiT('m0092', { p0: name }));
   }
   return rows as Record<string, unknown>[];
 }
@@ -159,7 +160,7 @@ function uniqueIds(
   for (const row of rows) {
     const id = assertId(row[idField], `${label}.${idField}`);
     if (ids.has(id)) {
-      throw new Error(`Дублирующий идентификатор в ${label}: ${id}`);
+      throw new Error(uiT('m0195', { p0: label, p1: id }));
     }
     ids.add(id);
   }
@@ -169,14 +170,14 @@ function uniqueIds(
 /** Full structural + FK validation of data.json. */
 export function validateBackupData(raw: unknown): BackupDataPayload {
   if (!raw || typeof raw !== 'object') {
-    throw new Error('Отсутствует или повреждён data.json');
+    throw new Error(uiT('m0480'));
   }
   const payload = raw as Record<string, unknown>;
   if (!payload.tables || typeof payload.tables !== 'object') {
-    throw new Error('В data.json отсутствует tables');
+    throw new Error(uiT('m0094'));
   }
   if (!Array.isArray(payload.documents)) {
-    throw new Error('В data.json отсутствует documents');
+    throw new Error(uiT('m0093'));
   }
 
   const tablesObj = payload.tables as Record<string, unknown>;
@@ -203,10 +204,10 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
 
   for (const row of tables.app_settings) {
     if (typeof row.key !== 'string' || row.key.trim().length === 0) {
-      throw new Error('Некорректный ключ настройки');
+      throw new Error(uiT('m0401'));
     }
     if (typeof row.value !== 'string') {
-      throw new Error('Некорректное значение настройки');
+      throw new Error(uiT('m0395'));
     }
     assertIso(row.updated_at, 'app_settings.updated_at');
   }
@@ -215,7 +216,7 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
     assertEnum(row.craft_type, CRAFT_TYPES, 'craft_type');
     assertEnum(row.status, PROJECT_STATUSES, 'status');
     if (typeof row.name !== 'string' || !row.name.trim()) {
-      throw new Error('Пустое имя проекта');
+      throw new Error(uiT('m0578'));
     }
     assertIso(row.created_at, 'project.created_at');
     assertIso(row.updated_at, 'project.updated_at');
@@ -228,7 +229,7 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.project_parts) {
     const projectId = assertId(row.project_id, 'part.project_id');
     if (!projectIds.has(projectId)) {
-      throw new Error(`Часть ссылается на неизвестный проект: ${projectId}`);
+      throw new Error(uiT('m0795', { p0: projectId }));
     }
     assertNonNegInt(row.position, 'part.position');
     assertIso(row.created_at, 'part.created_at');
@@ -238,18 +239,18 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.counters) {
     const projectId = assertId(row.project_id, 'counter.project_id');
     if (!projectIds.has(projectId)) {
-      throw new Error(`Счётчик ссылается на неизвестный проект: ${projectId}`);
+      throw new Error(uiT('m0701', { p0: projectId }));
     }
     if (row.project_part_id != null) {
       const partId = assertId(row.project_part_id, 'counter.project_part_id');
       if (!partIds.has(partId)) {
-        throw new Error(`Счётчик ссылается на неизвестную часть: ${partId}`);
+        throw new Error(uiT('m0700', { p0: partId }));
       }
     }
     if (row.parent_counter_id != null) {
       const parentId = assertId(row.parent_counter_id, 'parent_counter_id');
       if (!counterIds.has(parentId)) {
-        throw new Error('Связанный счётчик ссылается на неизвестного родителя');
+        throw new Error(uiT('m0634'));
       }
     }
     if (row.link_type != null) {
@@ -266,11 +267,11 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.row_rules) {
     const projectId = assertId(row.project_id, 'rule.project_id');
     if (!projectIds.has(projectId)) {
-      throw new Error('Правило ссылается на неизвестный проект');
+      throw new Error(uiT('m0539'));
     }
     const counterId = assertId(row.counter_id, 'rule.counter_id');
     if (!counterIds.has(counterId)) {
-      throw new Error('Правило ссылается на неизвестный счётчик');
+      throw new Error(uiT('m0540'));
     }
     assertEnum(row.rule_type, ROW_RULE_TYPES, 'rule_type');
     assertBool01(row.is_active, 'rule.is_active');
@@ -279,7 +280,7 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.row_rule_rows) {
     const ruleId = assertId(row.rule_id, 'rule_row.rule_id');
     if (!ruleIds.has(ruleId)) {
-      throw new Error('Строка правила ссылается на неизвестное правило');
+      throw new Error(uiT('m0691'));
     }
     assertNonNegInt(row.row_number, 'row_number');
   }
@@ -287,29 +288,29 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.knitting_sessions) {
     const projectId = assertId(row.project_id, 'session.project_id');
     if (!projectIds.has(projectId)) {
-      throw new Error('Сессия ссылается на неизвестный проект');
+      throw new Error(uiT('m0649'));
     }
     const startedAt = assertIso(row.started_at, 'session.started_at');
     if (row.ended_at == null) {
-      throw new Error('Завершённая сессия должна иметь ended_at');
+      throw new Error(uiT('m0208'));
     }
     const endedAt = assertIso(row.ended_at, 'session.ended_at');
     const duration = assertNullableNonNegInt(row.duration_seconds, 'duration_seconds');
     const elapsed = Math.floor((Date.parse(endedAt) - Date.parse(startedAt)) / 1000);
     if (elapsed < 0 || duration == null || duration !== elapsed) {
-      throw new Error('Противоречивые временные данные завершённой сессии');
+      throw new Error(uiT('m0567'));
     }
     assertBool01(row.is_active, 'session.is_active');
     if (row.is_active === 1) {
       throw new Error(
-        'В резервной копии есть активная сессия — ожидается снимок с закрытым таймером'
+        uiT('m0091')
       );
     }
   }
 
   for (const row of tables.yarns) {
     if (typeof row.name !== 'string' || !row.name.trim()) {
-      throw new Error('Пустое имя пряжи');
+      throw new Error(uiT('m0579'));
     }
     assertNonNegInt(row.quantity_milliskeins, 'quantity_milliskeins');
     assertIso(row.created_at, 'yarn.created_at');
@@ -320,7 +321,7 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
     const projectId = assertId(row.project_id, 'project_yarn.project_id');
     const yarnId = assertId(row.yarn_id, 'project_yarn.yarn_id');
     if (!projectIds.has(projectId) || !yarnIds.has(yarnId)) {
-      throw new Error('Связь проект–пряжа ссылается на неизвестные сущности');
+      throw new Error(uiT('m0638'));
     }
     assertNullableNonNegInt(
       row.planned_quantity_milliskeins,
@@ -332,11 +333,11 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.project_documents) {
     const projectId = assertId(row.project_id, 'document.project_id');
     if (!projectIds.has(projectId)) {
-      throw new Error('Документ ссылается на неизвестный проект');
+      throw new Error(uiT('m0188'));
     }
     assertEnum(row.type, PROJECT_DOCUMENT_TYPES, 'document.type');
     if (typeof row.title !== 'string' || !row.title.trim()) {
-      throw new Error('Пустой заголовок документа');
+      throw new Error(uiT('m0580'));
     }
     assertNonNegInt(row.sort_order, 'sort_order');
   }
@@ -344,17 +345,17 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.project_diary_entries) {
     const projectId = assertId(row.project_id, 'diary.project_id');
     if (!projectIds.has(projectId)) {
-      throw new Error('Запись дневника ссылается на неизвестный проект');
+      throw new Error(uiT('m0231'));
     }
     assertEnum(row.type, DIARY_ENTRY_TYPES, 'diary.type');
     if (typeof row.text !== 'string' || !row.text.trim()) {
-      throw new Error('Пустой текст записи дневника');
+      throw new Error(uiT('m0581'));
     }
     assertIso(row.occurred_at, 'diary.occurred_at');
     if (row.document_id != null) {
       const docId = assertId(row.document_id, 'diary.document_id');
       if (!documentIds.has(docId)) {
-        throw new Error('Запись дневника ссылается на неизвестный документ');
+        throw new Error(uiT('m0230'));
       }
     }
   }
@@ -362,7 +363,7 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   for (const row of tables.counter_events) {
     const counterId = assertId(row.counter_id, 'event.counter_id');
     if (!counterIds.has(counterId)) {
-      throw new Error('Событие счётчика ссылается на неизвестный счётчик');
+      throw new Error(uiT('m0661'));
     }
     assertEnum(row.event_type, COUNTER_EVENT_TYPES, 'event_type');
     assertNonNegInt(row.previous_value, 'previous_value');
@@ -374,41 +375,41 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   const metadataIds = new Set<string>();
   for (const rawDoc of payload.documents as unknown[]) {
     if (!rawDoc || typeof rawDoc !== 'object') {
-      throw new Error('Некорректная запись документа в documents[]');
+      throw new Error(uiT('m0393'));
     }
     const d = rawDoc as Record<string, unknown>;
     const id = assertId(d.id, 'documents.id');
     if (metadataIds.has(id)) {
-      throw new Error(`Дублирующийся идентификатор в documents: ${id}`);
+      throw new Error(uiT('m0196', { p0: id }));
     }
     metadataIds.add(id);
     if (!documentIds.has(id)) {
-      throw new Error(`documents[] ссылается на неизвестный документ: ${id}`);
+      throw new Error(uiT('m0822', { p0: id }));
     }
     const projectId = assertId(d.project_id, 'documents.project_id');
     if (!projectIds.has(projectId)) {
-      throw new Error('documents[]: неизвестный проект');
+      throw new Error(uiT('m0824'));
     }
     assertEnum(d.type, PROJECT_DOCUMENT_TYPES, 'documents.type');
     if (typeof d.title !== 'string' || !d.title.trim()) {
-      throw new Error('documents[]: пустой title');
+      throw new Error(uiT('m0827'));
     }
     const fileMissing = d.file_missing === true;
     let archivePath: string | null = null;
     if (!fileMissing) {
       if (typeof d.archive_path !== 'string') {
-        throw new Error('documents[]: отсутствует archive_path');
+        throw new Error(uiT('m0826'));
       }
       if (!isAllowedBackupEntryPath(d.archive_path)) {
-        throw new Error(`documents[]: некорректный archive_path ${d.archive_path}`);
+        throw new Error(uiT('m0825', { p0: d.archive_path }));
       }
       if (!d.archive_path.startsWith(`files/projects/${projectId}/documents/`)) {
-        throw new Error('documents[]: archive_path не совпадает с project_id');
+        throw new Error(uiT('m0828'));
       }
       const extension = d.archive_path.slice(d.archive_path.lastIndexOf('.') + 1).toLowerCase();
       const allowed = d.type === 'pdf' ? ['pdf'] : ['jpg', 'jpeg', 'png', 'webp'];
       if (!allowed.includes(extension)) {
-        throw new Error(`documents[]: недопустимое расширение .${extension}`);
+        throw new Error(uiT('m0823', { p0: extension }));
       }
       archivePath = d.archive_path;
     }
@@ -424,7 +425,7 @@ export function validateBackupData(raw: unknown): BackupDataPayload {
   }
 
   if (metadataIds.size !== documentIds.size) {
-    throw new Error('documents[] не соответствует таблице project_documents');
+    throw new Error(uiT('m0821'));
   }
 
   return { tables, documents };
@@ -458,7 +459,7 @@ export function validateBackupConsistency(
 ): void {
   for (const name of BACKUP_TABLE_ORDER) {
     if (!Number.isSafeInteger(manifest.tables[name]) || manifest.tables[name] !== data.tables[name].length) {
-      throw new Error(`Количество записей ${name} не совпадает с manifest.json`);
+      throw new Error(uiT('m0273', { p0: name }));
     }
   }
   const expected = new Set(
@@ -466,10 +467,10 @@ export function validateBackupConsistency(
   );
   const actual = archivePaths.filter((path) => path.startsWith('files/'));
   if (manifest.files !== expected.size || actual.length !== expected.size || actual.some((path) => !expected.has(path))) {
-    throw new Error('Список файлов не совпадает с manifest.json/data.json');
+    throw new Error(uiT('m0679'));
   }
   const missing = data.documents.filter((doc) => doc.file_missing).length;
   if (manifest.files_missing !== missing) {
-    throw new Error('Количество отсутствующих файлов не совпадает с manifest.json');
+    throw new Error(uiT('m0276'));
   }
 }

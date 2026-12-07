@@ -2,6 +2,7 @@
  * Yarn substitution — length-based replacement skein calculation.
  */
 
+import { uiT } from '@/i18n/runtime';
 import {
   applyReservePercent,
   ceilSkeins,
@@ -34,19 +35,19 @@ export function calculateYarnSubstitution(
 ): CalculatorResult<YarnSubstitutionResult> {
   const replacementM = requirePositive(
     input.replacementMetersPerSkein,
-    'Метраж новой пряжи'
+    uiT('m0302')
   );
-  const reserve = requireNonNegative(input.reservePercent ?? 10, 'Запас');
+  const reserve = requireNonNegative(input.reservePercent ?? 10, uiT('m0225'));
 
   let requiredM: number;
   if (input.totalRequiredMeters != null) {
-    requiredM = requireNonNegative(input.totalRequiredMeters, 'Нужная длина');
+    requiredM = requireNonNegative(input.totalRequiredMeters, uiT('m0428'));
   } else if (
     input.originalSkeinCount != null &&
     input.originalMetersPerSkein != null
   ) {
-    const count = requireNonNegative(input.originalSkeinCount, 'Мотки по описанию');
-    const origM = requirePositive(input.originalMetersPerSkein, 'Метраж мотка');
+    const count = requireNonNegative(input.originalSkeinCount, uiT('m0318'));
+    const origM = requirePositive(input.originalMetersPerSkein, uiT('m0297'));
     requiredM = requireFiniteResult(count * origM);
   } else {
     throw new Error('Provide totalRequiredMeters or original skein count + meters');
@@ -61,17 +62,17 @@ export function calculateYarnSubstitution(
       `${input.originalSkeinCount} × ${formatMeters(input.originalMetersPerSkein)} = ${formatMeters(requiredM)}`
     );
   } else {
-    explanation.push(`По описанию нужно: ${formatMeters(requiredM)}`);
+    explanation.push(uiT('m0516', { p0: formatMeters(requiredM) }));
   }
-  explanation.push(`С запасом ${reserve}%: ${formatMeters(withReserve)}`);
-  explanation.push(`Новая пряжа: ${formatMeters(replacementM)}/моток`);
-  explanation.push(`Нужно купить: ${formatSkeinPurchase(skeins)}`);
+  explanation.push(uiT('m0627', { p0: reserve, p1: formatMeters(withReserve) }));
+  explanation.push(uiT('m0417', { p0: formatMeters(replacementM) }));
+  explanation.push(uiT('m0433', { p0: formatSkeinPurchase(skeins) }));
 
   let estimatedWeight: number | null = null;
   if (input.replacementWeightPerSkeinG != null && input.replacementWeightPerSkeinG > 0) {
     estimatedWeight = skeins * input.replacementWeightPerSkeinG;
     explanation.push(
-      `Примерный вес: ${estimatedWeight} г (не заменяет расчёт по метражу)`
+      uiT('m0551', { p0: estimatedWeight })
     );
   }
 
@@ -79,10 +80,10 @@ export function calculateYarnSubstitution(
   if (input.replacementPricePerSkeinMinor != null) {
     const price = input.replacementPricePerSkeinMinor;
     if (!Number.isSafeInteger(price) || price < 0) {
-      throw new Error('Цена должна быть неотрицательным целым количеством копеек');
+      throw new Error(uiT('m0786'));
     }
     costMinor = skeins * price;
-    if (!Number.isSafeInteger(costMinor)) throw new Error('Стоимость слишком велика');
+    if (!Number.isSafeInteger(costMinor)) throw new Error(uiT('m0689'));
   }
 
   return {

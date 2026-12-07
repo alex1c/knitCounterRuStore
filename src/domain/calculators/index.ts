@@ -2,6 +2,7 @@
  * Knitting calculator domain engines — pure functions, no UI dependencies.
  */
 
+import { uiT } from '@/i18n/runtime';
 export * from './types';
 export * from './validation';
 export * from './rounding';
@@ -15,13 +16,17 @@ export * from './yarnSubstitution';
 export * from './distributeChanges';
 export * from './yarnAvailability';
 
-export const CALCULATOR_ROUTES = [
-  { id: 'stitches-width', title: 'Петли по ширине', href: '/calculators/stitches-width' },
-  { id: 'rows-height', title: 'Ряды по высоте', href: '/calculators/rows-height' },
-  { id: 'finished-size', title: 'Размер по петлям', href: '/calculators/finished-size' },
-  { id: 'gauge', title: 'Плотность вязания', href: '/calculators/gauge' },
-  { id: 'yarn-required', title: 'Сколько нужно пряжи', href: '/calculators/yarn-required' },
-  { id: 'yarn-substitution', title: 'Замена пряжи', href: '/calculators/yarn-substitution' },
-  { id: 'increases-decreases', title: 'Прибавки и убавки', href: '/calculators/increases-decreases' },
-  { id: 'yarn-enough', title: 'Хватит ли пряжи?', href: '/calculators/yarn-enough' },
-] as const;
+export function getCalculatorRoutes() {
+  return [
+    { id: 'stitches-width', title: uiT('m0504'), href: '/calculators/stitches-width' },
+    { id: 'rows-height', title: uiT('m0626'), href: '/calculators/rows-height' },
+    { id: 'finished-size', title: uiT('m0587'), href: '/calculators/finished-size' },
+    { id: 'gauge', title: uiT('m0509'), href: '/calculators/gauge' },
+    { id: 'yarn-required', title: uiT('m0654'), href: '/calculators/yarn-required' },
+    { id: 'yarn-substitution', title: uiT('m0215'), href: '/calculators/yarn-substitution' },
+    { id: 'increases-decreases', title: uiT('m0544'), href: '/calculators/increases-decreases' },
+    { id: 'yarn-enough', title: uiT('m0779'), href: '/calculators/yarn-enough' },
+  ] as const;
+}
+
+export const CALCULATOR_ROUTES = getCalculatorRoutes();

@@ -4,6 +4,7 @@
  * Active knitting sessions are closed at backup created_at (snapshot semantics).
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { SqlDatabase } from '@/db/types';
 import {
   BACKUP_FORMAT_VERSION,
@@ -49,7 +50,7 @@ export function snapshotSessionsForBackup(
     const startedAt = String(row.started_at);
     const startedMs = Date.parse(startedAt);
     if (Number.isNaN(startedMs) || Number.isNaN(snapshotMs) || startedMs > snapshotMs) {
-      throw new Error('Активная сессия начинается после времени резервной копии');
+      throw new Error(uiT('m0073'));
     }
     const duration = Math.floor((snapshotMs - startedMs) / 1000);
     return {
@@ -109,7 +110,7 @@ export function buildBackupPayload(
 
     if (!bytes) {
       filesMissing += 1;
-      warnings.push(`Файл документа «${title}» отсутствует — сохранены только метаданные`);
+      warnings.push(uiT('m0769', { p0: title }));
       documents.push({
         id,
         project_id: projectId,

@@ -2,6 +2,9 @@
  * Calculator — enough yarn check (read-only inventory).
  */
 
+import { formatNumber } from '@/i18n/format';
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
@@ -27,13 +30,15 @@ import { formatYarnTitle } from '@/utils/yarnDisplay';
 import { MILLISKEINS_PER_SKEIN } from '@/utils/yarnQuantity';
 import { parseSkeinQuantityInput } from '@/domain/yarnValidation';
 
-const UNIT_OPTIONS = [
-  { value: 'skeins', label: 'Мотки' },
-  { value: 'grams', label: 'Граммы' },
-  { value: 'meters', label: 'Метры' },
-] as const;
+function unitOptions() {
+  return [
+    { value: 'skeins' as const, label: uiT('m0316') },
+    { value: 'grams' as const, label: uiT('m0151') },
+    { value: 'meters' as const, label: uiT('m0306') },
+  ];
+}
 
-type UnitMode = (typeof UNIT_OPTIONS)[number]['value'];
+type UnitMode = 'skeins' | 'grams' | 'meters';
 
 function resolveProjectYarnSeed(
   projectId: string | undefined,
@@ -56,6 +61,7 @@ function resolveProjectYarnSeed(
 }
 
 export default function YarnEnoughCalculator() {
+  useOptionalI18n();
   const { projectId, linkId } = useLocalSearchParams<{
     projectId?: string;
     linkId?: string;
@@ -100,17 +106,17 @@ export default function YarnEnoughCalculator() {
   return (
     <>
       <CalculatorLayout
-        title="Хватит ли пряжи?"
-        description="Проверка запаса на складе. Склад не изменяется."
+        title={uiT('m0779')}
+        description={uiT('m0553')}
         onCalculate={() => {
           if (!selectedYarn) {
             run(() => {
-              throw new Error('Выберите пряжу из склада');
+              throw new Error(uiT('m0130'));
             });
             return;
           }
           run(() => {
-            const reservePercent = parseRequiredNumber(reserve, 'запас');
+            const reservePercent = parseRequiredNumber(reserve, uiT('m0224'));
             const base = {
               stockMilliskeins: selectedYarn.quantityMilliskeins,
               weightPerSkeinG: selectedYarn.weightPerSkeinG,
@@ -126,12 +132,12 @@ export default function YarnEnoughCalculator() {
             if (unit === 'grams') {
               return checkYarnAvailability({
                 ...base,
-                requiredGrams: parseRequiredNumber(required, 'граммы'),
+                requiredGrams: parseRequiredNumber(required, uiT('m0150')),
               });
             }
             return checkYarnAvailability({
               ...base,
-              requiredMeters: parseRequiredNumber(required, 'метры'),
+              requiredMeters: parseRequiredNumber(required, uiT('m0305')),
             });
           });
         }}
@@ -146,16 +152,16 @@ export default function YarnEnoughCalculator() {
         result={
           result ? (
             <>
-              <CalculatorPrimaryResult text={result.enough ? 'Хватит' : 'Не хватит'} />
+              <CalculatorPrimaryResult text={result.enough ? uiT('m0778') : uiT('m0383')} />
               {result.differenceGrams != null ? (
                 <Text>
-                  {result.enough ? 'Останется' : 'Не хватает'}: ≈{' '}
-                  {Math.abs(result.differenceGrams)} г
+                  {result.enough ? uiT('m0459') : uiT('m0381')}: ≈{' '}
+                  {uiT('calc.gramsLeft', { p0: Math.abs(result.differenceGrams) })}
                 </Text>
               ) : null}
               {projectId && linkId && result ? (
                 <Button
-                  title="Сохранить как планируемое"
+                  title={uiT('m0676')}
                   variant="secondary"
                   onPress={savePlanned}
                 />
@@ -164,20 +170,25 @@ export default function YarnEnoughCalculator() {
           ) : null
         }
       >
-        <Button title="Выбрать пряжу" variant="secondary" onPress={() => setPickerVisible(true)} />
+        <Button title={uiT('m0138')} variant="secondary" onPress={() => setPickerVisible(true)} />
         {selectedYarn ? (
           <Text>
-            {formatYarnTitle(selectedYarn)} · в наличии{' '}
-            {(selectedYarn.quantityMilliskeins / MILLISKEINS_PER_SKEIN).toLocaleString('ru-RU')} мотка
+            {uiT('calc.onHandSkeins', {
+              p0: formatYarnTitle(selectedYarn),
+              p1: formatNumber(
+                selectedYarn.quantityMilliskeins / MILLISKEINS_PER_SKEIN,
+                1
+              ),
+            })}
           </Text>
         ) : null}
         <OptionPicker
-          label="Единица"
-          options={UNIT_OPTIONS}
+          label={uiT('m0198')}
+          options={unitOptions()}
           value={unit}
           onChange={(value) => { clear(); setUnit(value); }}
         />
-        <FormField label="Нужно" value={required} onChangeText={(value) => { clear(); setRequired(value); }} keyboardType="numeric" />
+        <FormField label={uiT('m0431')} value={required} onChangeText={(value) => { clear(); setRequired(value); }} keyboardType="numeric" />
         <ReserveField value={reserve} onChange={(value) => { clear(); setReserve(value); }} />
       </CalculatorLayout>
       <YarnPickerModal

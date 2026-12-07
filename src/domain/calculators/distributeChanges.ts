@@ -5,6 +5,7 @@
  * differ by at most 1 (Bresenham-style integer distribution).
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { CalculatorResult } from './types';
 import { requirePositiveInt } from './validation';
 
@@ -29,8 +30,8 @@ export type DistributeChangesResult = {
 export function distributeIncreasesDecreases(
   input: DistributeChangesInput
 ): CalculatorResult<DistributeChangesResult> {
-  const current = requirePositiveInt(input.currentStitches, 'Текущие петли');
-  const target = requirePositiveInt(input.targetStitches, 'Нужные петли');
+  const current = requirePositiveInt(input.currentStitches, uiT('m0712'));
+  const target = requirePositiveInt(input.targetStitches, uiT('m0443'));
 
   if (current === target) {
     return {
@@ -38,10 +39,10 @@ export function distributeIncreasesDecreases(
         actionCount: 0,
         isIncrease: false,
         segments: [],
-        instruction: 'Изменения не нужны',
+        instruction: uiT('m0237'),
         warning: null,
       },
-      explanation: ['Текущее и нужное количество совпадают'],
+      explanation: [uiT('m0709')],
     };
   }
 
@@ -52,15 +53,15 @@ export function distributeIncreasesDecreases(
   const impossibleStandardDecrease = !isIncrease && actionCount > Math.floor(current / 2);
   if (actionCount > current || impossibleStandardDecrease) {
     warning =
-      'Нельзя выполнить это изменение обычными одиночными прибавками/убавками в одном ряду. Распределите изменения по нескольким рядам или используйте другой способ.';
+      uiT('m0403');
   }
 
   const segments = warning ? [] : buildSegments(current, actionCount);
-  const verb = isIncrease ? 'Прибавить' : 'Убавить';
+  const verb = isIncrease ? uiT('m0542') : uiT('m0721');
   const instruction = formatInstruction(verb, actionCount, segments);
 
   const explanation: string[] = [
-    `${current} → ${target}: ${isIncrease ? '+' : '−'}${actionCount} петель`,
+    uiT('m0022', { p0: current, p1: target, p2: isIncrease ? '+' : '−', p3: actionCount }),
     instruction,
   ];
   if (warning) explanation.push(warning);
@@ -105,36 +106,36 @@ function formatInstruction(
   actionCount: number,
   segments: DistributionSegment[]
 ): string {
-  if (actionCount === 0) return 'Изменения не нужны';
+  if (actionCount === 0) return uiT('m0237');
   if (segments.length === 0) {
-    return `${verb} ${actionCount} петель примерно равномерно по ряду`;
+    return uiT('m0056', { p0: verb, p1: actionCount });
   }
 
   if (actionCount === 1) {
-    return `${verb} 1 петлю примерно в центре ряда`;
+    return uiT('m0058', { p0: verb });
   }
 
-  const parts = segments.map((s) => `${s.count} ${intervalWord(s.count)} по ${s.interval} ${petleyWord(s.interval)}`);
-  const meaning = verb === 'Убавить'
-    ? 'каждый участок заканчивается провязыванием 2 петель вместе'
-    : 'после каждого участка выполнить 1 прибавку';
-  return `${verb} ${actionCount} петель равномерно: ${parts.join(' и ')}; ${meaning}`;
+  const parts = segments.map((s) => uiT('m0052', { p0: s.count, p1: intervalWord(s.count), p2: s.interval, p3: petleyWord(s.interval) }));
+  const meaning = verb === uiT('m0721')
+    ? uiT('m0259')
+    : uiT('m0535');
+  return uiT('m0057', { p0: verb, p1: actionCount, p2: parts.join(uiT('join.and')), p3: meaning });
 }
 
 function intervalWord(count: number): string {
-  return count === 1 ? 'участок' : count >= 2 && count <= 4 ? 'участка' : 'участков';
+  return count === 1 ? uiT('m0764') : count >= 2 && count <= 4 ? uiT('m0762') : uiT('m0763');
 }
 
 function petleyWord(n: number): string {
   const mod10 = n % 10;
   const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'петлю';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'петли';
-  return 'петель';
+  if (mod10 === 1 && mod100 !== 11) return uiT('m0505');
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return uiT('m0500');
+  return uiT('m0497');
 }
 
 /** Validates target >= 1 for stitch counts. */
 export function validateStitchTargets(current: number, target: number): void {
-  requirePositiveInt(current, 'Текущие петли');
-  requirePositiveInt(target, 'Нужные петли');
+  requirePositiveInt(current, uiT('m0712'));
+  requirePositiveInt(target, uiT('m0443'));
 }

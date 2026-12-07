@@ -2,6 +2,8 @@
  * Yarn detail screen — stock, usage, and actions.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
@@ -25,6 +27,7 @@ import { formatSkeinQuantity } from '@/utils/yarnQuantity';
 type UsageRow = ProjectYarn & { project: KnittingProject | null };
 
 export default function YarnDetailScreen() {
+  useOptionalI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { yarnRepository, projectYarnRepository, projectRepository } =
     useDatabase();
@@ -57,12 +60,12 @@ export default function YarnDetailScreen() {
   const handleDelete = () => {
     if (!yarn || !yarnRepository) return;
     Alert.alert(
-      'Удалить пряжу?',
-      'Запись будет удалена из склада безвозвратно.',
+      uiT('m0736'),
+      uiT('m0229'),
       [
-        { text: 'Отмена', style: 'cancel' },
+        { text: uiT('m0477'), style: 'cancel' },
         {
-          text: 'Удалить',
+          text: uiT('m0728'),
           style: 'destructive',
           onPress: () => {
             try {
@@ -70,8 +73,8 @@ export default function YarnDetailScreen() {
               router.back();
             } catch (err) {
               const message =
-                err instanceof Error ? err.message : 'Не удалось удалить';
-              Alert.alert('Ошибка', message);
+                err instanceof Error ? err.message : uiT('m0379');
+              Alert.alert(uiT('m0484'), message);
             }
           },
         },
@@ -82,7 +85,7 @@ export default function YarnDetailScreen() {
   if (!yarn) {
     return (
       <Screen banner="yarn">
-        <Text style={styles.loading}>Загрузка…</Text>
+        <Text style={styles.loading}>{uiT('m0211')}</Text>
       </Screen>
     );
   }
@@ -96,7 +99,7 @@ export default function YarnDetailScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>{formatYarnTitle(yarn)}</Text>
         <Pressable
-          accessibilityLabel="Редактировать"
+          accessibilityLabel={uiT('m0602')}
           onPress={() => router.push(`/yarn/form?id=${yarn.id}`)}
           hitSlop={12}
         >
@@ -105,9 +108,9 @@ export default function YarnDetailScreen() {
       </View>
 
       <Card style={styles.section}>
-        <Text style={styles.sectionTitle}>Пряжа</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0569')}</Text>
         {yarn.brand ? (
-          <Text style={styles.row}>Бренд: {yarn.brand}</Text>
+          <Text style={styles.row}>{uiT('yarn.brand', { p0: yarn.brand })}</Text>
         ) : null}
         {colorLine ? (
           <Text style={styles.rowHighlight}>{colorLine}</Text>
@@ -118,20 +121,20 @@ export default function YarnDetailScreen() {
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.sectionTitle}>Моток</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0322')}</Text>
         {yarn.weightPerSkeinG != null ? (
-          <Text style={styles.row}>{yarn.weightPerSkeinG} г</Text>
+          <Text style={styles.row}>{uiT('m0029', { p0: yarn.weightPerSkeinG })}</Text>
         ) : null}
         {yarn.lengthPerSkeinM != null ? (
-          <Text style={styles.row}>{yarn.lengthPerSkeinM} м</Text>
+          <Text style={styles.row}>{uiT('m0030', { p0: yarn.lengthPerSkeinM })}</Text>
         ) : null}
         {yarn.weightPerSkeinG == null && yarn.lengthPerSkeinM == null ? (
-          <Text style={styles.muted}>Не указано</Text>
+          <Text style={styles.muted}>{uiT('m0380')}</Text>
         ) : null}
       </Card>
 
       <Card style={styles.section}>
-        <Text style={styles.sectionTitle}>В наличии</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0087')}</Text>
         <Text style={styles.quantityBig}>
           {formatYarnQuantitySummary(yarn)}
         </Text>
@@ -139,7 +142,7 @@ export default function YarnDetailScreen() {
 
       {usage.length > 0 ? (
         <Card style={styles.section}>
-          <Text style={styles.sectionTitle}>Использование</Text>
+          <Text style={styles.sectionTitle}>{uiT('m0245')}</Text>
           {usage.map((row) => (
             <Pressable
               key={row.id}
@@ -147,10 +150,10 @@ export default function YarnDetailScreen() {
               style={styles.usageRow}
             >
               <Text style={styles.row}>
-                {row.project?.name ?? 'Проект'}
+                {row.project?.name ?? uiT('m0556')}
               </Text>
               <Text style={styles.usageMeta}>
-                Использовано:{' '}
+                {uiT('yarn.used', { p0: '' })}{' '}
                 {formatSkeinQuantity(row.usedQuantityMilliskeins)}
               </Text>
             </Pressable>
@@ -160,28 +163,28 @@ export default function YarnDetailScreen() {
 
       {priceLine || inventoryValue ? (
         <Card style={styles.section}>
-          <Text style={styles.sectionTitle}>Стоимость</Text>
+          <Text style={styles.sectionTitle}>{uiT('m0688')}</Text>
           {priceLine ? <Text style={styles.row}>{priceLine}</Text> : null}
           {inventoryValue ? (
-            <Text style={styles.row}>На складе: {inventoryValue}</Text>
+            <Text style={styles.row}>{uiT('yarn.stock', { p0: inventoryValue })}</Text>
           ) : null}
         </Card>
       ) : null}
 
       {yarn.notes ? (
         <Card style={styles.section}>
-          <Text style={styles.sectionTitle}>Заметка</Text>
+          <Text style={styles.sectionTitle}>{uiT('m0216')}</Text>
           <Text style={styles.row}>{yarn.notes}</Text>
         </Card>
       ) : null}
 
       <View style={styles.actions}>
         <Button
-          title="Редактировать"
+          title={uiT('m0602')}
           variant="secondary"
           onPress={() => router.push(`/yarn/form?id=${yarn.id}`)}
         />
-        <Button title="Удалить" variant="danger" onPress={handleDelete} />
+        <Button title={uiT('m0728')} variant="danger" onPress={handleDelete} />
       </View>
     </Screen>
   );

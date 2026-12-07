@@ -2,6 +2,8 @@
  * Shared layout for calculator screens — inputs, result, explanation.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, type ReactNode } from 'react';
 import {
@@ -40,6 +42,7 @@ export function CalculatorLayout({
   onClear,
   error,
 }: Props) {
+  useOptionalI18n();
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -64,22 +67,22 @@ export function CalculatorLayout({
           <Card style={styles.inputCard}>{children}</Card>
 
           <View style={styles.actions}>
-            <Button title="Рассчитать" onPress={onCalculate} />
-            <Button title="Очистить" variant="ghost" onPress={onClear} />
+            <Button title={uiT('m0596')} onPress={onCalculate} />
+            <Button title={uiT('m0483')} variant="ghost" onPress={onClear} />
           </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           {result ? (
             <Card style={styles.resultCard}>
-              <Text style={styles.resultLabel}>Результат</Text>
+              <Text style={styles.resultLabel}>{uiT('m0613')}</Text>
               {result}
             </Card>
           ) : null}
 
           {explanation && explanation.length > 0 ? (
             <Card style={styles.explainCard}>
-              <Text style={styles.explainTitle}>Как рассчитано</Text>
+              <Text style={styles.explainTitle}>{uiT('m0263')}</Text>
               {explanation.map((line) => (
                 <Text key={line} style={styles.explainLine}>
                   {line}

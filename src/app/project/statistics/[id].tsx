@@ -2,6 +2,8 @@
  * Project statistics — knitting time, sessions, row progress, yarn usage, chart.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -30,6 +32,7 @@ function StatRow({ label, value }: { label: string; value: string }) {
 }
 
 export default function ProjectStatisticsScreen() {
+  useOptionalI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { statistics, reload } = useProjectStatistics(id);
 
@@ -46,8 +49,8 @@ export default function ProjectStatisticsScreen() {
     return (
       <Screen scroll banner="projects">
         <EmptyState
-          title="Статистика появится после первых занятий вязанием"
-          description="Начните вязать или добавьте заметку — здесь появятся время, ряды и прогресс."
+          title={uiT('m0685')}
+          description={uiT('m0357')}
         />
       </Screen>
     );
@@ -62,34 +65,34 @@ export default function ProjectStatisticsScreen() {
   return (
     <Screen scroll banner="projects">
       <Card style={styles.card}>
-        <StatRow label="Всего времени" value={totalLabel} />
+        <StatRow label={uiT('m0124')} value={totalLabel} />
         {statistics.activeSessionElapsedSeconds != null ? (
           <StatRow
-            label="Сейчас вяжете"
+            label={uiT('m0643')}
             value={formatSessionDurationLabel(
               statistics.activeSessionElapsedSeconds
             )}
           />
         ) : null}
         <StatRow
-          label="Занятий"
+          label={uiT('m0223')}
           value={String(statistics.completedSessionCount)}
         />
-        <StatRow label="Среднее занятие" value={averageLabel} />
+        <StatRow label={uiT('m0682')} value={averageLabel} />
         {statistics.currentPrimaryRow != null ? (
           <StatRow
-            label="Текущий ряд"
+            label={uiT('m0714')}
             value={String(statistics.currentPrimaryRow)}
           />
         ) : null}
         {statistics.maxRowReached != null ? (
           <StatRow
-            label="Максимально достигнуто"
+            label={uiT('m0291')}
             value={String(statistics.maxRowReached)}
           />
         ) : null}
         <StatRow
-          label="Возраст проекта"
+          label={uiT('m0110')}
           value={formatProjectAgeDays(statistics.projectAgeDays)}
         />
       </Card>
@@ -98,7 +101,7 @@ export default function ProjectStatisticsScreen() {
 
       {statistics.yarns.length > 0 ? (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Пряжа</Text>
+          <Text style={styles.sectionTitle}>{uiT('m0569')}</Text>
           {statistics.yarns.map((yarn) => {
             const used = formatSkeinQuantity(yarn.usedMilliskeins);
             const planned =
@@ -106,8 +109,8 @@ export default function ProjectStatisticsScreen() {
                 ? formatSkeinQuantity(yarn.plannedMilliskeins)
                 : null;
             const detail = planned
-              ? `Использовано ${used} из плановых ${planned}`
-              : `Использовано ${used}`;
+              ? uiT('m0247', { p0: used, p1: planned })
+              : uiT('m0246', { p0: used });
 
             return (
               <Card key={yarn.yarnId} style={styles.yarnCard}>

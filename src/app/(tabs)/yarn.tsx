@@ -2,6 +2,8 @@
  * Пряжа — personal yarn inventory list.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
@@ -21,12 +23,15 @@ import { useYarnInventory } from '@/hooks/useYarnInventory';
 import type { YarnSortMode } from '@/repositories/YarnRepository';
 import { colors, radii, spacing, typography } from '@/theme/tokens';
 
-const SORT_OPTIONS: { value: YarnSortMode; label: string }[] = [
-  { value: 'name', label: 'По названию' },
-  { value: 'updated', label: 'Недавно изменённые' },
-];
+function sortOptions(): { value: YarnSortMode; label: string }[] {
+  return [
+    { value: 'name', label: uiT('m0513') },
+    { value: 'updated', label: uiT('m0387') },
+  ];
+}
 
 export default function YarnScreen() {
+  useOptionalI18n();
   const { items, loading, query, setQuery, sort, setSort } = useYarnInventory();
 
   if (!loading && items.length === 0 && query.trim() === '') {
@@ -36,12 +41,12 @@ export default function YarnScreen() {
           icon={
             <Ionicons name="ellipse-outline" size={48} color={colors.primaryMuted} />
           }
-          title="Пряжи пока нет"
-          description="Добавьте мотки, чтобы видеть остатки и использовать их в проектах."
+          title={uiT('m0577')}
+          description={uiT('m0184')}
         />
         <View style={styles.cta}>
           <Button
-            title="Добавить пряжу"
+            title={uiT('m0178')}
             onPress={() => router.push('/yarn/form')}
           />
         </View>
@@ -51,19 +56,19 @@ export default function YarnScreen() {
 
   return (
     <Screen scroll banner="yarn">
-      <Text style={styles.title}>Пряжа</Text>
+      <Text style={styles.title}>{uiT('m0569')}</Text>
 
       <TextInput
         style={styles.search}
-        placeholder="Поиск по названию, цвету, партии…"
+        placeholder={uiT('m0527')}
         placeholderTextColor={colors.textMuted}
         value={query}
         onChangeText={setQuery}
-        accessibilityLabel="Поиск пряжи"
+        accessibilityLabel={uiT('m0528')}
       />
 
       <View style={styles.sortRow}>
-        {SORT_OPTIONS.map((opt) => {
+        {sortOptions().map((opt) => {
           const selected = sort === opt.value;
           return (
             <Pressable
@@ -82,9 +87,9 @@ export default function YarnScreen() {
       </View>
 
       {loading ? (
-        <Text style={styles.loading}>Загрузка…</Text>
+        <Text style={styles.loading}>{uiT('m0211')}</Text>
       ) : items.length === 0 ? (
-        <Text style={styles.emptySearch}>Ничего не найдено</Text>
+        <Text style={styles.emptySearch}>{uiT('m0414')}</Text>
       ) : (
         <View style={styles.list}>
           {items.map((yarn) => (
@@ -99,7 +104,7 @@ export default function YarnScreen() {
 
       <View style={styles.fabArea}>
         <Button
-          title="Добавить пряжу"
+          title={uiT('m0178')}
           onPress={() => router.push('/yarn/form')}
         />
       </View>

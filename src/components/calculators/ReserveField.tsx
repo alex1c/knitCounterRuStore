@@ -2,6 +2,7 @@
  * Reserve percentage presets for yarn calculators.
  */
 
+import { uiT } from '@/i18n/runtime';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -19,7 +20,7 @@ export function ReserveField({ value, onChange }: Props) {
   return (
     <View style={styles.wrap}>
       <FormField
-        label="Запас, %"
+        label={uiT('m0226')}
         value={value}
         onChangeText={onChange}
         keyboardType="numeric"

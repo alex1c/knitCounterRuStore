@@ -5,6 +5,7 @@
  * an allowed root (manifest/data at root, or files/...).
  */
 
+import { uiT } from '@/i18n/runtime';
 /** Normalizes separators and rejects empty / absolute / traversal paths. */
 export function sanitizeZipEntryPath(rawPath: string): string | null {
   if (typeof rawPath !== 'string' || rawPath.trim().length === 0) {
@@ -87,7 +88,7 @@ export function assertSafeZipEntries(paths: string[]): void {
   for (const raw of paths) {
     const safe = sanitizeZipEntryPath(raw);
     if (!safe || !isAllowedBackupEntryPath(safe)) {
-      throw new Error(`Небезопасный путь в архиве: ${raw}`);
+      throw new Error(uiT('m0385', { p0: raw }));
     }
   }
 }

@@ -5,6 +5,7 @@
  * Linked/derived counters are excluded by the caller.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { CounterEventType } from '@/domain/codes';
 
 export type CounterEventSlice = {
@@ -35,12 +36,12 @@ export function formatRowCount(n: number): string {
   const mod10 = abs % 10;
   const mod100 = abs % 100;
   if (mod10 === 1 && mod100 !== 11) {
-    return `${n} ряд`;
+    return uiT('m0044', { p0: n });
   }
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
-    return `${n} ряда`;
+    return uiT('m0045', { p0: n });
   }
-  return `${n} рядов`;
+  return uiT('m0046', { p0: n });
 }
 
 /** Whether a day group contains a non-undo manual set (|delta| > 1 or set without inc/dec). */
@@ -110,15 +111,15 @@ export function summarizeCounterEventsByDay(
 /** User-facing primary line for a counter day summary. */
 export function formatCounterSummaryText(summary: CounterDaySummary): string {
   if (summary.hasManualSet) {
-    return `Счётчик «${summary.counterName}» изменён: ${summary.startValue} → ${summary.endValue}`;
+    return uiT('m0696', { p0: summary.counterName, p1: summary.startValue, p2: summary.endValue });
   }
   if (summary.netChange > 0 && summary.isPrimary) {
-    return `Провязано ${formatRowCount(summary.netChange)}`;
+    return uiT('m0554', { p0: formatRowCount(summary.netChange) });
   }
   if (summary.netChange !== 0) {
-    return `Счётчик «${summary.counterName}»: ${summary.startValue} → ${summary.endValue}`;
+    return uiT('m0698', { p0: summary.counterName, p1: summary.startValue, p2: summary.endValue });
   }
-  return `Счётчик «${summary.counterName}»: ${summary.endValue}`;
+  return uiT('m0697', { p0: summary.counterName, p1: summary.endValue });
 }
 
 /** Net row change for a primary counter within a time window (session bounds). */

@@ -2,6 +2,8 @@
  * Create / edit yarn form.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
@@ -28,6 +30,7 @@ import {
 } from '@/utils/yarnQuantity';
 
 export default function YarnFormScreen() {
+  useOptionalI18n();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const isEdit = Boolean(id);
   const { yarnRepository } = useDatabase();
@@ -82,10 +85,10 @@ export default function YarnFormScreen() {
         price.trim() === '' ? null : parsePriceToMinor(price);
 
       if (weightParsed != null && (!Number.isInteger(weightParsed) || weightParsed <= 0)) {
-        throw new Error('Вес мотка должен быть положительным целым числом');
+        throw new Error(uiT('m0103'));
       }
       if (lengthParsed != null && (!Number.isInteger(lengthParsed) || lengthParsed <= 0)) {
-        throw new Error('Метраж мотка должен быть положительным целым числом');
+        throw new Error(uiT('m0298'));
       }
 
       setSaving(true);
@@ -114,8 +117,8 @@ export default function YarnFormScreen() {
       router.back();
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Не удалось сохранить';
-      Alert.alert('Ошибка', message);
+        err instanceof Error ? err.message : uiT('m0376');
+      Alert.alert(uiT('m0484'), message);
     } finally {
       setSaving(false);
     }
@@ -132,61 +135,61 @@ export default function YarnFormScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <Text style={styles.title}>
-            {isEdit ? 'Редактировать пряжу' : 'Новая пряжа'}
+            {isEdit ? uiT('m0606') : uiT('m0416')}
           </Text>
 
           <FormField
-            label="Название"
+            label={uiT('m0342')}
             required
             value={name}
             onChangeText={setName}
             placeholder="Lanagold, Jeans…"
           />
           <FormField
-            label="Бренд"
+            label={uiT('m0077')}
             value={brand}
             onChangeText={setBrand}
             placeholder="Alize, YarnArt…"
           />
           <FormField
-            label="Цвет"
+            label={uiT('m0781')}
             value={colorName}
             onChangeText={setColorName}
-            placeholder="Название цвета"
+            placeholder={uiT('m0346')}
           />
           <FormField
-            label="Номер цвета"
+            label={uiT('m0423')}
             value={colorCode}
             onChangeText={setColorCode}
             placeholder="62"
             keyboardType="numeric"
           />
           <FormField
-            label="Партия / dye lot"
+            label={uiT('m0488')}
             value={dyeLot}
             onChangeText={setDyeLot}
             placeholder="1814"
           />
           <FormField
-            label="Состав"
+            label={uiT('m0672')}
             value={composition}
             onChangeText={setComposition}
-            placeholder="49% шерсть, 51% акрил"
+            placeholder={uiT('m0068')}
           />
           <FormField
-            label="Вес мотка, г"
+            label={uiT('m0104')}
             value={weightG}
             onChangeText={setWeightG}
             keyboardType="numeric"
           />
           <FormField
-            label="Метраж мотка, м"
+            label={uiT('m0299')}
             value={lengthM}
             onChangeText={setLengthM}
             keyboardType="numeric"
           />
           <FormField
-            label="Количество, мотков"
+            label={uiT('m0279')}
             required
             value={quantity}
             onChangeText={setQuantity}
@@ -194,14 +197,14 @@ export default function YarnFormScreen() {
             placeholder="1,5"
           />
           <FormField
-            label="Цена за моток, ₽"
+            label={uiT('m0788')}
             value={price}
             onChangeText={setPrice}
             keyboardType="numeric"
             placeholder="350"
           />
           <FormField
-            label="Заметка"
+            label={uiT('m0216')}
             value={notes}
             onChangeText={setNotes}
             multiline
@@ -209,8 +212,8 @@ export default function YarnFormScreen() {
           />
 
           <View style={styles.actions}>
-            <Button title="Сохранить" onPress={handleSave} disabled={saving} />
-            <Button title="Отмена" variant="ghost" onPress={() => router.back()} />
+            <Button title={uiT('m0675')} onPress={handleSave} disabled={saving} />
+            <Button title={uiT('m0477')} variant="ghost" onPress={() => router.back()} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

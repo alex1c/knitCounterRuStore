@@ -2,6 +2,8 @@
  * Calculator — finished size from stitches/rows.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -20,6 +22,7 @@ import {
 import { Analytics } from '@/services/AnalyticsService';
 
 export default function FinishedSizeCalculator() {
+  useOptionalI18n();
   const [stitches, setStitches] = useState('96');
   const [rows, setRows] = useState('');
   const [gaugeStitches, setGaugeStitches] = useState('20');
@@ -38,16 +41,16 @@ export default function FinishedSizeCalculator() {
 
   return (
     <CalculatorLayout
-      title="Размер по петлям"
-      description="Какой получится размер при заданном количестве петель и рядов."
+      title={uiT('m0587')}
+      description={uiT('m0264')}
       onCalculate={() =>
         run(() =>
           calculateFinishedSize({
-            stitchCount: parseRequiredNumber(stitches, 'петли'),
+            stitchCount: parseRequiredNumber(stitches, uiT('m0500')),
             rowCount: parseOptionalNumber(rows),
-            gaugeStitches: parseRequiredNumber(gaugeStitches, 'петли в образце'),
+            gaugeStitches: parseRequiredNumber(gaugeStitches, uiT('m0502')),
             gaugeRows: parseOptionalNumber(gaugeRows),
-            gaugeWidthCm: parseRequiredNumber(gaugeWidth, 'ширину образца'),
+            gaugeWidthCm: parseRequiredNumber(gaugeWidth, uiT('m0812')),
             gaugeHeightCm: parseOptionalNumber(gaugeHeight),
           })
         )
@@ -68,18 +71,18 @@ export default function FinishedSizeCalculator() {
           <>
             <CalculatorPrimaryResult text={formatCm(result.widthCm)} />
             {result.heightCm != null ? (
-              <Text>Высота: {formatCm(result.heightCm)}</Text>
+              <Text>{uiT('project.height', { p0: formatCm(result.heightCm) })}</Text>
             ) : null}
           </>
         ) : null
       }
     >
-      <FormField label="Петель" value={stitches} onChangeText={setStitches} keyboardType="numeric" />
-      <FormField label="Рядов (необязательно)" value={rows} onChangeText={setRows} keyboardType="numeric" />
-      <FormField label="Петель в образце" value={gaugeStitches} onChangeText={setGaugeStitches} keyboardType="numeric" />
-      <FormField label="Рядов в образце" value={gaugeRows} onChangeText={setGaugeRows} keyboardType="numeric" />
-      <FormField label="Ширина образца, см" value={gaugeWidth} onChangeText={setGaugeWidth} keyboardType="numeric" />
-      <FormField label="Высота образца, см" value={gaugeHeight} onChangeText={setGaugeHeight} keyboardType="numeric" />
+      <FormField label={uiT('m0498')} value={stitches} onChangeText={setStitches} keyboardType="numeric" />
+      <FormField label={uiT('m0619')} value={rows} onChangeText={setRows} keyboardType="numeric" />
+      <FormField label={uiT('m0499')} value={gaugeStitches} onChangeText={setGaugeStitches} keyboardType="numeric" />
+      <FormField label={uiT('m0620')} value={gaugeRows} onChangeText={setGaugeRows} keyboardType="numeric" />
+      <FormField label={uiT('m0810')} value={gaugeWidth} onChangeText={setGaugeWidth} keyboardType="numeric" />
+      <FormField label={uiT('m0141')} value={gaugeHeight} onChangeText={setGaugeHeight} keyboardType="numeric" />
     </CalculatorLayout>
   );
 }

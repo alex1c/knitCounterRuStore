@@ -2,6 +2,7 @@
  * Yarn display helpers for list cards and detail screens.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { Yarn } from '@/domain/types';
 import {
   calcTotalLengthM,
@@ -24,10 +25,10 @@ export function formatYarnColorLine(yarn: Yarn): string | null {
   if (yarn.colorName?.trim()) {
     parts.push(yarn.colorName.trim());
   } else if (yarn.colorCode?.trim()) {
-    parts.push(`Цвет ${yarn.colorCode.trim()}`);
+    parts.push(uiT('m0782', { p0: yarn.colorCode.trim() }));
   }
   if (yarn.dyeLot?.trim()) {
-    parts.push(`партия ${yarn.dyeLot.trim()}`);
+    parts.push(uiT('m0489', { p0: yarn.dyeLot.trim() }));
   }
   return parts.length > 0 ? parts.join(' · ') : null;
 }
@@ -41,7 +42,7 @@ export function formatYarnQuantitySummary(yarn: Yarn): string {
     yarn.weightPerSkeinG
   );
   if (weight != null) {
-    parts.push(`${weight} г`);
+    parts.push(uiT('m0059', { p0: weight }));
   }
 
   const length = calcTotalLengthM(
@@ -49,7 +50,7 @@ export function formatYarnQuantitySummary(yarn: Yarn): string {
     yarn.lengthPerSkeinM
   );
   if (length != null) {
-    parts.push(`~${length} м`);
+    parts.push(uiT('m0021', { p0: length }));
   }
 
   return parts.join(' · ');
@@ -58,7 +59,7 @@ export function formatYarnQuantitySummary(yarn: Yarn): string {
 /** Price line for detail view. */
 export function formatYarnPriceLine(yarn: Yarn): string | null {
   if (yarn.purchasePriceMinor == null) return null;
-  return `${formatMoneyMinor(yarn.purchasePriceMinor, yarn.currency)} / моток`;
+  return uiT('m0028', { p0: formatMoneyMinor(yarn.purchasePriceMinor, yarn.currency) });
 }
 
 /** Inventory value if price is known. */

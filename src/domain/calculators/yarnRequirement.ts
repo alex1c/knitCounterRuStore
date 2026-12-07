@@ -2,6 +2,8 @@
  * Yarn requirement — grams or meters modes with reserve and ceil skein purchase.
  */
 
+import { formatNumber } from '@/i18n/format';
+import { uiT } from '@/i18n/runtime';
 import {
   applyReservePercent,
   ceilSkeins,
@@ -42,11 +44,11 @@ export type YarnRequirementResult = {
 export function calculateYarnRequirement(
   input: YarnRequirementInput
 ): CalculatorResult<YarnRequirementResult> {
-  const reserve = requireNonNegative(input.reservePercent ?? 10, 'Запас');
+  const reserve = requireNonNegative(input.reservePercent ?? 10, uiT('m0225'));
 
   if (input.mode === 'grams') {
-    const required = requireNonNegative(input.requiredGrams, 'Нужный вес');
-    const weight = requirePositive(input.weightPerSkeinG, 'Вес мотка');
+    const required = requireNonNegative(input.requiredGrams, uiT('m0444'));
+    const weight = requirePositive(input.weightPerSkeinG, uiT('m0102'));
     const withReserve = requireFiniteResult(applyReservePercent(required, reserve));
     const skeins = ceilSkeins(withReserve / weight);
     const withReserveMeters =
@@ -56,13 +58,13 @@ export function calculateYarnRequirement(
 
     const explanation = [
       `${formatGrams(required)} × ${1 + reserve / 100} = ${formatGrams(withReserve)}`,
-      `${formatGrams(withReserve)} / ${formatGrams(weight)} = ${(withReserve / weight).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}`,
-      `Покупаем целыми мотками → ${formatSkeinPurchase(skeins)}`,
+      `${formatGrams(withReserve)} / ${formatGrams(weight)} = ${formatNumber(withReserve / weight, 2)}`,
+      uiT('m0532', { p0: formatSkeinPurchase(skeins) }),
     ];
 
     const costMinor = calculateCostMinor(skeins, input.pricePerSkeinMinor);
     if (costMinor != null) {
-      explanation.push(`Стоимость: ${(costMinor / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2 })} ₽`);
+      explanation.push(uiT('m0690', { p0: formatNumber(costMinor / 100, 2) }));
     }
 
     return {
@@ -76,15 +78,15 @@ export function calculateYarnRequirement(
     };
   }
 
-  const requiredM = requireNonNegative(input.requiredMeters, 'Нужная длина');
-  const metersPerSkein = requirePositive(input.metersPerSkein, 'Метраж мотка');
+  const requiredM = requireNonNegative(input.requiredMeters, uiT('m0428'));
+  const metersPerSkein = requirePositive(input.metersPerSkein, uiT('m0297'));
   const withReserveM = requireFiniteResult(applyReservePercent(requiredM, reserve));
   const skeins = ceilSkeins(withReserveM / metersPerSkein);
 
   const explanation = [
     `${formatMeters(requiredM)} × ${1 + reserve / 100} = ${formatMeters(withReserveM)}`,
-    `${formatMeters(withReserveM)} / ${formatMeters(metersPerSkein)} = ${(withReserveM / metersPerSkein).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}`,
-    `Покупаем целыми мотками → ${formatSkeinPurchase(skeins)}`,
+    `${formatMeters(withReserveM)} / ${formatMeters(metersPerSkein)} = ${formatNumber(withReserveM / metersPerSkein, 2)}`,
+    uiT('m0532', { p0: formatSkeinPurchase(skeins) }),
   ];
 
   const costMinor = calculateCostMinor(skeins, input.pricePerSkeinMinor);
@@ -103,9 +105,9 @@ export function calculateYarnRequirement(
 function calculateCostMinor(skeins: number, priceMinor: number | undefined): number | null {
   if (priceMinor == null) return null;
   if (!Number.isSafeInteger(priceMinor) || priceMinor < 0) {
-    throw new Error('Цена должна быть неотрицательным целым количеством копеек');
+    throw new Error(uiT('m0786'));
   }
   const total = skeins * priceMinor;
-  if (!Number.isSafeInteger(total)) throw new Error('Стоимость слишком велика');
+  if (!Number.isSafeInteger(total)) throw new Error(uiT('m0689'));
   return total;
 }

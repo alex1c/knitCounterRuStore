@@ -5,6 +5,7 @@
  * (or pass already-rewritten document rows).
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { SqlDatabase } from '@/db/types';
 import { isMonetizationSettingsKey } from '@/monetization/MonetizationSettings';
 import { BACKUP_TABLE_ORDER, type BackupTableName } from './constants';
@@ -27,7 +28,7 @@ const DELETE_ORDER: BackupTableName[] = [
 
 function quoteIdent(name: string): string {
   if (!/^[a-z_][a-z0-9_]*$/i.test(name)) {
-    throw new Error(`Некорректное имя колонки: ${name}`);
+    throw new Error(uiT('m0396', { p0: name }));
   }
   return `"${name}"`;
 }
@@ -71,7 +72,7 @@ export function applyBackupToDatabase(
 
     const fkViolations = db.getAll('PRAGMA foreign_key_check');
     if (fkViolations.length > 0) {
-      throw new Error('Нарушение внешних ключей при восстановлении');
+      throw new Error(uiT('m0349'));
     }
   };
   if (manageTransaction) db.withTransaction(apply);

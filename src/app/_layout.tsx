@@ -2,6 +2,8 @@
  * Root layout — theme, database provider, and stack navigation.
  */
 
+import { I18nProvider, useI18n } from '@/i18n/provider';
+import { uiT } from '@/i18n/runtime';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
@@ -50,15 +52,26 @@ export default function RootLayout() {
     <DatabaseProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <DatabaseGate>
+          <LocalizedStack />
+        </DatabaseGate>
+      </ThemeProvider>
+    </DatabaseProvider>
+  );
+}
+
+/** Re-renders navigation titles when the UI language changes. */
+function LocalizedStack() {
+  useI18n();
+  return (
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen
               name="project/form"
-              options={{ title: 'Проект', presentation: 'modal' }}
+              options={{ title: uiT('m0556'), presentation: 'modal' }}
             />
             <Stack.Screen
               name="project/[id]"
-              options={{ title: 'Проект' }}
+              options={{ title: uiT('m0556') }}
             />
             <Stack.Screen
               name="project/knit/[id]"
@@ -70,31 +83,31 @@ export default function RootLayout() {
             />
             <Stack.Screen
               name="project/diary/[id]"
-              options={{ title: 'Дневник проекта' }}
+              options={{ title: uiT('m0174') }}
             />
             <Stack.Screen
               name="project/statistics/[id]"
-              options={{ title: 'Статистика' }}
+              options={{ title: uiT('m0684') }}
             />
             <Stack.Screen
               name="project/rules/form"
-              options={{ title: 'Действия по рядам', presentation: 'modal' }}
+              options={{ title: uiT('m0161'), presentation: 'modal' }}
             />
             <Stack.Screen
               name="yarn/form"
-              options={{ title: 'Пряжа', presentation: 'modal' }}
+              options={{ title: uiT('m0569'), presentation: 'modal' }}
             />
             <Stack.Screen
               name="yarn/[id]"
-              options={{ title: 'Пряжа' }}
+              options={{ title: uiT('m0569') }}
             />
             <Stack.Screen
               name="backup"
-              options={{ title: 'Резервная копия' }}
+              options={{ title: uiT('m0608') }}
             />
             <Stack.Screen
               name="privacy"
-              options={{ title: 'Конфиденциальность' }}
+              options={{ title: uiT('m0282') }}
             />
             <Stack.Screen
               name="guide"
@@ -105,15 +118,12 @@ export default function RootLayout() {
               options={{ headerShown: false }}
             />
           </Stack>
-        </DatabaseGate>
-      </ThemeProvider>
-    </DatabaseProvider>
   );
 }
 
 /** Shows loading or error state while the database initializes. */
 function DatabaseGate({ children }: { children: React.ReactNode }) {
-  const { ready, error, settingsRepository, knittingSessionRepository } = useDatabase();
+  const { ready, error, settingsRepository, knittingSessionRepository, dataEpoch } = useDatabase();
 
   // Bind local settings before the first screen render so skip/resume flags
   // and the first-counter banner gate read persisted values immediately.
@@ -128,27 +138,28 @@ function DatabaseGate({ children }: { children: React.ReactNode }) {
     void bootstrapMonetization(settingsRepository, knittingSessionRepository);
   }, [ready, settingsRepository, knittingSessionRepository]);
 
+  let body: React.ReactNode = children;
   if (error) {
-    return (
+    body = (
       <View style={styles.gate}>
-        <Text style={styles.gateTitle}>Не удалось открыть базу данных</Text>
-        <Text style={styles.gateMessage}>
-          Перезапустите приложение. Если проблема повторится, обратитесь в поддержку.
-        </Text>
+        <Text style={styles.gateTitle}>{uiT('m0368')}</Text>
+        <Text style={styles.gateMessage}>{uiT('m0493')}</Text>
       </View>
     );
-  }
-
-  if (!ready) {
-    return (
+  } else if (!ready) {
+    body = (
       <View style={styles.gate}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.gateMessage}>Загрузка…</Text>
+        <Text style={styles.gateMessage}>{uiT('m0211')}</Text>
       </View>
     );
   }
 
-  return children;
+  return (
+    <I18nProvider settings={settingsRepository} dataEpoch={dataEpoch}>
+      {body}
+    </I18nProvider>
+  );
 }
 
 const styles = StyleSheet.create({

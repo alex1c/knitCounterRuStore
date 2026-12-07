@@ -2,6 +2,8 @@
  * Rule editor — create/edit row actions.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
@@ -28,22 +30,27 @@ import { isLinkedCounter } from '@/utils/counterDisplay';
 
 type WhenOption = 'exact' | 'every_n' | 'every_n_from' | 'list';
 
-const WHEN_OPTIONS: { value: WhenOption; label: string }[] = [
-  { value: 'exact', label: 'На конкретном ряду' },
-  { value: 'every_n', label: 'Каждые N рядов' },
-  { value: 'every_n_from', label: 'Каждые N рядов начиная с…' },
-  { value: 'list', label: 'На выбранных рядах' },
-];
+function whenOptions(): { value: WhenOption; label: string }[] {
+  return [
+    { value: 'exact', label: uiT('m0329') },
+    { value: 'every_n', label: uiT('m0255') },
+    { value: 'every_n_from', label: uiT('m0257') },
+    { value: 'list', label: uiT('m0327') },
+  ];
+}
 
-const PRESETS = [
-  'Убавить 1 петлю с каждой стороны',
-  'Прибавить 1 петлю',
-  'Сменить цвет',
-  'Начать резинку',
-  'Закрыть 5 петель',
-];
+function rulePresets(): string[] {
+  return [
+    uiT('m0722'),
+    uiT('m0543'),
+    uiT('m0659'),
+    uiT('m0351'),
+    uiT('m0213'),
+  ];
+}
 
 export default function RuleFormScreen() {
+  useOptionalI18n();
   const { projectId, ruleId, counterId } = useLocalSearchParams<{
     projectId: string;
     ruleId?: string;
@@ -95,7 +102,7 @@ export default function RuleFormScreen() {
 
     const trimmedInstruction = instruction.trim();
     if (!trimmedInstruction) {
-      Alert.alert('Ошибка', 'Укажите, что нужно сделать.');
+      Alert.alert(uiT('m0484'), uiT('m0760'));
       return;
     }
 
@@ -139,8 +146,8 @@ export default function RuleFormScreen() {
       }
       router.back();
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Не удалось сохранить';
-      Alert.alert('Ошибка', message);
+      const message = err instanceof Error ? err.message : uiT('m0376');
+      Alert.alert(uiT('m0484'), message);
     } finally {
       setSaving(false);
     }
@@ -154,12 +161,12 @@ export default function RuleFormScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <Text style={styles.title}>
-            {isEdit ? 'Редактировать действие' : 'Новое действие по рядам'}
+            {isEdit ? uiT('m0603') : uiT('m0419')}
           </Text>
 
           {counterOptions.length > 1 ? (
             <OptionPicker
-              label="Счётчик"
+              label={uiT('m0695')}
               options={counterOptions}
               value={selectedCounterId}
               onChange={setSelectedCounterId}
@@ -167,15 +174,15 @@ export default function RuleFormScreen() {
           ) : null}
 
           <OptionPicker
-            label="Когда?"
-            options={WHEN_OPTIONS}
+            label={uiT('m0271')}
+            options={whenOptions()}
             value={whenType}
             onChange={setWhenType}
           />
 
           {whenType === 'exact' ? (
             <FormField
-              label="Номер ряда"
+              label={uiT('m0422')}
               value={exactRow}
               onChangeText={setExactRow}
               keyboardType="numeric"
@@ -184,7 +191,7 @@ export default function RuleFormScreen() {
 
           {whenType === 'every_n' || whenType === 'every_n_from' ? (
             <FormField
-              label="Каждые N рядов"
+              label={uiT('m0255')}
               value={everyN}
               onChangeText={setEveryN}
               keyboardType="numeric"
@@ -193,7 +200,7 @@ export default function RuleFormScreen() {
 
           {whenType === 'every_n_from' ? (
             <FormField
-              label="Начиная с ряда"
+              label={uiT('m0354')}
               value={startRow}
               onChangeText={setStartRow}
               keyboardType="numeric"
@@ -202,16 +209,16 @@ export default function RuleFormScreen() {
 
           {whenType === 'list' ? (
             <FormField
-              label="Ряды (через запятую)"
+              label={uiT('m0623')}
               value={listRows}
               onChangeText={setListRows}
               placeholder="30, 42, 54"
             />
           ) : null}
 
-          <Text style={styles.label}>Что сделать?</Text>
+          <Text style={styles.label}>{uiT('m0805')}</Text>
           <View style={styles.presets}>
-            {PRESETS.map((preset) => (
+            {rulePresets().map((preset) => (
               <Button
                 key={preset}
                 title={preset}
@@ -221,7 +228,7 @@ export default function RuleFormScreen() {
             ))}
           </View>
           <FormField
-            label="Инструкция"
+            label={uiT('m0243')}
             required
             value={instruction}
             onChangeText={setInstruction}
@@ -230,8 +237,8 @@ export default function RuleFormScreen() {
           />
 
           <View style={styles.actions}>
-            <Button title="Сохранить" onPress={handleSave} disabled={saving} />
-            <Button title="Отмена" variant="ghost" onPress={() => router.back()} />
+            <Button title={uiT('m0675')} onPress={handleSave} disabled={saving} />
+            <Button title={uiT('m0477')} variant="ghost" onPress={() => router.back()} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

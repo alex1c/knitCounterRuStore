@@ -2,6 +2,8 @@
  * Calculator — rows for height.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -18,6 +20,7 @@ import {
 import { Analytics } from '@/services/AnalyticsService';
 
 export default function RowsHeightCalculator() {
+  useOptionalI18n();
   const [gaugeRows, setGaugeRows] = useState('28');
   const [gaugeHeight, setGaugeHeight] = useState('10');
   const [desiredHeight, setDesiredHeight] = useState('35');
@@ -34,14 +37,14 @@ export default function RowsHeightCalculator() {
 
   return (
     <CalculatorLayout
-      title="Ряды по высоте"
-      description="Сколько рядов нужно для заданной высоты."
+      title={uiT('m0626')}
+      description={uiT('m0656')}
       onCalculate={() =>
         run(() =>
           calculateRowsForHeight({
-            gaugeRows: parseRequiredNumber(gaugeRows, 'ряды в образце'),
-            gaugeHeightCm: parseRequiredNumber(gaugeHeight, 'высоту образца'),
-            desiredHeightCm: parseRequiredNumber(desiredHeight, 'нужную высоту'),
+            gaugeRows: parseRequiredNumber(gaugeRows, uiT('m0624')),
+            gaugeHeightCm: parseRequiredNumber(gaugeHeight, uiT('m0143')),
+            desiredHeightCm: parseRequiredNumber(desiredHeight, uiT('m0440')),
             rowRepeatSize: parseOptionalNumber(rowRepeat),
           })
         )
@@ -57,14 +60,14 @@ export default function RowsHeightCalculator() {
       explanation={explanation}
       result={
         result ? (
-          <CalculatorPrimaryResult text={`${result.recommendedRows} рядов`} />
+          <CalculatorPrimaryResult text={uiT('m0048', { p0: result.recommendedRows })} />
         ) : null
       }
     >
-      <FormField label="Рядов в образце" value={gaugeRows} onChangeText={setGaugeRows} keyboardType="numeric" />
-      <FormField label="Высота образца, см" value={gaugeHeight} onChangeText={setGaugeHeight} keyboardType="numeric" />
-      <FormField label="Нужная высота, см" value={desiredHeight} onChangeText={setDesiredHeight} keyboardType="numeric" />
-      <FormField label="Раппорт по высоте (необязательно)" value={rowRepeat} onChangeText={setRowRepeat} keyboardType="numeric" />
+      <FormField label={uiT('m0620')} value={gaugeRows} onChangeText={setGaugeRows} keyboardType="numeric" />
+      <FormField label={uiT('m0141')} value={gaugeHeight} onChangeText={setGaugeHeight} keyboardType="numeric" />
+      <FormField label={uiT('m0427')} value={desiredHeight} onChangeText={setDesiredHeight} keyboardType="numeric" />
+      <FormField label={uiT('m0591')} value={rowRepeat} onChangeText={setRowRepeat} keyboardType="numeric" />
     </CalculatorLayout>
   );
 }

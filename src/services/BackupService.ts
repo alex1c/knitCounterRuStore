@@ -13,6 +13,7 @@
  * Active sessions are closed at backup created_at during export (snapshot).
  */
 
+import { uiT } from '@/i18n/runtime';
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
@@ -61,7 +62,7 @@ async function loadSharing(): Promise<typeof import('expo-sharing')> {
     return await import('expo-sharing');
   } catch {
     throw new Error(
-      'Обмен файлами недоступен. Пересоберите приложение с модулем expo-sharing.'
+      uiT('m0446')
     );
   }
 }
@@ -174,11 +175,11 @@ export class BackupService {
     const Sharing = await loadSharing();
     const available = await Sharing.isAvailableAsync();
     if (!available) {
-      throw new Error('Системный обмен файлами недоступен на этом устройстве');
+      throw new Error(uiT('m0651'));
     }
     await Sharing.shareAsync(cacheUri, {
       mimeType: 'application/zip',
-      dialogTitle: 'Сохранить резервную копию',
+      dialogTitle: uiT('m0677'),
       UTI: 'public.zip-archive',
     });
   }
@@ -206,7 +207,7 @@ export class BackupService {
       type: ['application/zip', 'application/octet-stream', '*/*'],
     });
     if (result.canceled || !result.assets[0]) {
-      throw new Error('Выбор файла отменён');
+      throw new Error(uiT('m0135'));
     }
     const asset = result.assets[0];
     const name = (asset.name ?? '').toLowerCase();
@@ -216,13 +217,13 @@ export class BackupService {
       !name.endsWith('.zip')
     ) {
       throw new Error(
-        'Выберите файл резервной копии (.knitbackup или .zip)'
+        uiT('m0133')
       );
     }
 
     const picked = new File(asset.uri);
     if (!picked.exists) {
-      throw new Error('Не удалось прочитать выбранный файл');
+      throw new Error(uiT('m0373'));
     }
     const archiveBytes = picked.bytesSync();
     const preview = this.previewArchive(archiveBytes);
@@ -242,7 +243,7 @@ export class BackupService {
       if (!doc.file_missing && doc.archive_path) {
         if (!files[doc.archive_path]) {
           throw new Error(
-            `В архиве отсутствует файл документа: ${doc.title}`
+            uiT('m0081', { p0: doc.title })
           );
         }
       }
@@ -274,7 +275,7 @@ export class BackupService {
       }
       const bytes = files[doc.archive_path];
       if (!bytes) {
-        throw new Error(`В архиве отсутствует файл: ${doc.title}`);
+        throw new Error(uiT('m0082', { p0: doc.title }));
       }
       const fileName = doc.archive_path.split('/').pop() ?? '';
       const ext = fileName.includes('.')
@@ -310,8 +311,8 @@ export class BackupService {
     } catch (err) {
       warnings.push(
         err instanceof Error
-          ? `Ошибка записи файлов: ${err.message}`
-          : 'Ошибка записи файлов'
+          ? uiT('m0487', { p0: err.message })
+          : uiT('m0486')
       );
       throw err;
     } finally {

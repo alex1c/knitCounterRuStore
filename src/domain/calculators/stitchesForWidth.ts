@@ -5,6 +5,8 @@
  * Repeat applies to body; edge stitches added after.
  */
 
+import { formatNumber } from '@/i18n/format';
+import { uiT } from '@/i18n/runtime';
 import { adjustForPatternRepeat } from './repeatAdjust';
 import { formatCm, roundToNearestInt } from './rounding';
 import type { CalculatorResult } from './types';
@@ -30,9 +32,9 @@ export type StitchesForWidthResult = {
 export function calculateStitchesForWidth(
   input: StitchesForWidthInput
 ): CalculatorResult<StitchesForWidthResult> {
-  const gaugeStitches = requirePositive(input.gaugeStitches, 'Петли в образце');
-  const gaugeWidth = requirePositive(input.gaugeWidthCm, 'Ширина образца');
-  const desiredWidth = requirePositive(input.desiredWidthCm, 'Нужная ширина');
+  const gaugeStitches = requirePositive(input.gaugeStitches, uiT('m0503'));
+  const gaugeWidth = requirePositive(input.gaugeWidthCm, uiT('m0809'));
+  const desiredWidth = requirePositive(input.desiredWidthCm, uiT('m0429'));
   const edge = input.edgeStitches ?? 0;
   if (!Number.isInteger(edge) || edge < 0) {
     throw new Error('edgeStitches must be a non-negative integer');
@@ -43,8 +45,8 @@ export function calculateStitchesForWidth(
   const roundedBody = roundToNearestInt(raw);
 
   const explanation: string[] = [
-    `${gaugeStitches} петель / ${formatCm(gaugeWidth)} = ${formatNumberRu(gaugeStitches / gaugeWidth, 2)} пет/см`,
-    `${formatCm(desiredWidth)} × ${formatNumberRu(gaugeStitches / gaugeWidth, 2)} = ${formatNumberRu(theoreticalBody, 2)} петли (теоретически)`,
+    uiT('m0035', { p0: gaugeStitches, p1: formatCm(gaugeWidth), p2: formatNumberRu(gaugeStitches / gaugeWidth, 2) }),
+    uiT('m0027', { p0: formatCm(desiredWidth), p1: formatNumberRu(gaugeStitches / gaugeWidth, 2), p2: formatNumberRu(theoreticalBody, 2) }),
   ];
 
   let recommendedBody = roundedBody;
@@ -61,12 +63,12 @@ export function calculateStitchesForWidth(
     repeatCandidates = repeat.candidates;
     explanation.push(...repeat.explanation);
   } else {
-    explanation.push(`Рекомендуемое целое значение: ${roundedBody} петель (округление до ближайшего)`);
+    explanation.push(uiT('m0616', { p0: roundedBody }));
   }
 
   const total = recommendedBody + edge;
   if (edge > 0) {
-    explanation.push(`${recommendedBody} петель по плотности + ${edge} кромочные = ${total}`);
+    explanation.push(uiT('m0047', { p0: recommendedBody, p1: edge, p2: total }));
   }
 
   return {
@@ -82,8 +84,5 @@ export function calculateStitchesForWidth(
 }
 
 function formatNumberRu(value: number, digits: number): string {
-  return value.toLocaleString('ru-RU', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: digits,
-  });
+  return formatNumber(value, digits);
 }

@@ -2,6 +2,7 @@
  * Project-yarn link repository — attach/detach and queries.
  */
 
+import { uiT } from '@/i18n/runtime';
 import { StorageError } from '@/domain/errors';
 import type { ProjectYarn, Yarn } from '@/domain/types';
 import { validateQuantityMilliskeins } from '@/domain/yarnValidation';
@@ -38,7 +39,7 @@ export class ProjectYarnRepository {
 
     const existing = this.getLinkByProjectAndYarn(projectId, yarnId);
     if (existing) {
-      throw new StorageError('Эта пряжа уже добавлена в проект');
+      throw new StorageError(uiT('m0815'));
     }
 
     const now = nowIsoUtc();

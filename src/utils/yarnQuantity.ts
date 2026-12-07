@@ -7,6 +7,8 @@
  * - Recording usage decrements inventory and increments project used atomically
  */
 
+import { formatNumber } from '@/i18n/format';
+import { getActiveLocale, uiT } from '@/i18n/runtime';
 /** One full skein in normalized storage units. */
 export const MILLISKEINS_PER_SKEIN = 1000;
 
@@ -26,21 +28,24 @@ export function milliskeinsToSkeins(milliskeins: number): number {
 /** Russian display for skein quantity, e.g. "4,3 мотка". */
 export function formatSkeinQuantity(milliskeins: number): string {
   const skeins = milliskeinsToSkeins(milliskeins);
-  const formatted = skeins.toLocaleString('ru-RU', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 1,
-  });
-  const intPart = Math.floor(skeins);
-  const frac = skeins - intPart;
-  let word = 'мотков';
-  if (frac > 0.05) {
-    word = 'мотка';
+  const formatted = formatNumber(skeins, 1);
+  const locale = getActiveLocale();
+  let word: string;
+  if (locale === 'en') {
+    word = Math.abs(skeins - 1) < 0.05 ? uiT('m0321') : uiT('m0319');
   } else {
-    const mod10 = intPart % 10;
-    const mod100 = intPart % 100;
-    if (mod10 === 1 && mod100 !== 11) word = 'моток';
-    else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
-      word = 'мотка';
+    const intPart = Math.floor(skeins);
+    const frac = skeins - intPart;
+    word = uiT('m0319');
+    if (frac > 0.05) {
+      word = uiT('m0314');
+    } else {
+      const mod10 = intPart % 10;
+      const mod100 = intPart % 100;
+      if (mod10 === 1 && mod100 !== 11) word = uiT('m0321');
+      else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
+        word = uiT('m0314');
+      }
     }
   }
   return `${formatted} ${word}`;
@@ -86,10 +91,7 @@ export function calcInventoryValueMinor(
 export function formatMoneyMinor(minor: number, currency = 'RUB'): string {
   if (currency === 'RUB') {
     const rubles = minor / 100;
-    return `${rubles.toLocaleString('ru-RU', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    })} ₽`;
+    return `${formatNumber(rubles, 2)} ₽`;
   }
   return `${(minor / 100).toFixed(2)} ${currency}`;
 }

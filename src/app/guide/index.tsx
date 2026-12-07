@@ -2,6 +2,8 @@
  * Offline user-guide index — section cards for Вязальня help.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons'
 import { type Href, router } from 'expo-router'
 import React, { useEffect } from 'react'
@@ -13,18 +15,17 @@ import { GUIDE_SECTIONS } from '@/guide/sections'
 import { noteGuideOpened } from '@/services/UsageAnalytics'
 import { colors, spacing, typography } from '@/theme/tokens'
 
-const GUIDE_INTRO =
-	'Вязальня помогает вести проекты, не сбиваться со счёта рядов, хранить пряжу и схемы, делать расчёты и сохранять историю работы.'
-
 export default function GuideIndexScreen() {
+  useOptionalI18n();
+	const guideIntro = uiT('m0146')
 	useEffect(() => {
 		noteGuideOpened()
 	}, [])
 
 	return (
 		<Screen scroll>
-			<Text style={styles.title}>Как пользоваться Вязальней</Text>
-			<Text style={styles.intro}>{GUIDE_INTRO}</Text>
+			<Text style={styles.title}>{uiT('m0262')}</Text>
+			<Text style={styles.intro}>{guideIntro}</Text>
 
 			<View style={styles.list}>
 				{GUIDE_SECTIONS.map((section, index) => (

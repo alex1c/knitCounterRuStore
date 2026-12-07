@@ -5,20 +5,8 @@
  * via JavaScript Date — never substring the UTC date portion.
  */
 
-const MONTHS_RU = [
-  'января',
-  'февраля',
-  'марта',
-  'апреля',
-  'мая',
-  'июня',
-  'июля',
-  'августа',
-  'сентября',
-  'октября',
-  'ноября',
-  'декабря',
-] as const;
+import { formatDayMonth, formatLocalClock, formatShortDay } from '@/i18n/format';
+import { uiT } from '@/i18n/runtime';
 
 /** Builds YYYY-MM-DD for a Date in local timezone. */
 export function toLocalDateKey(date: Date): string {
@@ -44,13 +32,13 @@ export function formatDayGroupLabel(
 ): string {
   const todayKey = toLocalDateKey(referenceDate);
   if (dateKey === todayKey) {
-    return 'Сегодня';
+    return uiT('m0640');
   }
 
   const yesterday = new Date(referenceDate);
   yesterday.setDate(yesterday.getDate() - 1);
   if (dateKey === toLocalDateKey(yesterday)) {
-    return 'Вчера';
+    return uiT('m0126');
   }
 
   const [yearStr, monthStr, dayStr] = dateKey.split('-');
@@ -61,11 +49,8 @@ export function formatDayGroupLabel(
     return dateKey;
   }
 
-  const monthLabel = MONTHS_RU[month - 1] ?? String(month);
-  if (year === referenceDate.getFullYear()) {
-    return `${day} ${monthLabel}`;
-  }
-  return `${day} ${monthLabel} ${year}`;
+  const date = new Date(year, month - 1, day);
+  return formatDayMonth(date, year !== referenceDate.getFullYear());
 }
 
 /** Short weekday + day label for chart bars, e.g. "Пн 1". */
@@ -74,9 +59,7 @@ export function formatShortDayLabel(dateKey: string): string {
   if (Number.isNaN(parsed)) {
     return dateKey.slice(5);
   }
-  const date = new Date(parsed);
-  const weekday = date.toLocaleDateString('ru-RU', { weekday: 'short' });
-  return `${weekday} ${date.getDate()}`;
+  return formatShortDay(dateKey);
 }
 
 /** Time only, e.g. "19:10". */
@@ -85,10 +68,7 @@ export function formatLocalTime(isoUtc: string): string {
   if (Number.isNaN(parsed)) {
     return '';
   }
-  return new Date(parsed).toLocaleTimeString('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatLocalClock(isoUtc);
 }
 
 /** Elapsed whole days since project creation (local calendar). */

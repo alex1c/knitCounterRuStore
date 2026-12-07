@@ -2,25 +2,27 @@
  * Calculators hub — card list of knitting calculators.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
-import { CALCULATOR_ROUTES } from '@/domain/calculators';
+import { getCalculatorRoutes } from '@/domain/calculators';
 import { Analytics } from '@/services/AnalyticsService';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function CalculatorsScreen() {
+  useOptionalI18n();
   return (
     <Screen scroll banner="calculators">
-      <Text style={styles.title}>Расчёты</Text>
+      <Text style={styles.title}>{uiT('m0601')}</Text>
       <Text style={styles.subtitle}>
-        Практичные калькуляторы для плотности, размеров и пряжи.
-      </Text>
+		{uiT('m0541')}</Text>
       <View style={styles.list}>
-        {CALCULATOR_ROUTES.map((item) => (
+        {getCalculatorRoutes().map((item) => (
           <Pressable
             key={item.id}
             accessibilityRole="button"

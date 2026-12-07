@@ -2,6 +2,7 @@
  * Row rule and linked-counter validation.
  */
 
+import { uiT } from '@/i18n/runtime';
 import {
   COUNTER_LINK_TYPES,
   ROW_RULE_TYPES,
@@ -35,7 +36,7 @@ export function validatePositiveRow(value: number | null | undefined, field: str
 export function parseRowListInput(input: string): number[] {
   const trimmed = input.trim();
   if (trimmed === '') {
-    throw new DomainValidationError('Список рядов не может быть пустым', 'listRows');
+    throw new DomainValidationError(uiT('m0678'), 'listRows');
   }
 
   const parts = trimmed.split(/[,;\s]+/).filter(Boolean);
@@ -45,7 +46,7 @@ export function parseRowListInput(input: string): number[] {
     const n = Number(part.trim());
     if (!Number.isSafeInteger(n) || n <= 0) {
       throw new DomainValidationError(
-        `Некорректный номер ряда: ${part}`,
+        uiT('m0402', { p0: part }),
         'listRows'
       );
     }
@@ -69,7 +70,7 @@ export type RowRuleInput = {
 export function validateRowRuleFields(input: RowRuleInput): void {
   const instruction = input.instruction?.trim() ?? '';
   if (instruction.length === 0) {
-    throw new DomainValidationError('Укажите действие', 'instruction');
+    throw new DomainValidationError(uiT('m0746'), 'instruction');
   }
 
   switch (input.ruleType) {
@@ -77,7 +78,7 @@ export function validateRowRuleFields(input: RowRuleInput): void {
       rejectUnexpectedRuleFields(input, ['everyNRows', 'startRow', 'endRow']);
       validatePositiveRow(input.exactRow, 'exactRow');
       if (input.exactRow == null) {
-        throw new DomainValidationError('Укажите номер ряда', 'exactRow');
+        throw new DomainValidationError(uiT('m0753'), 'exactRow');
       }
       break;
 
@@ -85,7 +86,7 @@ export function validateRowRuleFields(input: RowRuleInput): void {
       rejectUnexpectedRuleFields(input, ['exactRow', 'startRow']);
       validatePositiveRow(input.everyNRows, 'everyNRows');
       if (input.everyNRows == null) {
-        throw new DomainValidationError('Укажите интервал N', 'everyNRows');
+        throw new DomainValidationError(uiT('m0747'), 'everyNRows');
       }
       validatePositiveRow(input.endRow, 'endRow');
       break;
@@ -96,14 +97,14 @@ export function validateRowRuleFields(input: RowRuleInput): void {
       validatePositiveRow(input.everyNRows, 'everyNRows');
       if (input.startRow == null || input.everyNRows == null) {
         throw new DomainValidationError(
-          'Укажите начальный ряд и интервал',
+          uiT('m0752'),
           'startRow'
         );
       }
       validatePositiveRow(input.endRow, 'endRow');
       if (input.endRow != null && input.endRow < input.startRow) {
         throw new DomainValidationError(
-          'Конечный ряд не может быть раньше начального',
+          uiT('m0281'),
           'endRow'
         );
       }
@@ -118,7 +119,7 @@ export function validateRowRuleFields(input: RowRuleInput): void {
       ]);
       const rows = input.listRows ?? [];
       if (rows.length === 0) {
-        throw new DomainValidationError('Укажите хотя бы один ряд', 'listRows');
+        throw new DomainValidationError(uiT('m0757'), 'listRows');
       }
       for (const row of rows) {
         validatePositiveRow(row, 'listRows');

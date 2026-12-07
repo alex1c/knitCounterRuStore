@@ -2,6 +2,7 @@
  * Aggregated project statistics — pure service layer over repositories.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { ProjectStatistics } from '@/domain/types';
 import type { SqlDatabase } from '@/db/types';
 import { CounterRepository } from '@/repositories/CounterRepository';
@@ -257,15 +258,15 @@ function emptyStatistics(): ProjectStatistics {
 /** Human label for project age in days. */
 export function formatProjectAgeDays(days: number): string {
   if (days === 0) {
-    return 'создан сегодня';
+    return uiT('m0664');
   }
   if (days === 1) {
-    return '1 день';
+    return uiT('m0060');
   }
   if (days >= 2 && days <= 4) {
-    return `${days} дня`;
+    return uiT('m0025', { p0: days });
   }
-  return `${days} дней`;
+  return uiT('m0024', { p0: days });
 }
 
 /** Label for a daily chart bar accessibility. */
@@ -275,5 +276,5 @@ export function formatChartBarLabel(
   referenceDate: Date = new Date()
 ): string {
   const day = formatDayGroupLabel(dateKey, referenceDate);
-  return `${day}: ${minutes} минут вязания`;
+  return uiT('m0023', { p0: day, p1: minutes });
 }

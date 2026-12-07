@@ -2,6 +2,7 @@
  * Manual project diary entries — CRUD with validation.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { DiaryEntryType } from '@/domain/codes';
 import { StorageError } from '@/domain/errors';
 import type { ProjectDiaryEntry } from '@/domain/types';
@@ -184,7 +185,7 @@ export class ProjectDiaryEntryRepository {
     const trimmed = text.trim();
     if (!trimmed) {
       throw new DomainValidationError(
-        'Текст заметки не может быть пустым',
+        uiT('m0708'),
         'text'
       );
     }
@@ -201,7 +202,7 @@ export class ProjectDiaryEntryRepository {
 
   private validateType(type: DiaryEntryType): void {
     if (type !== 'note' && type !== 'milestone') {
-      throw new DomainValidationError('Недопустимый тип записи', 'type');
+      throw new DomainValidationError(uiT('m0390'), 'type');
     }
   }
 
@@ -211,7 +212,7 @@ export class ProjectDiaryEntryRepository {
       [projectId]
     );
     if (!row) {
-      throw new DomainValidationError('Проект не найден', 'projectId');
+      throw new DomainValidationError(uiT('m0559'), 'projectId');
     }
   }
 
@@ -228,7 +229,7 @@ export class ProjectDiaryEntryRepository {
     );
     if (!row || row.project_id !== projectId) {
       throw new DomainValidationError(
-        'Документ не принадлежит этому проекту',
+        uiT('m0187'),
         'documentId'
       );
     }

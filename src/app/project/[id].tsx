@@ -2,6 +2,8 @@
  * Project details — parts, counters, navigation to knitting mode.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
@@ -54,6 +56,7 @@ type PromptState = {
 };
 
 export default function ProjectDetailScreen() {
+  useOptionalI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { detail, loading, reload } = useProjectDetail(id);
   const { projectPartRepository, counterRepository, rowRuleRepository, projectYarnRepository, yarnRepository, yarnUsageService, projectService } =
@@ -76,7 +79,7 @@ export default function ProjectDetailScreen() {
   if (loading || !detail) {
     return (
       <Screen banner="projects">
-        <Text style={styles.loading}>Загрузка…</Text>
+        <Text style={styles.loading}>{uiT('m0211')}</Text>
       </Screen>
     );
   }
@@ -94,12 +97,12 @@ export default function ProjectDetailScreen() {
 
   const handleDeleteProject = () => {
     Alert.alert(
-      'Удалить проект?',
-      'Проект, все счётчики и история изменений будут удалены безвозвратно.',
+      uiT('m0735'),
+      uiT('m0561'),
       [
-        { text: 'Отмена', style: 'cancel' },
+        { text: uiT('m0477'), style: 'cancel' },
         {
-          text: 'Удалить',
+          text: uiT('m0728'),
           style: 'destructive',
           onPress: () => {
             projectService?.deleteProject(project.id);
@@ -124,7 +127,7 @@ export default function ProjectDetailScreen() {
 
   const handleRenamePart = (part: ProjectPart) => {
     showPrompt({
-      title: 'Переименовать часть',
+      title: uiT('m0495'),
       defaultValue: part.name,
       onSubmit: (text) => {
         closePrompt();
@@ -137,12 +140,12 @@ export default function ProjectDetailScreen() {
 
   const handleDeletePart = (part: ProjectPart) => {
     Alert.alert(
-      'Удалить часть?',
-      'Счётчики этой части останутся в проекте.',
+      uiT('m0741'),
+      uiT('m0704'),
       [
-        { text: 'Отмена', style: 'cancel' },
+        { text: uiT('m0477'), style: 'cancel' },
         {
-          text: 'Удалить',
+          text: uiT('m0728'),
           style: 'destructive',
           onPress: () => {
             projectPartRepository?.deletePart(part.id);
@@ -167,7 +170,7 @@ export default function ProjectDetailScreen() {
 
   const handleEditCounter = (counter: Counter) => {
     showPrompt({
-      title: 'Название счётчика',
+      title: uiT('m0345'),
       defaultValue: counter.name,
       onSubmit: (name) => {
         closePrompt();
@@ -180,7 +183,7 @@ export default function ProjectDetailScreen() {
 
   const handleCounterTarget = (counter: Counter) => {
     showPrompt({
-      title: 'Целевое значение',
+      title: uiT('m0784'),
       defaultValue: counter.targetValue?.toString() ?? '',
       keyboardType: 'numeric',
       onSubmit: (text) => {
@@ -197,7 +200,7 @@ export default function ProjectDetailScreen() {
 
   const handleCounterRepeat = (counter: Counter) => {
     showPrompt({
-      title: 'Длина повтора узора',
+      title: uiT('m0167'),
       defaultValue: counter.repeatLength?.toString() ?? '',
       keyboardType: 'numeric',
       onSubmit: (text) => {
@@ -217,7 +220,7 @@ export default function ProjectDetailScreen() {
       return;
     }
     showPrompt({
-      title: 'Связать с основным счётчиком',
+      title: uiT('m0636'),
       defaultValue: counter.repeatLength?.toString() ?? '12',
       keyboardType: 'numeric',
       onSubmit: (text) => {
@@ -250,10 +253,10 @@ export default function ProjectDetailScreen() {
   };
 
   const handleDeleteRule = (rule: RowRule) => {
-    Alert.alert('Удалить действие?', rule.instruction, [
-      { text: 'Отмена', style: 'cancel' },
+    Alert.alert(uiT('m0729'), rule.instruction, [
+      { text: uiT('m0477'), style: 'cancel' },
       {
-        text: 'Удалить',
+        text: uiT('m0728'),
         style: 'destructive',
         onPress: () => {
           rowRuleRepository?.deleteRule(rule.id);
@@ -276,19 +279,19 @@ export default function ProjectDetailScreen() {
       setAttachVisible(false);
       reload();
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Не удалось добавить';
-      Alert.alert('Ошибка', message);
+      const message = err instanceof Error ? err.message : uiT('m0360');
+      Alert.alert(uiT('m0484'), message);
     }
   };
 
   const handleDetachYarn = (link: ProjectYarnDetail) => {
     Alert.alert(
-      'Убрать пряжу из проекта?',
+      uiT('m0726'),
       formatYarnTitle(link.yarn),
       [
-        { text: 'Отмена', style: 'cancel' },
+        { text: uiT('m0477'), style: 'cancel' },
         {
-          text: 'Убрать',
+          text: uiT('m0725'),
           style: 'destructive',
           onPress: () => {
             projectYarnRepository?.detachYarn(link.id);
@@ -301,7 +304,7 @@ export default function ProjectDetailScreen() {
 
   const handleRecordUsage = (link: ProjectYarnDetail) => {
     showPrompt({
-      title: 'Добавить расход',
+      title: uiT('m0179'),
       defaultValue: '0,3',
       keyboardType: 'numeric',
       onSubmit: (text) => {
@@ -313,8 +316,8 @@ export default function ProjectDetailScreen() {
           Analytics.yarnUsageRecorded();
           reload();
         } catch (err) {
-          const message = err instanceof Error ? err.message : 'Не удалось списать';
-          Alert.alert('Ошибка', message);
+          const message = err instanceof Error ? err.message : uiT('m0378');
+          Alert.alert(uiT('m0484'), message);
         }
       },
     });
@@ -322,7 +325,7 @@ export default function ProjectDetailScreen() {
 
   const handleCorrectUsage = (link: ProjectYarnDetail) => {
     showPrompt({
-      title: 'Использовано, мотков',
+      title: uiT('m0248'),
       defaultValue: String(milliskeinsToSkeins(link.usedQuantityMilliskeins)),
       keyboardType: 'numeric',
       onSubmit: (text) => {
@@ -333,8 +336,8 @@ export default function ProjectDetailScreen() {
           yarnUsageService.adjustUsedQuantity(link.id, newUsed);
           reload();
         } catch (err) {
-          const message = err instanceof Error ? err.message : 'Не удалось изменить';
-          Alert.alert('Ошибка', message);
+          const message = err instanceof Error ? err.message : uiT('m0362');
+          Alert.alert(uiT('m0484'), message);
         }
       },
     });
@@ -346,7 +349,7 @@ export default function ProjectDetailScreen() {
         ? String(milliskeinsToSkeins(link.plannedQuantityMilliskeins))
         : '';
     showPrompt({
-      title: 'Планируется использовать, мотков',
+      title: uiT('m0507'),
       defaultValue,
       keyboardType: 'numeric',
       onSubmit: (text) => {
@@ -359,8 +362,8 @@ export default function ProjectDetailScreen() {
           projectYarnRepository.setPlannedQuantityMilliskeins(link.id, planned);
           reload();
         } catch (err) {
-          const message = err instanceof Error ? err.message : 'Не удалось сохранить';
-          Alert.alert('Ошибка', message);
+          const message = err instanceof Error ? err.message : uiT('m0376');
+          Alert.alert(uiT('m0484'), message);
         }
       },
     });
@@ -370,13 +373,13 @@ export default function ProjectDetailScreen() {
     const eventCount = counterRepository?.countEventsByCounter(counter.id) ?? 0;
     const message =
       eventCount > 0
-        ? `У счётчика «${counter.name}» есть история (${eventCount} записей). Удалить?`
-        : `Удалить счётчик «${counter.name}»?`;
+        ? uiT('m0719', { p0: counter.name, p1: eventCount })
+        : uiT('m0738', { p0: counter.name });
 
-    Alert.alert('Удалить счётчик?', message, [
-      { text: 'Отмена', style: 'cancel' },
+    Alert.alert(uiT('m0739'), message, [
+      { text: uiT('m0477'), style: 'cancel' },
       {
-        text: 'Удалить',
+        text: uiT('m0728'),
         style: 'destructive',
         onPress: () => {
           counterRepository?.deleteCounter(counter.id);
@@ -405,7 +408,7 @@ export default function ProjectDetailScreen() {
       <Modal visible={attachVisible} transparent animationType="slide">
         <View style={styles.modalBackdrop}>
           <View style={styles.modalSheet}>
-            <Text style={styles.modalTitle}>Выберите пряжу</Text>
+            <Text style={styles.modalTitle}>{uiT('m0129')}</Text>
             <ScrollView style={styles.modalList}>
               {availableYarns.map((yarn) => (
                 <Pressable
@@ -420,7 +423,7 @@ export default function ProjectDetailScreen() {
                 </Pressable>
               ))}
             </ScrollView>
-            <Button title="Отмена" variant="ghost" onPress={() => setAttachVisible(false)} />
+            <Button title={uiT('m0477')} variant="ghost" onPress={() => setAttachVisible(false)} />
           </View>
         </View>
       </Modal>
@@ -437,14 +440,14 @@ export default function ProjectDetailScreen() {
       </View>
 
       <Button
-        title="Продолжить вязание"
+        title={uiT('m0555')}
         onPress={() => openKnit(primaryCounter?.id)}
       />
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Действия по рядам</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0161')}</Text>
         <Text style={styles.sectionMeta}>
-          Активных: {activeRuleCount}
+          {uiT('project.activeCount', { p0: activeRuleCount })}
           {nextRule ? ` · ${formatNextRuleHint(nextRule)}` : ''}
         </Text>
         {rules.map((rule) => {
@@ -458,7 +461,7 @@ export default function ProjectDetailScreen() {
                 </Text>
                 <View style={styles.rowActions}>
                   <Pressable
-                    accessibilityLabel={rule.isActive ? 'Отключить' : 'Включить'}
+                    accessibilityLabel={rule.isActive ? uiT('m0466') : uiT('m0108')}
                     onPress={() => handleToggleRule(rule)}
                     hitSlop={8}
                   >
@@ -469,7 +472,7 @@ export default function ProjectDetailScreen() {
                     />
                   </Pressable>
                   <Pressable
-                    accessibilityLabel="Редактировать"
+                    accessibilityLabel={uiT('m0602')}
                     onPress={() =>
                       router.push(
                         `/project/rules/form?projectId=${project.id}&ruleId=${rule.id}`
@@ -480,7 +483,7 @@ export default function ProjectDetailScreen() {
                     <Ionicons name="pencil-outline" size={22} color={colors.primary} />
                   </Pressable>
                   <Pressable
-                    accessibilityLabel="Удалить"
+                    accessibilityLabel={uiT('m0728')}
                     onPress={() => handleDeleteRule(rule)}
                     hitSlop={8}
                   >
@@ -490,13 +493,13 @@ export default function ProjectDetailScreen() {
               </View>
               <Text style={styles.counterMeta}>
                 {counterName}
-                {!rule.isActive ? ' · выключено' : ''}
+                {!rule.isActive ? uiT('m0002') : ''}
               </Text>
             </Card>
           );
         })}
         <Button
-          title="Добавить действие"
+          title={uiT('m0176')}
           variant="secondary"
           onPress={() =>
             router.push(
@@ -507,29 +510,29 @@ export default function ProjectDetailScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Время вязания</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0120')}</Text>
         <Card>
           <Text style={styles.timerTotal}>
-            Всего: {formatDuration(totalKnittingSeconds)}
+            {uiT('project.total', { p0: formatDuration(totalKnittingSeconds) })}
           </Text>
         </Card>
       </View>
 
       <View style={styles.linkRow}>
         <Button
-          title="Дневник"
+          title={uiT('m0171')}
           variant="secondary"
           onPress={() => router.push(`/project/diary/${project.id}`)}
         />
         <Button
-          title="Статистика"
+          title={uiT('m0684')}
           variant="secondary"
           onPress={() => router.push(`/project/statistics/${project.id}`)}
         />
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Пряжа</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0569')}</Text>
         {projectYarns.map((link) => {
           const colorLine = formatYarnColorLine(link.yarn);
           return (
@@ -540,35 +543,35 @@ export default function ProjectDetailScreen() {
                   <Text style={styles.counterMeta}>{colorLine}</Text>
                 ) : null}
                 <Text style={styles.yarnUsed}>
-                  Использовано: {formatSkeinQuantity(link.usedQuantityMilliskeins)}
+                  {uiT('yarn.used', { p0: formatSkeinQuantity(link.usedQuantityMilliskeins) })}
                 </Text>
                 {link.plannedQuantityMilliskeins != null ? (
                   <Text style={styles.counterMeta}>
-                    Планируется: {formatSkeinQuantity(link.plannedQuantityMilliskeins)}
+                    {uiT('project.planned', { p0: formatSkeinQuantity(link.plannedQuantityMilliskeins) })}
                   </Text>
                 ) : null}
                 <Text style={styles.counterMeta}>
-                  На складе: {formatSkeinQuantity(link.yarn.quantityMilliskeins)}
+                  {uiT('yarn.stock', { p0: formatSkeinQuantity(link.yarn.quantityMilliskeins) })}
                 </Text>
               </Pressable>
               <View style={styles.yarnActions}>
                 <Button
-                  title="Расход"
+                  title={uiT('m0597')}
                   variant="ghost"
                   onPress={() => handleRecordUsage(link)}
                 />
                 <Button
-                  title="Исправить"
+                  title={uiT('m0250')}
                   variant="ghost"
                   onPress={() => handleCorrectUsage(link)}
                 />
                 <Button
-                  title="План"
+                  title={uiT('m0506')}
                   variant="ghost"
                   onPress={() => handleSetPlannedQuantity(link)}
                 />
                 <Button
-                  title="Хватит?"
+                  title={uiT('m0780')}
                   variant="ghost"
                   onPress={() =>
                     router.push(
@@ -577,7 +580,7 @@ export default function ProjectDetailScreen() {
                   }
                 />
                 <Button
-                  title="Убрать"
+                  title={uiT('m0725')}
                   variant="ghost"
                   onPress={() => handleDetachYarn(link)}
                 />
@@ -586,17 +589,17 @@ export default function ProjectDetailScreen() {
           );
         })}
         <Button
-          title="Добавить пряжу"
+          title={uiT('m0178')}
           variant="secondary"
           onPress={() => {
             if (availableYarns.length === 0) {
               Alert.alert(
-                'Нет пряжи',
-                'Сначала добавьте пряжу в разделе «Пряжа».',
+                uiT('m0413'),
+                uiT('m0660'),
                 [
-                  { text: 'Отмена', style: 'cancel' },
+                  { text: uiT('m0477'), style: 'cancel' },
                   {
-                    text: 'Добавить',
+                    text: uiT('m0175'),
                     onPress: () => router.push('/yarn/form'),
                   },
                 ]
@@ -615,20 +618,20 @@ export default function ProjectDetailScreen() {
       />
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Части</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0791')}</Text>
         {parts.map((part) => (
           <Card key={part.id} style={styles.rowCard}>
             <Text style={styles.rowTitle}>{part.name}</Text>
             <View style={styles.rowActions}>
               <Pressable
-                accessibilityLabel="Переименовать"
+                accessibilityLabel={uiT('m0494')}
                 onPress={() => handleRenamePart(part)}
                 hitSlop={8}
               >
                 <Ionicons name="pencil-outline" size={22} color={colors.primary} />
               </Pressable>
               <Pressable
-                accessibilityLabel="Удалить часть"
+                accessibilityLabel={uiT('m0740')}
                 onPress={() => handleDeletePart(part)}
                 hitSlop={8}
               >
@@ -640,17 +643,17 @@ export default function ProjectDetailScreen() {
         <View style={styles.addRow}>
           <TextInput
             style={styles.addInput}
-            placeholder="Новая часть"
+            placeholder={uiT('m0418')}
             placeholderTextColor={colors.textMuted}
             value={newPartName}
             onChangeText={setNewPartName}
           />
-          <Button title="Добавить" variant="secondary" onPress={handleAddPart} />
+          <Button title={uiT('m0175')} variant="secondary" onPress={handleAddPart} />
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Счётчики</Text>
+        <Text style={styles.sectionTitle}>{uiT('m0702')}</Text>
         {counters.map((counter) => {
           const progress = formatCounterProgress(counter);
           const repeat = formatRepeatProgress(counter);
@@ -664,8 +667,8 @@ export default function ProjectDetailScreen() {
               <Pressable onPress={() => !isLinkedCounter(counter) && openKnit(counter.id)}>
                 <Text style={styles.counterName}>
                   {counter.name}
-                  {counter.isPrimary ? ' · основной' : ''}
-                  {isLinkedCounter(counter) ? ' · связан' : ''}
+                  {counter.isPrimary ? uiT('m0003') : ''}
+                  {isLinkedCounter(counter) ? uiT('m0004') : ''}
                 </Text>
                 <Text style={styles.counterValue}>
                   {isLinkedCounter(counter) && primaryCounter
@@ -675,47 +678,47 @@ export default function ProjectDetailScreen() {
                   {!isLinkedCounter(counter) && progress ? ` / ${counter.targetValue}` : ''}
                 </Text>
                 {repeat && !isLinkedCounter(counter) ? (
-                  <Text style={styles.counterMeta}>Узор: {repeat}</Text>
+                  <Text style={styles.counterMeta}>{uiT('project.pattern', { p0: repeat })}</Text>
                 ) : null}
                 {linkedLine ? (
                   <Text style={styles.counterMeta}>{linkedLine}</Text>
                 ) : null}
                 {partName ? (
-                  <Text style={styles.counterMeta}>Часть: {partName}</Text>
+                  <Text style={styles.counterMeta}>{uiT('project.part', { p0: partName })}</Text>
                 ) : null}
               </Pressable>
               <View style={styles.counterActions}>
                 <Button
-                  title="Цель"
+                  title={uiT('m0785')}
                   variant="ghost"
                   onPress={() => handleCounterTarget(counter)}
                 />
                 <Button
-                  title="Повтор"
+                  title={uiT('m0521')}
                   variant="ghost"
                   onPress={() => handleCounterRepeat(counter)}
                 />
                 {!counter.isPrimary && !isLinkedCounter(counter) ? (
                   <Button
-                    title="Связать"
+                    title={uiT('m0635')}
                     variant="ghost"
                     onPress={() => handleLinkCounter(counter)}
                   />
                 ) : null}
                 {isLinkedCounter(counter) ? (
                   <Button
-                    title="Отвязать"
+                    title={uiT('m0464')}
                     variant="ghost"
                     onPress={() => handleUnlinkCounter(counter)}
                   />
                 ) : null}
                 <Button
-                  title="Имя"
+                  title={uiT('m0241')}
                   variant="ghost"
                   onPress={() => handleEditCounter(counter)}
                 />
                 <Pressable
-                  accessibilityLabel="Удалить счётчик"
+                  accessibilityLabel={uiT('m0737')}
                   onPress={() => handleDeleteCounter(counter)}
                   hitSlop={8}
                 >
@@ -728,22 +731,22 @@ export default function ProjectDetailScreen() {
         <View style={styles.addRow}>
           <TextInput
             style={styles.addInput}
-            placeholder="Новый счётчик"
+            placeholder={uiT('m0421')}
             placeholderTextColor={colors.textMuted}
             value={newCounterName}
             onChangeText={setNewCounterName}
           />
-          <Button title="Добавить" variant="secondary" onPress={handleAddCounter} />
+          <Button title={uiT('m0175')} variant="secondary" onPress={handleAddCounter} />
         </View>
       </View>
 
       <View style={styles.footer}>
         <Button
-          title="Редактировать проект"
+          title={uiT('m0605')}
           variant="secondary"
           onPress={() => router.push(`/project/form?id=${project.id}`)}
         />
-        <Button title="Удалить проект" variant="danger" onPress={handleDeleteProject} />
+        <Button title={uiT('m0734')} variant="danger" onPress={handleDeleteProject} />
       </View>
     </Screen>
   );

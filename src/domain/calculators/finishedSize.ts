@@ -2,6 +2,7 @@
  * Finished size from stitch/row counts (inverse gauge calculation).
  */
 
+import { uiT } from '@/i18n/runtime';
 import { formatCm } from './rounding';
 import type { CalculatorResult } from './types';
 import { requireFiniteResult, requirePositive } from './validation';
@@ -23,26 +24,26 @@ export type FinishedSizeResult = {
 export function calculateFinishedSize(
   input: FinishedSizeInput
 ): CalculatorResult<FinishedSizeResult> {
-  const stitches = requirePositive(input.stitchCount, 'Количество петель');
-  const gaugeStitches = requirePositive(input.gaugeStitches, 'Петли в образце');
-  const gaugeWidth = requirePositive(input.gaugeWidthCm, 'Ширина образца');
+  const stitches = requirePositive(input.stitchCount, uiT('m0277'));
+  const gaugeStitches = requirePositive(input.gaugeStitches, uiT('m0503'));
+  const gaugeWidth = requirePositive(input.gaugeWidthCm, uiT('m0809'));
 
   const widthCm = requireFiniteResult((stitches * gaugeWidth) / gaugeStitches);
   const explanation: string[] = [
-    `${stitches} петель × ${formatCm(gaugeWidth)} / ${gaugeStitches} = ${formatCm(widthCm)}`,
+    uiT('m0055', { p0: stitches, p1: formatCm(gaugeWidth), p2: gaugeStitches, p3: formatCm(widthCm) }),
   ];
 
   let heightCm: number | null = null;
   if (input.rowCount != null) {
     if (input.gaugeRows == null || input.gaugeHeightCm == null) {
-      throw new Error('Для расчёта высоты укажите ряды и высоту образца');
+      throw new Error(uiT('m0169'));
     }
-    const rows = requirePositive(input.rowCount, 'Количество рядов');
-    const gaugeRows = requirePositive(input.gaugeRows, 'Ряды в образце');
-    const gaugeHeight = requirePositive(input.gaugeHeightCm, 'Высота образца');
+    const rows = requirePositive(input.rowCount, uiT('m0278'));
+    const gaugeRows = requirePositive(input.gaugeRows, uiT('m0625'));
+    const gaugeHeight = requirePositive(input.gaugeHeightCm, uiT('m0140'));
     heightCm = requireFiniteResult((rows * gaugeHeight) / gaugeRows);
     explanation.push(
-      `${rows} рядов × ${formatCm(gaugeHeight)} / ${gaugeRows} = ${formatCm(heightCm)}`
+      uiT('m0051', { p0: rows, p1: formatCm(gaugeHeight), p2: gaugeRows, p3: formatCm(heightCm) })
     );
   }
 

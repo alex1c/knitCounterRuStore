@@ -2,6 +2,7 @@
  * Yarn inventory validation helpers.
  */
 
+import { uiT } from '@/i18n/runtime';
 import { DomainValidationError } from './validation';
 import { skeinsToMilliskeins } from '@/utils/yarnQuantity';
 
@@ -9,7 +10,7 @@ import { skeinsToMilliskeins } from '@/utils/yarnQuantity';
 export function validateYarnName(name: string): string {
   const trimmed = name.trim();
   if (trimmed.length === 0) {
-    throw new DomainValidationError('Укажите название пряжи', 'name');
+    throw new DomainValidationError(uiT('m0751'), 'name');
   }
   return trimmed;
 }
@@ -18,7 +19,7 @@ export function validateYarnName(name: string): string {
 export function validateQuantityMilliskeins(value: number, field: string): void {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new DomainValidationError(
-      'Количество не может быть отрицательным',
+      uiT('m0275'),
       field
     );
   }
@@ -28,16 +29,16 @@ export function validateQuantityMilliskeins(value: number, field: string): void 
 export function parseSkeinQuantityInput(input: string): number {
   const trimmed = input.trim();
   if (trimmed === '') {
-    throw new DomainValidationError('Укажите количество', 'quantity');
+    throw new DomainValidationError(uiT('m0748'), 'quantity');
   }
   const normalized = trimmed.replace(',', '.');
   if (!/^\d+(\.\d{1,3})?$/.test(normalized)) {
-    throw new DomainValidationError('Некорректное количество', 'quantity');
+    throw new DomainValidationError(uiT('m0397'), 'quantity');
   }
   const skeins = Number(normalized);
   if (!Number.isFinite(skeins) || skeins < 0) {
     throw new DomainValidationError(
-      'Количество не может быть отрицательным',
+      uiT('m0275'),
       'quantity'
     );
   }
@@ -63,7 +64,7 @@ export function validateOptionalPriceMinor(value: number | null | undefined): vo
   if (value == null) return;
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new DomainValidationError(
-      'Цена не может быть отрицательной',
+      uiT('m0790'),
       'purchasePriceMinor'
     );
   }

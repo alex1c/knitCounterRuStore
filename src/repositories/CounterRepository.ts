@@ -2,6 +2,7 @@
  * Counters repository — CRUD and atomic value changes with counter_events.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { CounterEventType, CounterLinkType } from '@/domain/codes';
 import { StorageError } from '@/domain/errors';
 import type { Counter, CounterEvent } from '@/domain/types';
@@ -375,7 +376,7 @@ export class CounterRepository {
   undoLastChange(id: string): CounterValueChangeResult {
     const events = this.listEventsByCounter(id);
     if (events.length === 0) {
-      throw new DomainValidationError('Нет изменений для отмены', 'undo');
+      throw new DomainValidationError(uiT('m0412'), 'undo');
     }
 
     const lastEvent = events[0];

@@ -2,6 +2,8 @@
  * Проекты — project list with create and open.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
@@ -22,6 +24,7 @@ import { useDatabase } from '@/providers/DatabaseProvider';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function ProjectsScreen() {
+  useOptionalI18n();
   const { items, loading, reload } = useProjectList();
   const { projectService } = useDatabase();
 
@@ -44,14 +47,14 @@ export default function ProjectsScreen() {
       router.push(`/project/knit/${created.project.id}`);
     } catch {
       failQuickStart();
-      Alert.alert('Ошибка', 'Не удалось начать вязание.');
+      Alert.alert(uiT('m0484'), uiT('m0365'));
     }
   };
 
   if (loading) {
     return (
       <Screen banner="projects">
-        <Text style={styles.loading}>Загрузка…</Text>
+        <Text style={styles.loading}>{uiT('m0211')}</Text>
       </Screen>
     );
   }
@@ -60,13 +63,13 @@ export default function ProjectsScreen() {
     return (
       <Screen banner="projects">
         <EmptyState
-          title="Пока нет проектов"
-          description="Начните вязание одним нажатием. Карточку можно заполнить позже."
+          title={uiT('m0531')}
+          description={uiT('m0355')}
         />
         <View style={styles.cta}>
-          <Button title="Начать вязание" onPress={startQuickKnit} />
+          <Button title={uiT('m0350')} onPress={startQuickKnit} />
           <Button
-            title="Создать проект"
+            title={uiT('m0670')}
             variant="secondary"
             onPress={() => router.push('/project/form')}
           />
@@ -83,7 +86,7 @@ export default function ProjectsScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <Button
-            title="Создать проект"
+            title={uiT('m0670')}
             onPress={() => router.push('/project/form')}
             style={styles.createBtn}
           />

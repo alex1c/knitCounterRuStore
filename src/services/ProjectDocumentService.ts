@@ -2,6 +2,7 @@
  * Project document service — import, safe delete, and project cleanup.
  */
 
+import { uiT } from '@/i18n/runtime';
 import type { DocumentPickerAsset } from 'expo-document-picker';
 
 import type { ProjectDocumentType } from '@/domain/codes';
@@ -85,14 +86,14 @@ export class ProjectDocumentService {
         deleteManagedDocumentFile(managedUri, input.projectId);
       }
       if (err instanceof StorageError) throw err;
-      throw new StorageError('Не удалось импортировать документ', err);
+      throw new StorageError(uiT('m0364'), err);
     }
   }
 
   rename(documentId: string, projectId: string, title: string): ProjectDocument {
     const doc = this.documents.getByIdForProject(documentId, projectId);
     if (!doc) {
-      throw new StorageError('Документ не найден');
+      throw new StorageError(uiT('m0186'));
     }
     return this.documents.rename(documentId, title);
   }
@@ -104,7 +105,7 @@ export class ProjectDocumentService {
   deleteDocument(documentId: string, projectId: string): void {
     const doc = this.documents.getByIdForProject(documentId, projectId);
     if (!doc) {
-      throw new StorageError('Документ не найден');
+      throw new StorageError(uiT('m0186'));
     }
     this.documents.deleteRecord(documentId);
     deleteManagedDocumentFile(doc.fileUri, projectId);
@@ -126,7 +127,7 @@ export class ProjectDocumentService {
 
   documentTypeLabel(type: ProjectDocumentType): string {
     if (type === 'pdf') return 'PDF';
-    if (type === 'image') return 'Изображение';
-    return 'Файл';
+    if (type === 'image') return uiT('m0239');
+    return uiT('m0767');
   }
 }

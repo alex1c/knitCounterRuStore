@@ -2,6 +2,7 @@
  * Modal form for creating or editing a manual diary note.
  */
 
+import { uiT } from '@/i18n/runtime';
 import React, { useEffect, useState } from 'react';
 import {
   Modal,
@@ -105,47 +106,47 @@ export function DiaryNoteModal({ visible, entry, onCancel, onSubmit }: Props) {
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()} key={formKey}>
           <Text style={styles.heading}>
-            {entry ? 'Редактировать заметку' : 'Новая заметка'}
+            {entry ? uiT('m0604') : uiT('m0415')}
           </Text>
           {entry ? (
             <Text style={styles.hint}>
-              Создано: {formatDateTimeRu(entry.createdAt)}
+              {uiT('project.created', { p0: formatDateTimeRu(entry.createdAt) })}
             </Text>
           ) : null}
 
-          <Text style={styles.label}>Заголовок (необязательно)</Text>
+          <Text style={styles.label}>{uiT('m0210')}</Text>
           <TextInput
             style={styles.input}
             value={title}
             onChangeText={setTitle}
-            placeholder="Кратко о прогрессе"
+            placeholder={uiT('m0286')}
             placeholderTextColor={colors.textMuted}
           />
 
-          <Text style={styles.label}>Текст *</Text>
+          <Text style={styles.label}>{uiT('m0707')}</Text>
           <TextInput
             style={[styles.input, styles.textArea]}
             value={text}
             onChangeText={setText}
-            placeholder="Примерила рукав — нужно ещё 8 рядов."
+            placeholder={uiT('m0550')}
             placeholderTextColor={colors.textMuted}
             multiline
             textAlignVertical="top"
           />
 
-          <Text style={styles.label}>Дата и время</Text>
+          <Text style={styles.label}>{uiT('m0156')}</Text>
           <TextInput
             style={styles.input}
             value={occurredAtInput}
             onChangeText={setOccurredAtInput}
-            placeholder="ДД.ММ.ГГГГ ЧЧ:ММ"
+            placeholder={uiT('m0159')}
             placeholderTextColor={colors.textMuted}
-            accessibilityLabel="Дата и время записи"
+            accessibilityLabel={uiT('m0157')}
           />
 
           <View style={styles.actions}>
-            <Button title="Отмена" variant="ghost" onPress={onCancel} />
-            <Button title="Сохранить" onPress={handleSubmit} />
+            <Button title={uiT('m0477')} variant="ghost" onPress={onCancel} />
+            <Button title={uiT('m0675')} onPress={handleSubmit} />
           </View>
         </Pressable>
       </Pressable>

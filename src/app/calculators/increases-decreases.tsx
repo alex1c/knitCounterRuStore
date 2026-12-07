@@ -2,6 +2,8 @@
  * Calculator — increase/decrease distribution.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -15,6 +17,7 @@ import { parseRequiredNumber, useCalculatorRunner } from '@/hooks/useCalculatorR
 import { Analytics } from '@/services/AnalyticsService';
 
 export default function IncreasesDecreasesCalculator() {
+  useOptionalI18n();
   const [current, setCurrent] = useState('80');
   const [target, setTarget] = useState('92');
   const { result, explanation, error, run, clear } = useCalculatorRunner<
@@ -29,13 +32,13 @@ export default function IncreasesDecreasesCalculator() {
 
   return (
     <CalculatorLayout
-      title="Прибавки и убавки"
-      description="Равномерное распределение изменений по ряду."
+      title={uiT('m0544')}
+      description={uiT('m0584')}
       onCalculate={() =>
         run(() =>
           distributeIncreasesDecreases({
-            currentStitches: parseRequiredNumber(current, 'текущие петли'),
-            targetStitches: parseRequiredNumber(target, 'нужные петли'),
+            currentStitches: parseRequiredNumber(current, uiT('m0711')),
+            targetStitches: parseRequiredNumber(target, uiT('m0442')),
           })
         )
       }
@@ -55,8 +58,8 @@ export default function IncreasesDecreasesCalculator() {
         ) : null
       }
     >
-      <FormField label="Сейчас петель" value={current} onChangeText={setCurrent} keyboardType="numeric" />
-      <FormField label="Нужно петель" value={target} onChangeText={setTarget} keyboardType="numeric" />
+      <FormField label={uiT('m0646')} value={current} onChangeText={setCurrent} keyboardType="numeric" />
+      <FormField label={uiT('m0434')} value={target} onChangeText={setTarget} keyboardType="numeric" />
     </CalculatorLayout>
   );
 }

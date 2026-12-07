@@ -2,6 +2,7 @@
  * Project documents section on project detail — import, list, rename, delete.
  */
 
+import { uiT } from '@/i18n/runtime';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
@@ -61,8 +62,8 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
         Analytics.documentImported(mode);
         onChanged();
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Не удалось добавить файл';
-        Alert.alert('Ошибка', message);
+        const message = err instanceof Error ? err.message : uiT('m0361');
+        Alert.alert(uiT('m0484'), message);
       } finally {
         setImporting(false);
       }
@@ -71,26 +72,26 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
   );
 
   const showAddMenu = () => {
-    Alert.alert('Добавить', 'Выберите тип файла', [
+    Alert.alert(uiT('m0175'), uiT('m0132'), [
       { text: 'PDF', onPress: () => void pickDocument('pdf') },
-      { text: 'Изображение', onPress: () => void pickDocument('image') },
-      { text: 'Отмена', style: 'cancel' },
+      { text: uiT('m0239'), onPress: () => void pickDocument('image') },
+      { text: uiT('m0477'), style: 'cancel' },
     ]);
   };
 
   const confirmDelete = (doc: ProjectDocument) => {
-    Alert.alert('Удалить документ?', doc.title, [
-      { text: 'Отмена', style: 'cancel' },
+    Alert.alert(uiT('m0730'), doc.title, [
+      { text: uiT('m0477'), style: 'cancel' },
       {
-        text: 'Удалить',
+        text: uiT('m0728'),
         style: 'destructive',
         onPress: () => {
           try {
             projectDocumentService?.deleteDocument(doc.id, projectId);
             onChanged();
           } catch (err) {
-            const message = err instanceof Error ? err.message : 'Не удалось удалить';
-            Alert.alert('Ошибка', message);
+            const message = err instanceof Error ? err.message : uiT('m0379');
+            Alert.alert(uiT('m0484'), message);
           }
         },
       },
@@ -99,14 +100,13 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
 
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Документы и схемы</Text>
+      <Text style={styles.sectionTitle}>{uiT('m0190')}</Text>
       {documents.length === 0 ? (
         <Card style={styles.emptyCard}>
-          <Text style={styles.emptyTitle}>Документов пока нет</Text>
+          <Text style={styles.emptyTitle}>{uiT('m0189')}</Text>
           <Text style={styles.emptyText}>
-            Добавьте описание, схему или изображение, чтобы всё было под рукой во время вязания.
-          </Text>
-          <Button title="Добавить" variant="secondary" onPress={showAddMenu} />
+		{uiT('m0185')}</Text>
+          <Button title={uiT('m0175')} variant="secondary" onPress={showAddMenu} />
         </Card>
       ) : (
         <>
@@ -114,7 +114,7 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
             <Card key={doc.id} style={styles.docCard}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Открыть документ ${doc.title}`}
+                accessibilityLabel={uiT('m0475', { p0: doc.title })}
                 onPress={() => openDocument(doc)}
                 style={styles.docRow}
               >
@@ -135,12 +135,12 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
               </Pressable>
               <View style={styles.docActions}>
                 <Button
-                  title="Переименовать"
+                  title={uiT('m0494')}
                   variant="ghost"
                   onPress={() => setRenameTarget(doc)}
                 />
                 <Button
-                  title="Удалить"
+                  title={uiT('m0728')}
                   variant="ghost"
                   onPress={() => confirmDelete(doc)}
                 />
@@ -148,7 +148,7 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
             </Card>
           ))}
           <Button
-            title="Добавить"
+            title={uiT('m0175')}
             variant="secondary"
             onPress={showAddMenu}
             disabled={importing}
@@ -158,7 +158,7 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
 
       <PromptModal
         visible={renameTarget != null}
-        title="Переименовать"
+        title={uiT('m0494')}
         defaultValue={renameTarget?.title ?? ''}
         onCancel={() => setRenameTarget(null)}
         onSubmit={(value) => {
@@ -168,8 +168,8 @@ export function ProjectDocumentsSection({ projectId, documents, onChanged }: Pro
             setRenameTarget(null);
             onChanged();
           } catch (err) {
-            const message = err instanceof Error ? err.message : 'Не удалось переименовать';
-            Alert.alert('Ошибка', message);
+            const message = err instanceof Error ? err.message : uiT('m0370');
+            Alert.alert(uiT('m0484'), message);
           }
         }}
       />

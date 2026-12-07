@@ -2,6 +2,8 @@
  * Calculator — yarn substitution by length.
  */
 
+import { uiT } from '@/i18n/runtime';
+import { useOptionalI18n } from '@/i18n/provider';
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
@@ -26,6 +28,7 @@ import { Analytics } from '@/services/AnalyticsService';
 import { formatMoneyMinor, parsePriceToMinor } from '@/utils/yarnQuantity';
 
 export default function YarnSubstitutionCalculator() {
+  useOptionalI18n();
   const { yarnRepository } = useDatabase();
   const [origSkeins, setOrigSkeins] = useState('8');
   const [origMeters, setOrigMeters] = useState('120');
@@ -55,16 +58,16 @@ export default function YarnSubstitutionCalculator() {
   return (
     <>
       <CalculatorLayout
-        title="Замена пряжи"
-        description="Сколько мотков новой пряжи нужно по метражу."
+        title={uiT('m0215')}
+        description={uiT('m0653')}
         onCalculate={() =>
           run(() =>
             calculateYarnSubstitution({
-              originalSkeinCount: parseRequiredNumber(origSkeins, 'мотки'),
-              originalMetersPerSkein: parseRequiredNumber(origMeters, 'метраж'),
-              replacementMetersPerSkein: parseRequiredNumber(replMeters, 'метраж новой пряжи'),
+              originalSkeinCount: parseRequiredNumber(origSkeins, uiT('m0315')),
+              originalMetersPerSkein: parseRequiredNumber(origMeters, uiT('m0295')),
+              replacementMetersPerSkein: parseRequiredNumber(replMeters, uiT('m0301')),
               replacementWeightPerSkeinG: parseOptionalNumber(replWeight),
-              reservePercent: parseRequiredNumber(reserve, 'запас'),
+              reservePercent: parseRequiredNumber(reserve, uiT('m0224')),
               replacementPricePerSkeinMinor:
                 price.trim() === ''
                   ? undefined
@@ -88,19 +91,19 @@ export default function YarnSubstitutionCalculator() {
             <>
               <CalculatorPrimaryResult text={formatSkeinPurchase(result.skeinsToBuy)} />
               {result.totalCostMinor != null ? (
-                <Text>Стоимость: {formatMoneyMinor(result.totalCostMinor)}</Text>
+                <Text>{uiT('project.cost', { p0: formatMoneyMinor(result.totalCostMinor) })}</Text>
               ) : null}
             </>
           ) : null
         }
       >
-        <FormField label="Мотков по описанию" value={origSkeins} onChangeText={setOrigSkeins} keyboardType="numeric" />
-        <FormField label="Метров в мотке (оригинал)" value={origMeters} onChangeText={setOrigMeters} keyboardType="numeric" />
-        <Button title="Выбрать новую пряжу из склада" variant="secondary" onPress={() => setPickerVisible(true)} />
-        <FormField label="Метров в мотке (замена)" value={replMeters} onChangeText={setReplMeters} keyboardType="numeric" />
-        <FormField label="Вес мотка, г (необязательно)" value={replWeight} onChangeText={setReplWeight} keyboardType="numeric" />
+        <FormField label={uiT('m0320')} value={origSkeins} onChangeText={setOrigSkeins} keyboardType="numeric" />
+        <FormField label={uiT('m0304')} value={origMeters} onChangeText={setOrigMeters} keyboardType="numeric" />
+        <Button title={uiT('m0137')} variant="secondary" onPress={() => setPickerVisible(true)} />
+        <FormField label={uiT('m0303')} value={replMeters} onChangeText={setReplMeters} keyboardType="numeric" />
+        <FormField label={uiT('m0105')} value={replWeight} onChangeText={setReplWeight} keyboardType="numeric" />
         <ReserveField value={reserve} onChange={setReserve} />
-        <FormField label="Цена за моток, ₽" value={price} onChangeText={setPrice} keyboardType="numeric" />
+        <FormField label={uiT('m0788')} value={price} onChangeText={setPrice} keyboardType="numeric" />
       </CalculatorLayout>
       <YarnPickerModal
         visible={pickerVisible}

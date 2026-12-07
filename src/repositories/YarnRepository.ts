@@ -2,6 +2,7 @@
  * Yarn inventory repository — CRUD and local search.
  */
 
+import { uiT } from '@/i18n/runtime';
 import { StorageError } from '@/domain/errors';
 import type { Yarn } from '@/domain/types';
 import {
@@ -238,7 +239,7 @@ export class YarnRepository {
     const linkCount = this.countProjectLinks(id);
     if (linkCount > 0) {
       throw new StorageError(
-        'Пряжа используется в проектах. Сначала удалите её из проектов.'
+        uiT('m0575')
       );
     }
     try {
@@ -271,7 +272,7 @@ export class YarnRepository {
     }
     const next = existing.quantityMilliskeins + delta;
     if (next < 0) {
-      throw new StorageError('Недостаточно пряжи на складе');
+      throw new StorageError(uiT('m0391'));
     }
     return this.updateYarn(yarnId, { quantityMilliskeins: next });
   }
