@@ -45,8 +45,14 @@ export function pluralCategory (
 	} catch {
 		// Fall through to manual rules.
 	}
-	if (locale === 'ru') {
+	if (locale === 'ru' || locale === 'pl') {
 		return slavicFallback(n)
+	}
+	if (locale === 'ja') {
+		return 'other'
+	}
+	if (locale === 'fr' || locale === 'pt-BR') {
+		return n === 0 || n === 1 ? 'one' : 'other'
 	}
 	return n === 1 ? 'one' : 'other'
 }

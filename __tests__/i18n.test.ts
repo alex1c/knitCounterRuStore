@@ -54,8 +54,9 @@ describe('G2.2 i18n foundation', () => {
     expect(fallbackLocaleForStore('rustore')).toBe('ru');
     expect(mapSystemLanguageTag('ru-RU', 'en')).toBe('ru');
     expect(mapSystemLanguageTag('en-US', 'ru')).toBe('en');
-    expect(mapSystemLanguageTag('de-DE', 'en')).toBe('en');
-    expect(mapSystemLanguageTag('de-DE', 'ru')).toBe('ru');
+    expect(mapSystemLanguageTag('de-DE', 'en')).toBe('de');
+    expect(mapSystemLanguageTag('nl-NL', 'en')).toBe('en');
+    expect(mapSystemLanguageTag('nl-NL', 'ru')).toBe('ru');
     expect(resolveAppLocale('en', 'ru-RU', 'ru')).toBe('en');
     expect(resolveAppLocale('system', 'en-GB', 'ru')).toBe('en');
   });

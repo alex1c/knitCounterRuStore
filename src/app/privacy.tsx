@@ -23,10 +23,12 @@ import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function PrivacyScreen() {
   const { locale } = useOptionalI18n();
+  // Published legal pages exist only in RU and EN. Other UI languages
+  // open the already published English policy; no new legal copy is written.
   const policyUrl =
-    locale === 'en'
-      ? PUBLISHED_PRIVACY_POLICY_EN_URL
-      : PUBLISHED_PRIVACY_POLICY_URL;
+    locale === 'ru'
+      ? PUBLISHED_PRIVACY_POLICY_URL
+      : PUBLISHED_PRIVACY_POLICY_EN_URL;
   const openPublishedPolicy = () => {
     void Linking.openURL(policyUrl);
   };

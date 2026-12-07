@@ -47,6 +47,7 @@ export function Button({
       {...rest}
     >
       <Text
+        numberOfLines={2}
         style={[
           styles.label,
           onPrimary ? styles.labelOnPrimary : styles.labelOnSurface,
@@ -77,6 +78,8 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.button,
+    textAlign: 'center',
+    flexShrink: 1,
   },
   labelOnPrimary: {
     color: '#FFFFFF',

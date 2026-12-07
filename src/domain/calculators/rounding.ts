@@ -53,9 +53,9 @@ export function formatGrams(value: number): string {
   const digits =
     getActiveUnitSystem() === 'imperial'
       ? 2
-      : getActiveLocale() === 'en'
-        ? 1
-        : 0;
+      : getActiveLocale() === 'ru'
+        ? 0
+        : 1;
   return formatWeightG(value, digits);
 }
 
@@ -75,12 +75,16 @@ export function formatSkeinPurchase(count: number): string {
 }
 
 function skeinWord(count: number): string {
-  if (getActiveLocale() === 'en') {
-    return count === 1 ? uiT('m0321') : uiT('m0319');
+  const locale = getActiveLocale();
+  if (locale === 'ru' || locale === 'pl') {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return uiT('m0321');
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return uiT('m0314');
+    return uiT('m0319');
   }
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return uiT('m0321');
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return uiT('m0314');
-  return uiT('m0319');
+  if (locale === 'fr' || locale === 'pt-BR') {
+    return count <= 1 ? uiT('m0321') : uiT('m0319');
+  }
+  return count === 1 ? uiT('m0321') : uiT('m0319');
 }

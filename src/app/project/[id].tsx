@@ -26,6 +26,7 @@ import { Screen } from '@/components/ui/Screen';
 import {
   getCraftTypeLabel,
   getProjectStatusLabel,
+  localizeStoredProjectName,
 } from '@/domain/labels';
 import {
   formatNextRuleHint,
@@ -429,7 +430,7 @@ export default function ProjectDetailScreen() {
       </Modal>
 
       <View style={styles.header}>
-        <Text style={styles.title}>{project.name}</Text>
+        <Text style={styles.title}>{localizeStoredProjectName(project.name)}</Text>
         <Text style={styles.meta}>
           {getProjectStatusLabel(project.status)} · {getCraftTypeLabel(project.craftType)}
           {project.projectType ? ` · ${project.projectType}` : ''}

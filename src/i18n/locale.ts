@@ -5,24 +5,75 @@
  */
 
 /** User preference stored in app_settings (manual override or follow system). */
-export type LocalePreference = 'system' | 'ru' | 'en'
+export type LocalePreference =
+	| 'system'
+	| 'ru'
+	| 'en'
+	| 'de'
+	| 'fr'
+	| 'es'
+	| 'pt-BR'
+	| 'it'
+	| 'pl'
+	| 'tr'
+	| 'ja'
 
 /** Concrete UI language after resolving system + preference. */
-export type AppLocale = 'ru' | 'en'
+export type AppLocale = Exclude<LocalePreference, 'system'>
 
 export const LOCALE_PREFERENCES: readonly LocalePreference[] = [
 	'system',
 	'ru',
 	'en',
+	'de',
+	'fr',
+	'es',
+	'pt-BR',
+	'it',
+	'pl',
+	'tr',
+	'ja',
 ] as const
 
-export const APP_LOCALES: readonly AppLocale[] = ['ru', 'en'] as const
+export const APP_LOCALES: readonly AppLocale[] = [
+	'ru',
+	'en',
+	'de',
+	'fr',
+	'es',
+	'pt-BR',
+	'it',
+	'pl',
+	'tr',
+	'ja',
+] as const
 
 /** Native endonyms for the language selector (not translated via catalogs). */
 export const LOCALE_NATIVE_NAMES: Record<LocalePreference, string> = {
 	system: 'System',
 	ru: 'Русский',
 	en: 'English',
+	de: 'Deutsch',
+	fr: 'Français',
+	es: 'Español',
+	'pt-BR': 'Português (Brasil)',
+	it: 'Italiano',
+	pl: 'Polski',
+	tr: 'Türkçe',
+	ja: '日本語',
+}
+
+const PRIMARY_TO_LOCALE: Record<string, AppLocale> = {
+	ru: 'ru',
+	en: 'en',
+	de: 'de',
+	fr: 'fr',
+	es: 'es',
+	pt: 'pt-BR',
+	it: 'it',
+	pl: 'pl',
+	tr: 'tr',
+	ja: 'ja',
 }
 
 export function isLocalePreference (
@@ -45,7 +96,11 @@ export function fallbackLocaleForStore (
 	return storeId === 'googleplay' ? 'en' : 'ru'
 }
 
-/** Maps BCP-47 / OS language tags onto a supported AppLocale. */
+/**
+ * Maps BCP-47 / OS language tags onto a supported AppLocale.
+ * Regional variants such as de-AT, fr-CA, es-MX, pt-PT, and ja-JP
+ * resolve to the matching catalog. Unsupported tags use the store fallback.
+ */
 export function mapSystemLanguageTag (
 	tag: string | null | undefined,
 	fallback: AppLocale
@@ -53,14 +108,12 @@ export function mapSystemLanguageTag (
 	if (!tag) {
 		return fallback
 	}
-	const primary = tag.trim().toLowerCase().split(/[-_]/)[0] ?? ''
-	if (primary === 'ru') {
-		return 'ru'
+	const normalized = tag.trim().toLowerCase().replace(/_/g, '-')
+	if (normalized === 'pt' || normalized.startsWith('pt-')) {
+		return 'pt-BR'
 	}
-	if (primary === 'en') {
-		return 'en'
-	}
-	return fallback
+	const primary = normalized.split('-')[0] ?? ''
+	return PRIMARY_TO_LOCALE[primary] ?? fallback
 }
 
 /**
@@ -78,9 +131,22 @@ export function resolveAppLocale (
 	return mapSystemLanguageTag(systemLanguageTag, fallback)
 }
 
+const INTL_LOCALES: Record<AppLocale, string> = {
+	ru: 'ru-RU',
+	en: 'en-US',
+	de: 'de-DE',
+	fr: 'fr-FR',
+	es: 'es-ES',
+	'pt-BR': 'pt-BR',
+	it: 'it-IT',
+	pl: 'pl-PL',
+	tr: 'tr-TR',
+	ja: 'ja-JP',
+}
+
 /** Intl locale tag for date/number formatting. */
 export function toIntlLocale (locale: AppLocale): string {
-	return locale === 'en' ? 'en-US' : 'ru-RU'
+	return INTL_LOCALES[locale] ?? 'en-US'
 }
 
 /**
@@ -95,6 +161,10 @@ export function normalizeLocalePreference (
 	}
 	if (isLocalePreference(raw)) {
 		return raw
+	}
+	// Accept stored pt / pt-PT as the Brazilian Portuguese catalog.
+	if (raw === 'pt' || raw === 'pt-PT') {
+		return 'pt-BR'
 	}
 	return 'system'
 }

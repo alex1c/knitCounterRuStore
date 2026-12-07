@@ -18,6 +18,7 @@ module.exports = [
       'jest.setup.js',
       'plugins/*',
       'scripts/*',
+      '.qa-tmp/*',
     ],
   },
 ];

@@ -19,6 +19,10 @@ export default function TabLayout() {
         tabBarStyle: {
           paddingBottom: 4,
         },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          textAlign: 'center',
+        },
       }}
     >
       <Tabs.Screen

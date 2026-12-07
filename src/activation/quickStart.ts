@@ -2,7 +2,7 @@
  * Quick-start helpers that reuse the existing project/counter model.
  */
 
-import { getActiveLocale } from '@/i18n/runtime';
+import { getActiveLocale, uiT } from '@/i18n/runtime';
 import type { KnittingProject } from '@/domain/types';
 import type { ProjectService } from '@/services/ProjectService';
 
@@ -13,9 +13,9 @@ export const QUICK_START_PROJECT_NAME_EN = 'My knitting';
 
 /** Localized quick-start name for a newly created project. */
 export function getQuickStartProjectName (): string {
-  return getActiveLocale() === 'en'
-    ? QUICK_START_PROJECT_NAME_EN
-    : QUICK_START_PROJECT_NAME;
+  return getActiveLocale() === 'ru'
+    ? QUICK_START_PROJECT_NAME
+    : uiT('defaults.quickStart');
 }
 
 /**

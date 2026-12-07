@@ -12,6 +12,7 @@ import {
   getCraftTypeLabel,
   getProjectStatusLabel,
   localizeStoredDefaultName,
+  localizeStoredProjectName,
   DEFAULT_COUNTER_NAME,
 } from '@/domain/labels';
 import type { Counter, KnittingProject, ProjectPart } from '@/domain/types';
@@ -44,13 +45,13 @@ export function ProjectCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={uiT('m0558', { p0: project.name })}
+      accessibilityLabel={uiT('m0558', { p0: localizeStoredProjectName(project.name) })}
       onPress={onPress}
     >
       <Card style={styles.card}>
         <View style={styles.header}>
           <Text style={styles.name} numberOfLines={2}>
-            {project.name}
+            {localizeStoredProjectName(project.name)}
           </Text>
           <View style={styles.statusBadge}>
             <Text style={styles.statusText}>

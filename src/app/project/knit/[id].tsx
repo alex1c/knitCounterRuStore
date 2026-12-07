@@ -21,6 +21,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppBanner } from '@/components/ads/AppBanner';
 import { RowRuleBanner } from '@/components/knitting/RowRuleBanner';
 import { KnittingDocumentPickerModal } from '@/components/knitting/KnittingDocumentPickerModal';
+import {
+  localizeStoredDefaultName,
+  localizeStoredProjectName,
+} from '@/domain/labels';
 import type { Counter, KnittingSession, ProjectDocument } from '@/domain/types';
 import { useProjectDetail } from '@/hooks/useProjectDetail';
 import { setLastKnitProjectId } from '@/activation/settings';
@@ -329,11 +333,11 @@ export default function KnittingScreen() {
         </Pressable>
         <View style={styles.headerText}>
           <Text style={styles.projectName} numberOfLines={1}>
-            {project.name}
+            {localizeStoredProjectName(project.name)}
           </Text>
           {activePart ? (
             <Text style={styles.partName} numberOfLines={1}>
-              {activePart.name}
+              {localizeStoredDefaultName(activePart.name)}
             </Text>
           ) : null}
         </View>

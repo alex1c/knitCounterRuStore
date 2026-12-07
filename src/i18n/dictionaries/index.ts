@@ -1,6 +1,14 @@
 import type { AppLocale } from '../locale'
+import { de } from './de'
 import { en } from './en'
+import { es } from './es'
+import { fr } from './fr'
+import { it } from './it'
+import { ja } from './ja'
+import { pl } from './pl'
+import { ptBR } from './pt-BR'
 import { ru, type MessageCatalog, type MessageKey } from './ru'
+import { tr } from './tr'
 
 export type { MessageCatalog, MessageKey }
 
@@ -8,6 +16,14 @@ export type { MessageCatalog, MessageKey }
 export const catalogs: Record<AppLocale, MessageCatalog> = {
 	ru,
 	en,
+	de,
+	fr,
+	es,
+	'pt-BR': ptBR,
+	it,
+	pl,
+	tr,
+	ja,
 }
 
 /**

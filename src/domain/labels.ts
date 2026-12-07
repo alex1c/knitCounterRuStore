@@ -2,7 +2,10 @@
  * Russian UI labels for persisted domain codes.
  */
 
+import { catalogs } from '@/i18n/dictionaries';
+import { APP_LOCALES } from '@/i18n/locale';
 import { getActiveLocale, uiT } from '@/i18n/runtime';
+import type { MessageKey } from '@/i18n/dictionaries';
 import type { CraftType, ProjectStatus } from './codes';
 
 export function getCraftTypeLabels (): Record<CraftType, string> {
@@ -98,12 +101,12 @@ export const DEFAULT_COUNTER_NAME_EN = 'Row';
 
 /** Localized default part name written only when a new project is created. */
 export function getDefaultPartNameForCreate (): string {
-  return getActiveLocale() === 'en' ? DEFAULT_PART_NAME_EN : DEFAULT_PART_NAME;
+  return getActiveLocale() === 'ru' ? DEFAULT_PART_NAME : uiT('defaults.part');
 }
 
 /** Localized default counter name written only when a new counter is created. */
 export function getDefaultCounterNameForCreate (): string {
-  return getActiveLocale() === 'en' ? DEFAULT_COUNTER_NAME_EN : DEFAULT_COUNTER_NAME;
+  return getActiveLocale() === 'ru' ? DEFAULT_COUNTER_NAME : uiT('defaults.counter');
 }
 
 export function getCraftTypeLabel(craftType: CraftType): string {
@@ -114,13 +117,37 @@ export function getProjectStatusLabel(status: ProjectStatus): string {
   return getProjectStatusLabels()[status];
 }
 
+function isKnownDefaultName (name: string, key: MessageKey): boolean {
+  return APP_LOCALES.some((locale) => catalogs[locale][key] === name);
+}
+
 /** Display label for a stored default part/counter name when it is still the system default. */
 export function localizeStoredDefaultName (name: string): string {
-  if (name === DEFAULT_PART_NAME || name === DEFAULT_PART_NAME_EN) {
+  if (
+    name === DEFAULT_PART_NAME ||
+    name === DEFAULT_PART_NAME_EN ||
+    isKnownDefaultName(name, 'defaults.part')
+  ) {
     return uiT('defaults.part');
   }
-  if (name === DEFAULT_COUNTER_NAME || name === DEFAULT_COUNTER_NAME_EN) {
+  if (
+    name === DEFAULT_COUNTER_NAME ||
+    name === DEFAULT_COUNTER_NAME_EN ||
+    isKnownDefaultName(name, 'defaults.counter')
+  ) {
     return uiT('defaults.counter');
+  }
+  return name;
+}
+
+/** Display label for a stored quick-start project name when it is still the system default. */
+export function localizeStoredProjectName (name: string): string {
+  if (
+    name === 'Моё вязание' ||
+    name === 'My knitting' ||
+    isKnownDefaultName(name, 'defaults.quickStart')
+  ) {
+    return uiT('defaults.quickStart');
   }
   return name;
 }

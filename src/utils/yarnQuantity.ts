@@ -31,11 +31,9 @@ export function formatSkeinQuantity(milliskeins: number): string {
   const formatted = formatNumber(skeins, 1);
   const locale = getActiveLocale();
   let word: string;
-  if (locale === 'en') {
-    word = Math.abs(skeins - 1) < 0.05 ? uiT('m0321') : uiT('m0319');
-  } else {
-    const intPart = Math.floor(skeins);
-    const frac = skeins - intPart;
+  const intPart = Math.floor(skeins);
+  const frac = skeins - intPart;
+  if (locale === 'ru' || locale === 'pl') {
     word = uiT('m0319');
     if (frac > 0.05) {
       word = uiT('m0314');
@@ -47,6 +45,10 @@ export function formatSkeinQuantity(milliskeins: number): string {
         word = uiT('m0314');
       }
     }
+  } else if (locale === 'fr' || locale === 'pt-BR') {
+    word = skeins <= 1 ? uiT('m0321') : uiT('m0319');
+  } else {
+    word = Math.abs(skeins - 1) < 0.05 ? uiT('m0321') : uiT('m0319');
   }
   return `${formatted} ${word}`;
 }
