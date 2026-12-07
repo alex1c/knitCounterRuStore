@@ -72,6 +72,33 @@ export function formatGaugeCount (
 	})
 }
 
+/**
+ * Active craft window only (10 cm or 4 in).
+ * Sample explanations multiply into this window — never mix ×10 with inches.
+ */
+export function formatGaugePrimaryWindow (
+	countPer10Cm: number,
+	kind: 'stitches' | 'rows',
+	system: UnitSystem = getActiveUnitSystem()
+): string {
+	const label = kind === 'rows' ? uiT('units.rows') : uiT('units.stitches')
+	if (system === 'imperial') {
+		const per4 = per10CmToPer4In(countPer10Cm)
+		return `${formatNumber(per4, 2)} ${label} / 4 ${uiT('units.in')}`
+	}
+	return uiT('units.gaugeMetric', {
+		p0: formatNumber(countPer10Cm, 2),
+		p1: label,
+	})
+}
+
+/** Multiplier used with the active gauge window in sample explanations. */
+export function gaugeExplanationMultiplier (
+	system: UnitSystem = getActiveUnitSystem()
+): 4 | 10 {
+	return system === 'imperial' ? 4 : 10
+}
+
 /** Formats a displayed input number without changing stored precision. */
 export function formatUnitInput (
 	value: number,
