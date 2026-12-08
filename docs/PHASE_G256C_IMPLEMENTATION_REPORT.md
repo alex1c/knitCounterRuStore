@@ -2,6 +2,7 @@
 
 **Branch:** `feature/google-play-adaptation`  
 **Baseline:** `d2f4654abfb3d4806701a8c52ec14716d52e6b7b`  
+**Result SHA:** `1c2569df6c7d0855e1417c2cbf810be1fa2ada36`  
 **Date:** 2026-12-08  
 **Plan:** `PHASE_G256A_GATE_FLIP_PLAN.md`  
 **Preconditions:** Privacy Center EN/RU live; owner approved Play units `-7…-12` and monetization activation.
