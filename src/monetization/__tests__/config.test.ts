@@ -3,9 +3,15 @@
  */
 
 import {
+  setActiveAppVariantForTests,
+  setActiveStoreIdForTests,
+} from '@/config/active-store';
+import {
   BANNER_PLACEMENTS,
   DOCUMENT_VIEWER_BANNER_ENABLED,
   FORBIDDEN_DEMO_AD_UNIT_IDS,
+  GOOGLEPLAY_BANNER_PLACEMENTS,
+  GOOGLEPLAY_INTERSTITIAL_AD_UNIT_ID,
   INTERSTITIAL_AD_UNIT_ID,
   INTERSTITIAL_ENABLED,
   INTERSTITIAL_POLICY,
@@ -23,13 +29,30 @@ import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
 import { CriticalOperationGate } from '@/monetization/CriticalOperationGate';
 
 describe('monetization production IDs', () => {
-  it('maps banner placements to production units', () => {
+  afterEach(() => {
+    setActiveStoreIdForTests(null);
+    setActiveAppVariantForTests(undefined);
+  });
+
+  it('maps RuStore banner placements to production units', () => {
+    setActiveStoreIdForTests('rustore');
     expect(resolveBannerUnitId('projects')).toBe('R-M-19973799-1');
     expect(resolveBannerUnitId('yarn')).toBe('R-M-19973799-2');
     expect(resolveBannerUnitId('calculators')).toBe('R-M-19973799-3');
     expect(resolveBannerUnitId('knitting')).toBe('R-M-19973799-5');
     expect(resolveBannerUnitId('documents')).toBe('R-M-19973799-6');
     expect(resolveInterstitialUnitId()).toBe('R-M-19973799-4');
+  });
+
+  it('maps Google Play banner placements to owner production units', () => {
+    setActiveStoreIdForTests('googleplay');
+    expect(resolveBannerUnitId('projects')).toBe('R-M-19973799-7');
+    expect(resolveBannerUnitId('yarn')).toBe('R-M-19973799-8');
+    expect(resolveBannerUnitId('calculators')).toBe('R-M-19973799-9');
+    expect(resolveBannerUnitId('knitting')).toBe('R-M-19973799-10');
+    expect(resolveBannerUnitId('documents')).toBe('R-M-19973799-11');
+    expect(resolveInterstitialUnitId()).toBe('R-M-19973799-12');
+    expect(GOOGLEPLAY_INTERSTITIAL_AD_UNIT_ID).toBe('R-M-19973799-12');
   });
 
   it('keeps knit and document banners enabled by default', () => {
@@ -44,6 +67,7 @@ describe('monetization production IDs', () => {
   });
 
   it('uses official demo units outside production and production IDs in release', () => {
+    setActiveStoreIdForTests('rustore');
     expect(resolveRuntimeBannerUnitId('knitting', false)).toBe(
       YANDEX_DEMO_AD_UNITS.banner
     );
@@ -63,12 +87,35 @@ describe('monetization production IDs', () => {
       'R-M-19973799-1'
     );
     expect(resolveRuntimeInterstitialUnitId(true)).toBe('R-M-19973799-4');
+
+    setActiveStoreIdForTests('googleplay');
+    expect(resolveRuntimeBannerUnitId('knitting', true)).toBe(
+      'R-M-19973799-10'
+    );
+    expect(resolveRuntimeBannerUnitId('documents', true)).toBe(
+      'R-M-19973799-11'
+    );
+    expect(resolveRuntimeInterstitialUnitId(true)).toBe('R-M-19973799-12');
+  });
+
+  it('keeps QA on official demo banner IDs for both stores', () => {
+    setActiveAppVariantForTests('qa');
+    setActiveStoreIdForTests('googleplay');
+    expect(resolveRuntimeBannerUnitId('projects', true)).toBe(
+      'demo-banner-yandex'
+    );
+    setActiveStoreIdForTests('rustore');
+    expect(resolveRuntimeBannerUnitId('knitting', true)).toBe(
+      'demo-banner-yandex'
+    );
   });
 
   it('does not use known demo unit IDs', () => {
     const all = [
       ...Object.values(BANNER_PLACEMENTS),
+      ...Object.values(GOOGLEPLAY_BANNER_PLACEMENTS),
       INTERSTITIAL_AD_UNIT_ID,
+      GOOGLEPLAY_INTERSTITIAL_AD_UNIT_ID,
     ];
     for (const id of all) {
       expect(FORBIDDEN_DEMO_AD_UNIT_IDS).not.toContain(id);

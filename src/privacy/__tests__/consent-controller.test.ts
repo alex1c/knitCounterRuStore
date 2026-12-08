@@ -186,19 +186,20 @@ describe('consent controller (G2.5.4)', () => {
 		expect(isAnalyticsTransmissionEnabledForTests()).toBe(false);
 	});
 
-	it('keeps Play ads/analytics closed even after notice', async () => {
+	it('opens Play ads after notice while analytics stays pending', async () => {
 		setActiveStoreIdForTests('googleplay');
 		process.env.EXPO_PUBLIC_FORCE_CONSENT_UI = '1';
 		const settings = memorySettings();
 		bootstrapConsent(settings);
 		const next = await acknowledgeMonetizationNotice();
 		expect(next.state.ads).toBe('granted');
-		expect(next.adsAllowed).toBe(false);
+		expect(next.adsAllowed).toBe(true);
 		expect(next.analyticsAllowed).toBe(false);
+		expect(next.yandexUserConsent).toBe(false);
 		delete process.env.EXPO_PUBLIC_FORCE_CONSENT_UI;
 	});
 
-	it('CONSENT_REQUIRED refuse keeps policy serve-after-refuse without Play init', async () => {
+	it('CONSENT_REQUIRED refuse keeps Play serve-after-refuse with NPA', async () => {
 		process.env.EXPO_PUBLIC_PRIVACY_REGION = 'EEA';
 		setActiveStoreIdForTests('googleplay');
 		const settings = memorySettings();
@@ -213,7 +214,8 @@ describe('consent controller (G2.5.4)', () => {
 		expect(
 			next.requirement.regional.serveAdsWhenPersonalizationDenied
 		).toBe(true);
-		expect(next.adsAllowed).toBe(false);
+		expect(next.adsAllowed).toBe(true);
+		expect(next.analyticsAllowed).toBe(false);
 	});
 
 	it('surfaces persistence errors and retries successfully', async () => {

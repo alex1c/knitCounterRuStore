@@ -2,11 +2,16 @@
  * Production AppMetrica + Yandex Mobile Ads identifiers.
  *
  * Release builds must resolve ONLY to these IDs — never demo/test units.
+ * RuStore and Google Play use separate production banner / interstitial units
+ * under the same Yandex cabinet app id `19973799`.
  */
 
 import Constants from 'expo-constants';
 
-import { isQaAppVariant } from '@/config/active-store';
+import {
+  getActiveStoreId,
+  isQaAppVariant,
+} from '@/config/active-store';
 
 /** AppMetrica production API key. */
 export const APPMETRICA_API_KEY = '88e67439-1cd0-4a11-86d4-801bb1abf30a';
@@ -15,7 +20,8 @@ export const APPMETRICA_API_KEY = '88e67439-1cd0-4a11-86d4-801bb1abf30a';
 export const YANDEX_APP_ID = '19973799';
 
 /**
- * Banner placement groups → production unit IDs.
+ * RuStore banner placement groups → production unit IDs.
+ * Kept as `BANNER_PLACEMENTS` for release validators and RuStore callers.
  */
 export const BANNER_PLACEMENTS = {
   projects: 'R-M-19973799-1',
@@ -23,6 +29,18 @@ export const BANNER_PLACEMENTS = {
   calculators: 'R-M-19973799-3',
   knitting: 'R-M-19973799-5',
   documents: 'R-M-19973799-6',
+} as const;
+
+/**
+ * Google Play banner placement groups → production unit IDs (owner cabinet).
+ * Placement keys match RuStore so UI wiring stays store-agnostic.
+ */
+export const GOOGLEPLAY_BANNER_PLACEMENTS = {
+  projects: 'R-M-19973799-7',
+  yarn: 'R-M-19973799-8',
+  calculators: 'R-M-19973799-9',
+  knitting: 'R-M-19973799-10',
+  documents: 'R-M-19973799-11',
 } as const;
 
 /** Knit-screen sticky banner. Enabled by default; layout reserves the slot. */
@@ -34,6 +52,7 @@ export const DOCUMENT_VIEWER_BANNER_ENABLED = true;
 /**
  * Temporary 1.1.0 mitigation for open defect QA-FS-01.
  * Keep interstitial IDs, cooldown, cap, and lifecycle code for a later re-enable.
+ * Remains false for both RuStore and Google Play.
  */
 export const INTERSTITIAL_ENABLED = false;
 
@@ -61,8 +80,11 @@ export const YANDEX_DEMO_AD_UNITS = {
 
 export type BannerPlacement = keyof typeof BANNER_PLACEMENTS;
 
-/** Production interstitial unit. */
+/** RuStore production interstitial unit (reserve; product path disabled). */
 export const INTERSTITIAL_AD_UNIT_ID = 'R-M-19973799-4';
+
+/** Google Play production interstitial unit (reserve; product path disabled). */
+export const GOOGLEPLAY_INTERSTITIAL_AD_UNIT_ID = 'R-M-19973799-12';
 
 /** Known Yandex demo/test unit IDs — must never appear in production resolution. */
 export const FORBIDDEN_DEMO_AD_UNIT_IDS = [
@@ -109,19 +131,34 @@ export function shouldUseDemoAdUnits(
 }
 
 /**
- * Resolves the production banner unit for a placement.
+ * Production banner map for the active store (RuStore IDs stay unchanged).
+ */
+export function getBannerPlacementsForStore(
+  storeId = getActiveStoreId()
+): Record<BannerPlacement, string> {
+  return storeId === 'googleplay'
+    ? GOOGLEPLAY_BANNER_PLACEMENTS
+    : BANNER_PLACEMENTS;
+}
+
+/**
+ * Resolves the production banner unit for a placement on the active store.
  * Never falls back to demo IDs.
  */
 export function resolveBannerUnitId(placement: BannerPlacement): string {
-  const unitId = BANNER_PLACEMENTS[placement];
+  const unitId = getBannerPlacementsForStore()[placement];
   assertProductionAdUnit(unitId);
   return unitId;
 }
 
-/** Resolves the production interstitial unit. */
+/** Resolves the production interstitial unit for the active store. */
 export function resolveInterstitialUnitId(): string {
-  assertProductionAdUnit(INTERSTITIAL_AD_UNIT_ID);
-  return INTERSTITIAL_AD_UNIT_ID;
+  const unitId =
+    getActiveStoreId() === 'googleplay'
+      ? GOOGLEPLAY_INTERSTITIAL_AD_UNIT_ID
+      : INTERSTITIAL_AD_UNIT_ID;
+  assertProductionAdUnit(unitId);
+  return unitId;
 }
 
 /**

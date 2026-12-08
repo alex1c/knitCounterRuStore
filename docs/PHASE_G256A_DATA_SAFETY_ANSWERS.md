@@ -2,7 +2,7 @@
 
 **Package:** `com.calculatorplatform.knitcounter`  
 **Audience:** owner paste into Play Console → App content → Data safety  
-**Target state:** Google Play production with **Yandex Mobile Ads 8.7.0** and **AppMetrica** active (`optionalAdsEnabled=true`, `optionalAnalyticsEnabled=true`)  
+**Target state:** Google Play production with **Yandex Mobile Ads 8.7.0** and **AppMetrica** active (`optionalAdsEnabled=true`, `optionalAnalyticsEnabled=true`) — **activated in G2.5.6c**  
 **Privacy URLs (after Landing publish):** EN `https://forest-music.ru/privacy/knitcounter/` · RU `…/ru.html`  
 **Sources cross-checked:** [Yandex Ads App Privacy](https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android), [AppMetrica Data safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety), Google Play Data safety form concepts, Knit consent policy v2  
 **Do not copy** Shift Calendar answers verbatim.

@@ -88,9 +88,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const previousExtra =
     config.extra && typeof config.extra === 'object' ? config.extra : {};
 
-  const adsEnabled = storeId === 'rustore';
+  // Mirror STORE_CONFIGS after G2.5.6c (both stores open). Cannot import src/.
+  const adsEnabled = true;
   // QA of both stores must not initialize native AppMetrica.
-  const analyticsEnabled = storeId === 'rustore' && !isQa;
+  const analyticsEnabled = !isQa;
 
   // Keep android.package (= Java/Kotlin namespace + BuildConfig) unchanged for
   // QA. applicationId is overridden to *.qa by withQaApplicationId so the

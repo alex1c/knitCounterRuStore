@@ -123,8 +123,16 @@ describe('AppMetrica analytics consent (G2.5.4)', () => {
 		expect(opens).toHaveLength(1);
 	});
 
-	it('never enables transmission on Play store gate', () => {
+	it('enables transmission on Play after store gate flip', () => {
 		setActiveStoreIdForTests('googleplay');
+		setAnalyticsTransmissionEnabled(true);
+		expect(isAnalyticsTransmissionEnabledForTests()).toBe(true);
+		expect(AppMetrica.activate).toHaveBeenCalled();
+	});
+
+	it('never enables transmission on QA variant', () => {
+		setActiveStoreIdForTests('googleplay');
+		setActiveAppVariantForTests('qa');
 		setAnalyticsTransmissionEnabled(true);
 		expect(isAnalyticsTransmissionEnabledForTests()).toBe(false);
 		expect(AppMetrica.activate).not.toHaveBeenCalled();

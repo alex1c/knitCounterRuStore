@@ -1,7 +1,8 @@
 # Synchronous Play production gate flip plan
 
 **Principle:** ads on by default where not prohibited; no new voluntary restrictions.  
-**Hard stop:** do **not** flip gates or ship a monetized Play AAB until Privacy Center is live **and** Play ad unit IDs are confirmed.
+**Status:** Executed in **G2.5.6c** (Privacy Center live; Play units `-7…-12` confirmed).  
+**Hard stop (historical):** do **not** flip gates or ship a monetized Play AAB until Privacy Center is live **and** Play ad unit IDs are confirmed.
 
 ## Preconditions (ordered)
 

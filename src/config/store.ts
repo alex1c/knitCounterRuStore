@@ -50,12 +50,13 @@ export type StoreConfig = {
   privacyPolicyUrlStatus: PrivacyPolicyUrlStatus;
   /**
    * Optional ads SDK for this store.
-   * Google Play stays disabled until G2.5 compliance acceptance.
+   * Both RuStore and Google Play are open after G2.5.6c (consent still gates).
    */
   optionalAdsEnabled: boolean;
   /**
    * Optional analytics SDK for this store.
-   * Google Play stays disabled until G2.5 compliance acceptance.
+   * Both RuStore and Google Play are open after G2.5.6c (consent still gates;
+   * QA variants force analytics off via areStoreAnalyticsEnabled).
    */
   optionalAnalyticsEnabled: boolean;
 };
@@ -98,10 +99,10 @@ export const STORE_CONFIGS: Record<StoreId, StoreConfig> = {
     otherAppsUrl: null,
     privacyPolicyUrl: PUBLISHED_PRIVACY_POLICY_EN_URL,
     privacyPolicyUrlStatus: 'published',
-    // G2.5.2: foundation lands with Play gates still closed until owner
-    // activation checklist (cabinet, Data Safety, Privacy Center publish).
-    optionalAdsEnabled: false,
-    optionalAnalyticsEnabled: false,
+    // G2.5.6c: Play monetization activated after Privacy Center publish +
+    // confirmed Play production units R-M-19973799-7…12.
+    optionalAdsEnabled: true,
+    optionalAnalyticsEnabled: true,
   },
 };
 

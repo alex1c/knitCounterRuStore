@@ -68,13 +68,14 @@ describe('SDK init order (G2.5.4)', () => {
 		resetAnalyticsForTests();
 	});
 
-	it('does not initialize on Play even with mayInitialize true', async () => {
+	it('initializes on Play when mayInitialize is true after G2.5.6c', async () => {
 		setActiveStoreIdForTests('googleplay');
 		await expect(
 			initializeYandexAds({ userConsent: true, mayInitialize: true })
-		).resolves.toBe(false);
-		expect(MobileAds.initialize).not.toHaveBeenCalled();
-		expect(MobileAds.setUserConsent).not.toHaveBeenCalled();
+		).resolves.toBe(true);
+		expect(MobileAds.setUserConsent).toHaveBeenCalledWith(true);
+		expect(MobileAds.setLocationConsent).toHaveBeenCalledWith(false);
+		expect(MobileAds.initialize).toHaveBeenCalled();
 	});
 
 	it('does not initialize on RuStore while mayInitialize is false', async () => {

@@ -4,7 +4,7 @@
  * Store-aware: pass --store=rustore|googleplay or set APP_STORE.
  *
  * Pattern adapted from shiftCalendarRuStore / bloodPressureDiaryRuStore
- * validate-release-config.cjs. Knit Counter IDs and G2.1 Play ads-off gates only.
+ * validate-release-config.cjs. Knit Counter IDs and G2.5.6c Play ads-on gates.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -111,8 +111,8 @@ function resolveStore(storeId) {
     storeId: 'googleplay',
     appUrl: PLAY_URL,
     privacyPolicyUrl: PLAY_PRIVACY,
-    optionalAdsEnabled: false,
-    optionalAnalyticsEnabled: false,
+    optionalAdsEnabled: true,
+    optionalAnalyticsEnabled: true,
   };
 }
 
@@ -218,15 +218,22 @@ assertIncludes(storeSrc, PACKAGE_ID, 'store.ts listing URLs must keep the publis
 assertIncludes(storeSrc, "optionalAdsEnabled: true", 'RuStore ads gate missing');
 assertIncludes(
   storeSrc,
-  'optionalAdsEnabled: false',
-  'Google Play ads must stay disabled until G2.5'
+  'optionalAdsEnabled: true',
+  'Google Play ads gate must be enabled after G2.5.6c'
 );
 assertIncludes(
   storeSrc,
-  'optionalAnalyticsEnabled: false',
-  'Google Play analytics must stay disabled until G2.5'
+  'optionalAnalyticsEnabled: true',
+  'Google Play analytics gate must be enabled after G2.5.6c'
 );
-ok('store.ts keeps package, listing URLs, and Play ads/analytics off');
+// Ensure no leftover Play-off literals remain in STORE_CONFIGS.
+if (/googleplay:[\s\S]*?optionalAdsEnabled:\s*false/.test(storeSrc)) {
+  fail('Google Play optionalAdsEnabled must not stay false after G2.5.6c');
+}
+if (/googleplay:[\s\S]*?optionalAnalyticsEnabled:\s*false/.test(storeSrc)) {
+  fail('Google Play optionalAnalyticsEnabled must not stay false after G2.5.6c');
+}
+ok('store.ts keeps package, listing URLs, and Play ads/analytics on');
 
 if (!adsSrc.includes('INTERSTITIAL_ENABLED = false')) {
   fail('interstitial must remain disabled in both stores');
@@ -234,10 +241,17 @@ if (!adsSrc.includes('INTERSTITIAL_ENABLED = false')) {
 if (!adsSrc.includes("R-M-19973799-1") || !adsSrc.includes("R-M-19973799-5")) {
   fail('RuStore production banner IDs missing from monetization config');
 }
+if (
+  !adsSrc.includes("R-M-19973799-7") ||
+  !adsSrc.includes("R-M-19973799-11") ||
+  !adsSrc.includes("R-M-19973799-12")
+) {
+  fail('Google Play production banner/interstitial IDs missing from monetization config');
+}
 if (!adsSrc.includes('demo-banner-yandex')) {
   fail('official demo banner ID missing for QA/dev');
 }
-ok('monetization config keeps production IDs, demo QA IDs, and interstitial off');
+ok('monetization config keeps store-aware production IDs, demo QA IDs, and interstitial off');
 
 for (const dep of FORBIDDEN_DEPENDENCIES) {
   if (packageJson.dependencies?.[dep] || packageJson.devDependencies?.[dep]) {
@@ -332,7 +346,11 @@ if (stage === 'prebuild' || stage === 'release') {
     fail(`stage ${stage} requires android/app/build.gradle`);
   }
 }
-if (fs.existsSync(gradlePath)) {
+// Source stage validates Expo/store source only. A local gitignored android/
+// tree may be a stale QA prebuild and must not fail store-config checks.
+if (stage === 'source' && !gradleOverride) {
+  ok('source stage does not claim generated native artifacts');
+} else if (fs.existsSync(gradlePath)) {
   const gradle = fs.readFileSync(gradlePath, 'utf8');
   const nativeApplicationId = readNativeApplicationId(gradle);
   const expectedApplicationId = expectedNativeApplicationId(actualVariant);

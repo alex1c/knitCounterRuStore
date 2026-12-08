@@ -1,8 +1,8 @@
 /**
  * Store-aware consent policy for AppMetrica + Yandex Mobile Ads (Option F).
  *
- * Google Play production ads/analytics stay disabled at the store-config layer
- * until owner activation — regional policy alone does not initialize SDKs.
+ * Store gates may be open (G2.5.6c); regional policy + purpose decisions still
+ * gate SDK init and Yandex setUserConsent independently of store channel flags.
  */
 
 import type { StoreId } from '@/config/store';

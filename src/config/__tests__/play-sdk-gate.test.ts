@@ -1,5 +1,5 @@
 /**
- * Google Play must not initialize ads or analytics before owner activation.
+ * Google Play SDK init follows store gates + consent (G2.5.6c activation).
  */
 
 import AppMetrica from '@appmetrica/react-native-analytics';
@@ -82,13 +82,17 @@ describe('Play SDK initialization gates', () => {
     expect(MobileAds.setUserConsent).toHaveBeenCalledWith(false);
   });
 
-  it('does not initialize Yandex ads on the Google Play flavor', async () => {
+  it('initializes Yandex ads on Google Play after notice (NPA until personalization grant)', async () => {
     setActiveStoreIdForTests('googleplay');
+    const settings = memorySettings();
+    bootstrapConsent(settings);
+    await acknowledgeMonetizationNotice();
     await expect(
-      initializeYandexAds({ userConsent: true, mayInitialize: true })
-    ).resolves.toBe(false);
-    expect(MobileAds.initialize).not.toHaveBeenCalled();
-    expect(MobileAds.setUserConsent).not.toHaveBeenCalled();
+      initializeYandexAds({ userConsent: false, mayInitialize: true })
+    ).resolves.toBe(true);
+    expect(MobileAds.initialize).toHaveBeenCalled();
+    expect(MobileAds.setLocationConsent).toHaveBeenCalledWith(false);
+    expect(MobileAds.setUserConsent).toHaveBeenCalledWith(false);
   });
 
   it('initializes AppMetrica on RuStore only after explicit analytics grant', async () => {
@@ -105,8 +109,22 @@ describe('Play SDK initialization gates', () => {
     expect(AppMetrica.reportEvent).toHaveBeenCalled();
   });
 
-  it('does not initialize or report AppMetrica on the Google Play flavor', async () => {
+  it('initializes AppMetrica on Google Play only after explicit analytics grant', async () => {
     setActiveStoreIdForTests('googleplay');
+    const settings = memorySettings();
+    bootstrapConsent(settings);
+    await acknowledgeMonetizationNotice();
+    await setAnalyticsDecision('granted');
+    initAnalytics();
+    Analytics.appOpen();
+    expect(AppMetrica.activate).toHaveBeenCalled();
+    expect(AppMetrica.setDataSendingEnabled).toHaveBeenCalledWith(true);
+    expect(AppMetrica.reportEvent).toHaveBeenCalled();
+  });
+
+  it('keeps AppMetrica no-op on Play QA even after analytics grant', async () => {
+    setActiveStoreIdForTests('googleplay');
+    setActiveAppVariantForTests('qa');
     const settings = memorySettings();
     bootstrapConsent(settings);
     await acknowledgeMonetizationNotice();

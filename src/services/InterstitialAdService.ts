@@ -209,7 +209,7 @@ export const InterstitialAdService = {
   },
 
   async tryShow(reason: LegacyTrigger): Promise<boolean> {
-    // Disabled interstitial or a Play ads-off flavor must never present.
+    // Disabled interstitial (QA-FS-01) or a store ads-off flavor must never present.
     if (!areStoreAdsEnabled() || !isInterstitialEnabled()) {
       return false;
     }

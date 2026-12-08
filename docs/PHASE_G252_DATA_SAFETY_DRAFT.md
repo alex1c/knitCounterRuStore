@@ -29,8 +29,8 @@
 
 ## Ads declaration
 
-**Contains ads:** **No** for current Play builds (`optionalAdsEnabled=false`).  
-When owner activates Play ads: **Yes**, Yandex-only demand. No AdMob. No UMP.
+**Contains ads:** **Yes** after G2.5.6c (`optionalAdsEnabled=true` on Google Play).  
+Yandex-only demand. No AdMob. No UMP. Use `PHASE_G256A_DATA_SAFETY_ANSWERS.md` for Console paste.
 
 ## Consent / processing (G2.5.4 engineering)
 

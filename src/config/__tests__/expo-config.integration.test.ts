@@ -71,8 +71,8 @@ describe('real Expo config store/variant matrix', () => {
       NODE_ENV: 'production',
     });
     expect(play.extra?.storeId).toBe('googleplay');
-    expect(play.extra?.optionalAdsEnabled).toBe(false);
-    expect(play.extra?.optionalAnalyticsEnabled).toBe(false);
+    expect(play.extra?.optionalAdsEnabled).toBe(true);
+    expect(play.extra?.optionalAnalyticsEnabled).toBe(true);
   });
 
   it('resolves QA profiles with demo IDs and analytics off', () => {

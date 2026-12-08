@@ -99,10 +99,10 @@ describe('store configs', () => {
     expect(resolveBannerUnitId('knitting')).toBe('R-M-19973799-5');
   });
 
-  it('disables Google Play ads and analytics until G2.5', () => {
+  it('enables Google Play ads and analytics after G2.5.6c', () => {
     const play = resolveStoreConfig('googleplay', { requireExplicit: true });
-    expect(play.optionalAdsEnabled).toBe(false);
-    expect(play.optionalAnalyticsEnabled).toBe(false);
+    expect(play.optionalAdsEnabled).toBe(true);
+    expect(play.optionalAnalyticsEnabled).toBe(true);
     expect(play.appUrlVerifiedLive).toBe(false);
     expect(play.storeCtaUrl).toBeNull();
     expect(play.privacyPolicyUrl).toBe(
@@ -113,10 +113,17 @@ describe('store configs', () => {
   it('exposes Play gates through the active store helpers', () => {
     setActiveStoreIdForTests('googleplay');
     expect(getActiveStoreId()).toBe('googleplay');
-    expect(areStoreAdsEnabled()).toBe(false);
-    expect(areStoreAnalyticsEnabled()).toBe(false);
-    expect(releaseConfig.optionalAdsEnabled).toBe(false);
+    expect(areStoreAdsEnabled()).toBe(true);
+    expect(areStoreAnalyticsEnabled()).toBe(true);
+    expect(releaseConfig.optionalAdsEnabled).toBe(true);
     expect(releaseConfig.storeId).toBe('googleplay');
+  });
+
+  it('keeps QA analytics no-op even when Play store analytics gate is open', () => {
+    setActiveStoreIdForTests('googleplay');
+    setActiveAppVariantForTests('qa');
+    expect(areStoreAdsEnabled()).toBe(true);
+    expect(areStoreAnalyticsEnabled()).toBe(false);
   });
 
   it('keeps interstitial disabled for both stores', () => {
