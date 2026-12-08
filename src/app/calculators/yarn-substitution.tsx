@@ -82,8 +82,13 @@ export default function YarnSubstitutionCalculator() {
           run(() =>
             calculateYarnSubstitution({
               originalSkeinCount: parseRequiredNumber(origSkeins, uiT('m0315')),
-              originalMetersPerSkein: origMeters.requireCanonical(uiT('units.lengthPerSkein')),
-              replacementMetersPerSkein: replMeters.requireCanonical(uiT('units.lengthPerSkein')),
+              // Distinct labels so validation errors name the right field (G2.4.8).
+              originalMetersPerSkein: origMeters.requireCanonical(
+                uiT('units.originalLengthPerSkein')
+              ),
+              replacementMetersPerSkein: replMeters.requireCanonical(
+                uiT('units.replacementLengthPerSkein')
+              ),
               replacementWeightPerSkeinG: replWeight.optionalCanonical(),
               reservePercent: parseRequiredNumber(reserve, uiT('m0224')),
               replacementPricePerSkeinMinor:
@@ -117,14 +122,20 @@ export default function YarnSubstitutionCalculator() {
       >
         <FormField label={uiT('m0320')} value={origSkeins} onChangeText={setOrigSkeins} keyboardType="numeric" />
         <FormField
-          label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+          label={yarnLengthFieldLabel(
+            uiT('units.originalLengthPerSkein'),
+            unitSystem
+          )}
           value={origMeters.value}
           onChangeText={origMeters.setValue}
           keyboardType="numeric"
         />
         <Button title={uiT('m0137')} variant="secondary" onPress={() => setPickerVisible(true)} />
         <FormField
-          label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+          label={yarnLengthFieldLabel(
+            uiT('units.replacementLengthPerSkein'),
+            unitSystem
+          )}
           value={replMeters.value}
           onChangeText={replMeters.setValue}
           keyboardType="numeric"

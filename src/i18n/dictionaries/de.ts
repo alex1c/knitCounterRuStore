@@ -964,5 +964,7 @@ export const de: MessageCatalog = {
 	'consent.noticeControlsHint': 'Sie können Anzeigenpersonalisierung und Analysen separat unter Datenschutz ein- oder ausschalten.',
 	'consent.persistError': 'Auswahl konnte nicht gespeichert werden. Prüfen Sie den Speicherplatz und versuchen Sie es erneut.',
 	'consent.retryPersist': 'Speichern wiederholen',
+	'units.originalLengthPerSkein': 'Lauflänge des Originalknäuels',
+	'units.replacementLengthPerSkein': 'Lauflänge des Ersatzknäuels',
 
 }

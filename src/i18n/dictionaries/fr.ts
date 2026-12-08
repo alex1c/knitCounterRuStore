@@ -964,5 +964,7 @@ export const fr: MessageCatalog = {
 	'consent.noticeControlsHint': 'Vous pouvez activer ou désactiver séparément la personnalisation des publicités et l’analytique dans Confidentialité.',
 	'consent.persistError': 'Impossible d’enregistrer votre choix. Vérifiez l’espace libre et réessayez.',
 	'consent.retryPersist': 'Réessayer l’enregistrement',
+	'units.originalLengthPerSkein': 'Métrage de la pelote d’origine',
+	'units.replacementLengthPerSkein': 'Métrage de la pelote de remplacement',
 
 }

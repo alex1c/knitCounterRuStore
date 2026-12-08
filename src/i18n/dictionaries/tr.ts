@@ -964,5 +964,7 @@ export const tr: MessageCatalog = {
 	'consent.noticeControlsHint': 'Reklam kişiselleştirme ve analitiği Gizlilik bölümünde ayrı ayrı açıp kapatabilirsiniz.',
 	'consent.persistError': 'Seçiminiz kaydedilemedi. Boş alanı kontrol edip yeniden deneyin.',
 	'consent.retryPersist': 'Kaydetmeyi yeniden dene',
+	'units.originalLengthPerSkein': 'Orijinal yumak uzunluğu',
+	'units.replacementLengthPerSkein': 'Yedek yumak uzunluğu',
 
 }

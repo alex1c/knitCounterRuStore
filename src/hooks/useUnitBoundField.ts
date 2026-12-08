@@ -89,8 +89,12 @@ export function useUnitBoundField (
 	// Adjust displayed text during render when quantity mode or units change.
 	if (seenKind !== kind) {
 		setSeenKind(kind)
-		const parsed = parseFlexibleNumberSafe(value)
-		setCanonical(parsed == null ? null : toCanonical(parsed, kind, unitSystem))
+		// Weight and yarn-length digits are not interchangeable (G2.4.8).
+		// Reinterpreting the same display string under the new kind turned
+		// yards into ounces (e.g. 450 m → ~492 yd → ~13.95 kg). Clear here;
+		// the parent screen resets the correct default after mode changes.
+		setCanonical(null)
+		setValue('')
 	} else if (seenSystem !== unitSystem) {
 		setSeenSystem(unitSystem)
 		if (canonical != null) {

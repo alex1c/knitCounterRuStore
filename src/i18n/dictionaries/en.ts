@@ -964,6 +964,8 @@ export const en: MessageCatalog = {
 	'consent.noticeControlsHint': 'You can turn ad personalization and analytics on or off separately in Privacy.',
 	'consent.persistError': 'Could not save your choice. Check free storage and try again.',
 	'consent.retryPersist': 'Retry save',
+	'units.originalLengthPerSkein': 'Original skein length',
+	'units.replacementLengthPerSkein': 'Replacement skein length',
 
 }
 

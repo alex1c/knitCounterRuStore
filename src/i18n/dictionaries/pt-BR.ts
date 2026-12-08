@@ -964,5 +964,7 @@ export const ptBR: MessageCatalog = {
 	'consent.noticeControlsHint': 'Você pode ativar ou desativar personalização de anúncios e análise separadamente em Privacidade.',
 	'consent.persistError': 'Não foi possível salvar sua escolha. Verifique o espaço livre e tente novamente.',
 	'consent.retryPersist': 'Tentar salvar de novo',
+	'units.originalLengthPerSkein': 'Metragem do novelo original',
+	'units.replacementLengthPerSkein': 'Metragem do novelo substituto',
 
 }

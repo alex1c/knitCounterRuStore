@@ -964,5 +964,7 @@ export const es: MessageCatalog = {
 	'consent.noticeControlsHint': 'Puede activar o desactivar por separado la personalización de anuncios y la analítica en Privacidad.',
 	'consent.persistError': 'No se pudo guardar su elección. Compruebe el espacio libre e inténtelo de nuevo.',
 	'consent.retryPersist': 'Reintentar guardar',
+	'units.originalLengthPerSkein': 'Metraje del ovillo original',
+	'units.replacementLengthPerSkein': 'Metraje del ovillo de sustitución',
 
 }

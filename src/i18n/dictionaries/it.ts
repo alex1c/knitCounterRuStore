@@ -964,5 +964,7 @@ export const it: MessageCatalog = {
 	'consent.noticeControlsHint': 'Puoi attivare o disattivare separatamente personalizzazione annunci e analitica in Privacy.',
 	'consent.persistError': 'Impossibile salvare la scelta. Controlla lo spazio libero e riprova.',
 	'consent.retryPersist': 'Riprova salvataggio',
+	'units.originalLengthPerSkein': 'Lunghezza del gomitolo originale',
+	'units.replacementLengthPerSkein': 'Lunghezza del gomitolo sostitutivo',
 
 }

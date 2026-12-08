@@ -48,7 +48,10 @@ export default function YarnRequiredCalculator() {
   const unitSystem = useUnitSystem();
   const { yarnRepository } = useDatabase();
   const [mode, setMode] = useState<RequirementMode>('grams');
-  const required = useUnitBoundField(450, mode === 'grams' ? 'weight' : 'yarnLength');
+  const required = useUnitBoundField(
+    450,
+    mode === 'grams' ? 'weight' : 'yarnLength'
+  );
   const weight = useUnitBoundField(100, 'weight');
   const length = useUnitBoundField(null, 'yarnLength');
   const [reserve, setReserve] = useState('10');
@@ -61,6 +64,15 @@ export default function YarnRequiredCalculator() {
   useEffect(() => {
     Analytics.calculatorOpened('yarn_required');
   }, []);
+
+  // Reset the required field after `mode` (and therefore `kind`) has updated.
+  // Calling reset in the OptionPicker handler still saw the previous kind and
+  // formatted 450 g as yards under imperial (G2.4.8).
+  useEffect(() => {
+    required.reset(mode === 'grams' ? 450 : null);
+    // Intentionally depend on mode only — reset identity tracks kind/system.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   useEffect(
     () => clear(),
@@ -90,20 +102,26 @@ export default function YarnRequiredCalculator() {
             if (mode === 'grams') {
               return calculateYarnRequirement({
                 mode: 'grams',
-                requiredGrams: required.requireCanonical(uiT('units.requiredWeight')),
-                weightPerSkeinG: weight.requireCanonical(uiT('units.weightPerSkein')),
+                requiredGrams: required.requireCanonical(
+                  uiT('units.requiredWeight')
+                ),
+                weightPerSkeinG: weight.requireCanonical(
+                  uiT('units.weightPerSkein')
+                ),
                 lengthPerSkeinM: length.optionalCanonical(),
                 reservePercent,
                 pricePerSkeinMinor: priceMinor,
               });
             }
-            const metersPerSkein =
-              length.value.trim() !== ''
-                ? length.requireCanonical(uiT('units.lengthPerSkein'))
-                : weight.requireCanonical(uiT('units.lengthPerSkein'));
+            // Length mode requires skein length — never fall back to weight.
+            const metersPerSkein = length.requireCanonical(
+              uiT('units.lengthPerSkein')
+            );
             return calculateYarnRequirement({
               mode: 'meters',
-              requiredMeters: required.requireCanonical(uiT('units.requiredLength')),
+              requiredMeters: required.requireCanonical(
+                uiT('units.requiredLength')
+              ),
               metersPerSkein,
               reservePercent,
               pricePerSkeinMinor: priceMinor,
@@ -112,7 +130,7 @@ export default function YarnRequiredCalculator() {
         }
         onClear={() => {
           clear();
-          required.reset(450);
+          required.reset(mode === 'grams' ? 450 : null);
           weight.reset(100);
           length.reset(null);
           setReserve('10');
@@ -123,9 +141,15 @@ export default function YarnRequiredCalculator() {
         result={
           result ? (
             <>
-              <CalculatorPrimaryResult text={formatSkeinPurchase(result.skeinsToBuy)} />
+              <CalculatorPrimaryResult
+                text={formatSkeinPurchase(result.skeinsToBuy)}
+              />
               {result.totalCostMinor != null ? (
-                <Text>{uiT('project.cost', { p0: formatMoneyMinor(result.totalCostMinor) })}</Text>
+                <Text>
+                  {uiT('project.cost', {
+                    p0: formatMoneyMinor(result.totalCostMinor),
+                  })}
+                </Text>
               ) : null}
             </>
           ) : null
@@ -137,10 +161,13 @@ export default function YarnRequiredCalculator() {
           value={mode}
           onChange={(value) => {
             setMode(value);
-            required.reset(value === 'grams' ? 450 : null);
           }}
         />
-        <Button title={uiT('m0136')} variant="secondary" onPress={() => setPickerVisible(true)} />
+        <Button
+          title={uiT('m0136')}
+          variant="secondary"
+          onPress={() => setPickerVisible(true)}
+        />
         <FormField
           label={
             mode === 'grams'
@@ -160,7 +187,10 @@ export default function YarnRequiredCalculator() {
               keyboardType="numeric"
             />
             <FormField
-              label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+              label={yarnLengthFieldLabel(
+                uiT('units.lengthPerSkein'),
+                unitSystem
+              )}
               value={length.value}
               onChangeText={length.setValue}
               keyboardType="numeric"
@@ -168,14 +198,22 @@ export default function YarnRequiredCalculator() {
           </>
         ) : (
           <FormField
-            label={yarnLengthFieldLabel(uiT('units.lengthPerSkein'), unitSystem)}
+            label={yarnLengthFieldLabel(
+              uiT('units.lengthPerSkein'),
+              unitSystem
+            )}
             value={length.value}
             onChangeText={length.setValue}
             keyboardType="numeric"
           />
         )}
         <ReserveField value={reserve} onChange={setReserve} />
-        <FormField label={formatStoreMoneyLabel('m0789')} value={price} onChangeText={setPrice} keyboardType="numeric" />
+        <FormField
+          label={formatStoreMoneyLabel('m0789')}
+          value={price}
+          onChangeText={setPrice}
+          keyboardType="numeric"
+        />
       </CalculatorLayout>
       <YarnPickerModal
         visible={pickerVisible}

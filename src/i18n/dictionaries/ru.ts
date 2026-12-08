@@ -962,6 +962,8 @@ export const ru = {
 	'consent.noticeControlsHint': 'Персонализацию рекламы и аналитику можно включить или отключить отдельно в разделе «Конфиденциальность».',
 	'consent.persistError': 'Не удалось сохранить выбор. Проверьте свободное место и повторите.',
 	'consent.retryPersist': 'Повторить сохранение',
+	'units.originalLengthPerSkein': 'Метраж исходного мотка',
+	'units.replacementLengthPerSkein': 'Метраж заменяющего мотка',
 } as const
 
 export type MessageKey = keyof typeof ru

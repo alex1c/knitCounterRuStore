@@ -964,5 +964,7 @@ export const pl: MessageCatalog = {
 	'consent.noticeControlsHint': 'Personalizację reklam i analitykę możesz włączyć lub wyłączyć osobno w Prywatności.',
 	'consent.persistError': 'Nie udało się zapisać wyboru. Sprawdź wolne miejsce i spróbuj ponownie.',
 	'consent.retryPersist': 'Ponów zapis',
+	'units.originalLengthPerSkein': 'Metraż oryginalnego motka',
+	'units.replacementLengthPerSkein': 'Metraż zastępczego motka',
 
 }
