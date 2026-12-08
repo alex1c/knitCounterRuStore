@@ -25,9 +25,13 @@ export const CONSENT_SCHEMA_VERSION = 1;
 
 /**
  * Bump when legal / policy copy materially changes and users must re-confirm.
- * Independent of schema version. Knit Counter starts at v1 (G2.5.2).
+ * Independent of schema version.
+ *
+ * v1 — G2.5.2 initial foundation.
+ * v2 — G2.5.4: notice ≠ personalization/analytics; setUserConsent only on
+ *      personalization grant; STANDARD shows independent purpose controls.
  */
-export const CONSENT_POLICY_VERSION = 1;
+export const CONSENT_POLICY_VERSION = 2;
 
 /**
  * Durable consent record.

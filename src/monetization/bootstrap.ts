@@ -6,9 +6,7 @@
 
 import {
   areStoreAdsEnabled,
-  areStoreAnalyticsEnabled,
 } from '@/config/active-store';
-import { Analytics, initAnalytics } from '@/services/AnalyticsService';
 import { InterstitialAdService } from '@/services/InterstitialAdService';
 import {
   bindMonetizationSettings,
@@ -20,6 +18,7 @@ import type { SettingsRepository } from '@/repositories/SettingsRepository';
 import type { KnittingSessionRepository } from '@/repositories/KnittingSessionRepository';
 import { KnittingActivityGate } from '@/monetization/KnittingActivityGate';
 import {
+  applySdkPrivacySignals,
   bootstrapConsent,
   getConsentSnapshot,
   subscribeConsent,
@@ -30,16 +29,13 @@ let bootstrapped = false;
 let consentSubscription: (() => void) | null = null;
 
 /**
- * Start optional SDKs for a consent snapshot. Safe to call again after a
- * late first-run grant; never initializes when Play store gates are closed.
+ * Re-apply privacy signals and unlock ads init after a late consent grant.
+ * Analytics app_open is deduped inside AnalyticsService.
  */
 export async function applyConsentToOptionalSdks(
   consent: ConsentSnapshot
 ): Promise<void> {
-  if (areStoreAnalyticsEnabled() && consent.analyticsAllowed) {
-    initAnalytics();
-    Analytics.appOpen();
-  }
+  applySdkPrivacySignals(consent);
 
   if (!areStoreAdsEnabled()) {
     return;
@@ -67,6 +63,7 @@ export async function bootstrapMonetization(
   );
 
   // Consent before any optional SDK initialize / ad request.
+  // bootstrapConsent already applies Yandex + AppMetrica privacy signals.
   const consent = bootstrapConsent(settingsRepository);
 
   try {
@@ -77,24 +74,25 @@ export async function bootstrapMonetization(
         mayInitialize: true,
       });
     } else if (areStoreAdsEnabled()) {
-      // Store allows ads but first-run / policy still pending — no init yet.
       await InterstitialAdService.bootstrap(sessions, {
         userConsent: false,
         mayInitialize: false,
       });
-    }
-
-    if (areStoreAnalyticsEnabled() && consent.analyticsAllowed) {
-      initAnalytics();
-      Analytics.appOpen();
     }
   } catch {
     // Ads/analytics must never block app use
   }
 
   // Late grants from the consent modal must unlock SDK init without relaunch.
+  // Skip the immediate subscribe replay to avoid a redundant ads ensure race;
+  // bootstrap already applied the current snapshot.
   if (!consentSubscription) {
+    let skipFirst = true;
     consentSubscription = subscribeConsent((next) => {
+      if (skipFirst) {
+        skipFirst = false;
+        return;
+      }
       void applyConsentToOptionalSdks(next);
     });
   }

@@ -961,5 +961,8 @@ export const it: MessageCatalog = {
 	'consent.analyticsToggle': 'Analitica dell\'app',
 	'consent.withdraw': 'Revoca consensi opzionali',
 	'consent.policyLink': 'Apri informativa sulla privacy',
+	'consent.noticeControlsHint': 'Puoi attivare o disattivare separatamente personalizzazione annunci e analitica in Privacy.',
+	'consent.persistError': 'Impossibile salvare la scelta. Controlla lo spazio libero e riprova.',
+	'consent.retryPersist': 'Riprova salvataggio',
 
 }

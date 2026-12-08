@@ -1,6 +1,5 @@
 /**
- * Ensures no Yandex initialize / ad request path runs before consent signals
- * and store gates allow it.
+ * Ensures no Yandex initialize runs before consent signals and store gates allow it.
  */
 
 import { MobileAds } from 'yandex-mobile-ads';
@@ -17,9 +16,11 @@ import {
 	__resetConsentControllerForTests,
 	acknowledgeMonetizationNotice,
 	bootstrapConsent,
+	setPersonalizationDecision,
 } from '../consent-controller';
 import { __resetConsentSettingsForTests } from '../consent-persistence';
 import { resetSdkConsentBridgeForTests } from '../sdk-consent-bridge';
+import { resetAnalyticsForTests } from '@/services/AnalyticsService';
 import type { SettingsRepository } from '@/repositories/SettingsRepository';
 
 function memorySettings(): SettingsRepository {
@@ -44,7 +45,7 @@ function memorySettings(): SettingsRepository {
 	} as unknown as SettingsRepository;
 }
 
-describe('SDK init order (G2.5.2)', () => {
+describe('SDK init order (G2.5.4)', () => {
 	beforeEach(() => {
 		process.env.NODE_ENV = 'test';
 		delete process.env.EXPO_PUBLIC_PRIVACY_REGION;
@@ -52,6 +53,7 @@ describe('SDK init order (G2.5.2)', () => {
 		__resetConsentSettingsForTests();
 		resetSdkConsentBridgeForTests();
 		__resetYandexAdsCacheForTests();
+		resetAnalyticsForTests();
 		setActiveAppVariantForTests('production');
 		jest.clearAllMocks();
 	});
@@ -63,6 +65,7 @@ describe('SDK init order (G2.5.2)', () => {
 		__resetConsentSettingsForTests();
 		resetSdkConsentBridgeForTests();
 		__resetYandexAdsCacheForTests();
+		resetAnalyticsForTests();
 	});
 
 	it('does not initialize on Play even with mayInitialize true', async () => {
@@ -82,11 +85,12 @@ describe('SDK init order (G2.5.2)', () => {
 		expect(MobileAds.initialize).not.toHaveBeenCalled();
 	});
 
-	it('applies consent before initialize on RuStore after notice', async () => {
+	it('applies honest consent before initialize after notice + personalization grant', async () => {
 		setActiveStoreIdForTests('rustore');
 		const settings = memorySettings();
 		bootstrapConsent(settings);
-		const snap = await acknowledgeMonetizationNotice({ grantAnalytics: true });
+		await acknowledgeMonetizationNotice();
+		const snap = await setPersonalizationDecision('granted');
 		jest.clearAllMocks();
 		await expect(
 			initializeYandexAds({
@@ -105,5 +109,21 @@ describe('SDK init order (G2.5.2)', () => {
 			.invocationCallOrder[0];
 		expect(consentOrder).toBeLessThan(initOrder);
 		expect(locationOrder).toBeLessThan(initOrder);
+	});
+
+	it('initializes with setUserConsent(false) after notice without personalization', async () => {
+		setActiveStoreIdForTests('rustore');
+		const settings = memorySettings();
+		bootstrapConsent(settings);
+		const snap = await acknowledgeMonetizationNotice();
+		jest.clearAllMocks();
+		await expect(
+			initializeYandexAds({
+				userConsent: snap.yandexUserConsent,
+				mayInitialize: snap.adsAllowed,
+			})
+		).resolves.toBe(true);
+		expect(MobileAds.setUserConsent).toHaveBeenCalledWith(false);
+		expect(MobileAds.initialize).toHaveBeenCalled();
 	});
 });

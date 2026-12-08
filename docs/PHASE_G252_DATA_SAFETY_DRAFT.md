@@ -1,7 +1,7 @@
-# Google Play Data Safety — DRAFT (Knit Counter / Вязальня)
+# Google Play Data Safety — DRAFT (Knit Counter / Вязальня) — G2.5.4 sync
 
 **Package:** `com.calculatorplatform.knitcounter`  
-**Status:** App-specific draft for owner Console paste — **not** submitted in G2.5.2  
+**Status:** App-specific draft for owner Console paste — **not** submitted in G2.5.4  
 **SDK pins:** Yandex Mobile Ads **8.7.0**; AppMetrica via `@appmetrica/react-native-analytics` **^4.2.0**  
 **Privacy URLs:** EN `https://forest-music.ru/privacy/knitcounter/` · RU `…/ru.html`  
 **Do not copy** Shift Calendar Console answers.
@@ -12,7 +12,7 @@
 |---|---|---|
 | Collects/shares data? | **Yes** when optional AppMetrica and/or Yandex Ads run | Local knitting projects / yarn / diary alone are on-device |
 | Encrypted in transit? | **Yes** for HTTPS SDK traffic — VERIFY vendors | |
-| User deletion request? | **Yes** — email `rustore-alex1c@yandex.ru` + local backup/delete | Local wipe ≠ vendor wipe |
+| User deletion request? | **Yes** — email `rustore-alex1c@yandex.ru` + local backup/delete | Local wipe ≠ vendor wipe; analytics withdraw stops sending, does not delete vendor IDs |
 | Account deletion URL | N/A (no accounts) | |
 | Independent security review? | No | |
 
@@ -20,9 +20,9 @@
 
 | Category | Draft | Condition |
 |---|---|---|
-| App activity | Yes → AppMetrica | Analytics purpose granted; allowlisted events only |
+| App activity | Yes → AppMetrica | Analytics purpose **explicitly granted**; allowlisted events only |
 | Device or other IDs | Likely Yes → SDKs | VERIFY vendor tables for pinned 8.7.0 / AppMetrica |
-| Advertising ID | Yes → Yandex Ads (and possibly analytics) | When platform allows |
+| Advertising ID | Yes → Yandex Ads (and possibly analytics) | When platform allows; personalization gated by `setUserConsent` |
 | Approximate location | **Owner VERIFY** | App never grants location consent; IP residual possible at vendor |
 | Personal info / project names / diary / yarn brands | **No** via app telemetry | Analytics denylist already in code |
 | Photos / contacts / financial | No | Documents stay local |
@@ -32,15 +32,17 @@
 **Contains ads:** **No** for current Play builds (`optionalAdsEnabled=false`).  
 When owner activates Play ads: **Yes**, Yandex-only demand. No AdMob. No UMP.
 
-## Consent / processing (G2.5.2 engineering)
+## Consent / processing (G2.5.4 engineering)
 
 | Topic | Actual behavior |
 |---|---|
-| Analytics | Independent durable purpose; does not gate banners |
-| Personalization | Maps to `setUserConsent`; notice ≠ personalization consent |
-| Ads availability | No voluntary global ads kill switch |
-| After personalization refuse | Ads may still request with `setUserConsent(false)` when policy allows |
+| Monetization notice | Ads availability ack only — **not** personalization, **not** analytics |
+| Analytics | Independent durable purpose; `setDataSendingEnabled(false)` on deny/withdraw; does not gate banners |
+| Personalization | Explicit grant only → `setUserConsent(true)`; notice never implies grant |
+| Ads availability | No voluntary global ads kill switch; refuse personalization keeps lawful ads |
+| After personalization refuse | Ads may still request with `setUserConsent(false)` |
 | Region | RuStore → STANDARD; Play → UNKNOWN availability-first; no Billing/GPS/GeoIP |
+| Backup | `privacy.consent.*` excluded from export and stripped on restore |
 | Certified CMP | Not required for Yandex-only |
 
 ## Owner must VERIFY before Console submit

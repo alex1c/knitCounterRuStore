@@ -1,6 +1,5 @@
 /**
  * Google Play must not initialize ads or analytics before owner activation.
- * RuStore may initialize only after consent allows serving.
  */
 
 import AppMetrica from '@appmetrica/react-native-analytics';
@@ -14,6 +13,8 @@ import { initializeYandexAds } from '@/monetization/ads/yandexAdsNative';
 import {
   acknowledgeMonetizationNotice,
   bootstrapConsent,
+  setAnalyticsDecision,
+  setPersonalizationDecision,
   __resetConsentControllerForTests,
 } from '@/privacy/consent-controller';
 import { __resetConsentSettingsForTests } from '@/privacy/consent-persistence';
@@ -68,16 +69,17 @@ describe('Play SDK initialization gates', () => {
     jest.clearAllMocks();
   });
 
-  it('initializes Yandex ads on the RuStore flavor after consent', async () => {
+  it('initializes Yandex ads on RuStore after notice (NPA until personalization grant)', async () => {
     setActiveStoreIdForTests('rustore');
     const settings = memorySettings();
     bootstrapConsent(settings);
-    await acknowledgeMonetizationNotice({ grantAnalytics: true });
+    await acknowledgeMonetizationNotice();
     await expect(
-      initializeYandexAds({ userConsent: true, mayInitialize: true })
+      initializeYandexAds({ userConsent: false, mayInitialize: true })
     ).resolves.toBe(true);
     expect(MobileAds.initialize).toHaveBeenCalled();
     expect(MobileAds.setLocationConsent).toHaveBeenCalledWith(false);
+    expect(MobileAds.setUserConsent).toHaveBeenCalledWith(false);
   });
 
   it('does not initialize Yandex ads on the Google Play flavor', async () => {
@@ -89,14 +91,17 @@ describe('Play SDK initialization gates', () => {
     expect(MobileAds.setUserConsent).not.toHaveBeenCalled();
   });
 
-  it('initializes AppMetrica on the RuStore flavor after analytics grant', async () => {
+  it('initializes AppMetrica on RuStore only after explicit analytics grant', async () => {
     setActiveStoreIdForTests('rustore');
     const settings = memorySettings();
     bootstrapConsent(settings);
-    await acknowledgeMonetizationNotice({ grantAnalytics: true });
+    await acknowledgeMonetizationNotice();
+    await setPersonalizationDecision('granted');
+    await setAnalyticsDecision('granted');
     initAnalytics();
     Analytics.appOpen();
     expect(AppMetrica.activate).toHaveBeenCalled();
+    expect(AppMetrica.setDataSendingEnabled).toHaveBeenCalledWith(true);
     expect(AppMetrica.reportEvent).toHaveBeenCalled();
   });
 
@@ -104,7 +109,8 @@ describe('Play SDK initialization gates', () => {
     setActiveStoreIdForTests('googleplay');
     const settings = memorySettings();
     bootstrapConsent(settings);
-    await acknowledgeMonetizationNotice({ grantAnalytics: true });
+    await acknowledgeMonetizationNotice();
+    await setAnalyticsDecision('granted');
     initAnalytics();
     Analytics.appOpen();
     expect(AppMetrica.activate).not.toHaveBeenCalled();

@@ -961,5 +961,8 @@ export const tr: MessageCatalog = {
 	'consent.analyticsToggle': 'Uygulama analitiği',
 	'consent.withdraw': 'İsteğe bağlı onayları geri çek',
 	'consent.policyLink': 'Gizlilik politikasını aç',
+	'consent.noticeControlsHint': 'Reklam kişiselleştirme ve analitiği Gizlilik bölümünde ayrı ayrı açıp kapatabilirsiniz.',
+	'consent.persistError': 'Seçiminiz kaydedilemedi. Boş alanı kontrol edip yeniden deneyin.',
+	'consent.retryPersist': 'Kaydetmeyi yeniden dene',
 
 }

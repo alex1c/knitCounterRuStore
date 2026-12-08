@@ -961,5 +961,8 @@ export const fr: MessageCatalog = {
 	'consent.analyticsToggle': 'Analytique de l\'application',
 	'consent.withdraw': 'Retirer les consentements optionnels',
 	'consent.policyLink': 'Ouvrir la politique de confidentialité',
+	'consent.noticeControlsHint': 'Vous pouvez activer ou désactiver séparément la personnalisation des publicités et l’analytique dans Confidentialité.',
+	'consent.persistError': 'Impossible d’enregistrer votre choix. Vérifiez l’espace libre et réessayez.',
+	'consent.retryPersist': 'Réessayer l’enregistrement',
 
 }

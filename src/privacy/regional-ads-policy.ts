@@ -235,14 +235,16 @@ function decisionForStandard(input: {
 		storeId: input.storeId,
 		implementationStatus: 'verified',
 		adsServingRequiresExplicitGrant: false,
-		personalizationRequiresExplicitGrant: false,
+		// G2.5.4: monetization notice is not personalization consent.
+		personalizationRequiresExplicitGrant: true,
 		showAdsAvailabilityToggle: false,
-		showPersonalizationControl: false,
+		showPersonalizationControl: true,
 		showAnalyticsToggle: true,
 		firstRunShowsPersonalizationChoice: false,
 		firstRunShowsMonetizationNotice: true,
-		defaultYandexUserConsent: true,
-		serveAdsWhenPersonalizationDenied: false,
+		defaultYandexUserConsent: false,
+		// Owner rule: refuse personalization must not kill lawful ads.
+		serveAdsWhenPersonalizationDenied: true,
 		sourceUrls: [YANDEX_GDPR, YANDEX_QUICK_START, RU_152_FZ, GOOGLE_PLAY_ADS],
 		notes: input.notes,
 	};
@@ -344,7 +346,7 @@ export function resolveRegionalAdsPolicy(
 			mode: 'STANDARD_AD_SUPPORTED',
 			region,
 			storeId: input.storeId,
-			notes: `${signalNotes} STANDARD: monetization notice; setUserConsent follows default after notice; notice ≠ personalization consent claim.`,
+			notes: `${signalNotes} STANDARD: monetization notice = availability only; setUserConsent only after personalization grant; independent analytics control; refuse personalization keeps lawful ads.`,
 		});
 	}
 
@@ -422,24 +424,15 @@ export function canServeAdsUnderRegionalPolicy(
 
 type PurposeLike = 'granted' | 'denied' | null;
 
-/** Yandex setUserConsent boolean for the active policy + purposes. */
+/**
+ * Yandex setUserConsent boolean.
+ * G2.5.4: true only after an actual personalization grant — never from a
+ * monetization notice alone (notice ≠ personalization consent).
+ */
 export function resolveYandexUserConsentForPolicy(
-	decision: RegionalAdsPolicyDecision,
-	adsAvailability: PurposeLike,
+	_decision: RegionalAdsPolicyDecision,
+	_adsAvailability: PurposeLike,
 	personalization: PurposeLike
 ): boolean {
-	if (decision.personalizationRequiresExplicitGrant) {
-		return personalization === 'granted';
-	}
-	// STANDARD / US opt-out: default after notice; honor explicit personalization deny.
-	if (personalization === 'denied') {
-		return false;
-	}
-	if (personalization === 'granted') {
-		return true;
-	}
-	if (adsAvailability === 'granted') {
-		return decision.defaultYandexUserConsent;
-	}
-	return false;
+	return personalization === 'granted';
 }

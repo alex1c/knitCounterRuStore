@@ -961,5 +961,8 @@ export const ptBR: MessageCatalog = {
 	'consent.analyticsToggle': 'Análise do aplicativo',
 	'consent.withdraw': 'Retirar consentimentos opcionais',
 	'consent.policyLink': 'Abrir política de privacidade',
+	'consent.noticeControlsHint': 'Você pode ativar ou desativar personalização de anúncios e análise separadamente em Privacidade.',
+	'consent.persistError': 'Não foi possível salvar sua escolha. Verifique o espaço livre e tente novamente.',
+	'consent.retryPersist': 'Tentar salvar de novo',
 
 }

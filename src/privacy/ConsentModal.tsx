@@ -1,10 +1,9 @@
 /**
  * First-run first-party consent / monetization notice modal (Option F).
  *
- * STANDARD: monetization notice Continue (availability + recommended analytics).
- * Notice is NOT claimed as GDPR personalization consent.
+ * STANDARD / AVAILABILITY_FIRST: monetization notice Continue = ads availability only.
+ * Notice is NOT personalization or analytics consent (G2.5.4).
  * CONSENT_REQUIRED: personalization + analytics choices; refuse keeps ads available.
- * AVAILABILITY_FIRST: notice only; personalization stays false until settings grant.
  */
 
 import { useOptionalI18n } from '@/i18n/provider';
@@ -25,6 +24,7 @@ import { colors, radii, spacing, typography } from '@/theme/tokens';
 import {
 	acknowledgeMonetizationNotice,
 	completeConsentRequiredChoices,
+	retryConsentPersist,
 	type ConsentSnapshot,
 } from '@/privacy/consent-controller';
 import { PUBLISHED_PRIVACY_POLICY_EN_URL, PUBLISHED_PRIVACY_POLICY_URL } from '@/privacy/policy';
@@ -154,20 +154,33 @@ export function ConsentModal({ consent }: Props) {
 								/>
 							</>
 						) : (
-							<Button
-								title={uiT('consent.noticeContinue')}
-								disabled={busy}
-								onPress={() => {
-									void run(() =>
-										acknowledgeMonetizationNotice({
-											// RuStore / STANDARD recommended path keeps analytics on,
-											// withdrawable later in Privacy settings.
-											grantAnalytics: true,
-										})
-									);
-								}}
-							/>
+							<>
+								<Text style={styles.hint}>
+									{uiT('consent.noticeControlsHint')}
+								</Text>
+								<Button
+									title={uiT('consent.noticeContinue')}
+									disabled={busy}
+									onPress={() => {
+										void run(() => acknowledgeMonetizationNotice());
+									}}
+								/>
+							</>
 						)}
+
+						{consent.persistError ? (
+							<>
+								<Text style={styles.error}>{uiT('consent.persistError')}</Text>
+								<Button
+									title={uiT('consent.retryPersist')}
+									variant="secondary"
+									disabled={busy}
+									onPress={() => {
+										void run(() => retryConsentPersist());
+									}}
+								/>
+							</>
+						) : null}
 					</ScrollView>
 				</View>
 			</View>
@@ -231,6 +244,10 @@ const styles = StyleSheet.create({
 	hint: {
 		...typography.caption,
 		color: colors.textSecondary,
+	},
+	error: {
+		...typography.caption,
+		color: colors.danger,
 	},
 	link: {
 		...typography.body,

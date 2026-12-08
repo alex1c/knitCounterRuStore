@@ -961,5 +961,8 @@ export const es: MessageCatalog = {
 	'consent.analyticsToggle': 'Analítica de la aplicación',
 	'consent.withdraw': 'Retirar consentimientos opcionales',
 	'consent.policyLink': 'Abrir política de privacidad',
+	'consent.noticeControlsHint': 'Puede activar o desactivar por separado la personalización de anuncios y la analítica en Privacidad.',
+	'consent.persistError': 'No se pudo guardar su elección. Compruebe el espacio libre e inténtelo de nuevo.',
+	'consent.retryPersist': 'Reintentar guardar',
 
 }

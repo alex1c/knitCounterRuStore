@@ -961,5 +961,8 @@ export const de: MessageCatalog = {
 	'consent.analyticsToggle': 'App-Analysen',
 	'consent.withdraw': 'Optionale Einwilligungen widerrufen',
 	'consent.policyLink': 'Datenschutzrichtlinie öffnen',
+	'consent.noticeControlsHint': 'Sie können Anzeigenpersonalisierung und Analysen separat unter Datenschutz ein- oder ausschalten.',
+	'consent.persistError': 'Auswahl konnte nicht gespeichert werden. Prüfen Sie den Speicherplatz und versuchen Sie es erneut.',
+	'consent.retryPersist': 'Speichern wiederholen',
 
 }

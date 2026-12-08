@@ -961,5 +961,8 @@ export const ja: MessageCatalog = {
 	'consent.analyticsToggle': 'アプリ分析',
 	'consent.withdraw': '任意の同意を撤回',
 	'consent.policyLink': 'プライバシーポリシーを開く',
+	'consent.noticeControlsHint': '広告のパーソナライズと分析は、「プライバシー」で個別にオン／オフできます。',
+	'consent.persistError': '選択を保存できませんでした。空き容量を確認して再試行してください。',
+	'consent.retryPersist': '保存を再試行',
 
 }

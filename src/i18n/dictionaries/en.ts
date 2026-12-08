@@ -961,6 +961,9 @@ export const en: MessageCatalog = {
 	'consent.analyticsToggle': 'App analytics',
 	'consent.withdraw': 'Withdraw optional consents',
 	'consent.policyLink': 'Open privacy policy',
+	'consent.noticeControlsHint': 'You can turn ad personalization and analytics on or off separately in Privacy.',
+	'consent.persistError': 'Could not save your choice. Check free storage and try again.',
+	'consent.retryPersist': 'Retry save',
 
 }
 

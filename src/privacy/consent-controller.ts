@@ -1,12 +1,12 @@
 /**
- * Non-React consent orchestrator for bootstrap + UI.
+ * Non-React consent orchestrator for bootstrap + UI (G2.5.4).
  *
  * Rules:
  * - Fail closed before any optional SDK work.
- * - Persist before enabling new grants.
- * - Withdrawals apply immediately to Yandex consent / analytics gates.
- * - Store gates (optionalAdsEnabled / optionalAnalyticsEnabled) remain
- *   authoritative for production Play — policy never bypasses them.
+ * - Persist before enabling new grants; withdrawals apply immediately.
+ * - Never invent ads='granted' without a monetization notice / first-run ack.
+ * - Notice ≠ personalization; notice ≠ analytics.
+ * - Store gates remain authoritative for production Play.
  */
 
 import {
@@ -16,6 +16,11 @@ import {
 	getActiveStoreId,
 	isQaAppVariant,
 } from '@/config/active-store';
+import {
+	Analytics,
+	setAnalyticsTransmissionEnabled,
+} from '@/services/AnalyticsService';
+import type { SettingsRepository } from '@/repositories/SettingsRepository';
 
 import {
 	canEnableAds,
@@ -39,7 +44,12 @@ import {
 	applyYandexLocationConsentDenied,
 	applyYandexUserConsent,
 } from './sdk-consent-bridge';
-import type { SettingsRepository } from '@/repositories/SettingsRepository';
+
+export type ConsentPurposeInput = {
+	ads: PurposeDecision | null;
+	personalization: PurposeDecision | null;
+	analytics: PurposeDecision | null;
+};
 
 export type ConsentSnapshot = {
 	ready: boolean;
@@ -50,6 +60,10 @@ export type ConsentSnapshot = {
 	analyticsAllowed: boolean;
 	yandexUserConsent: boolean;
 	presentModal: boolean;
+	/** Last persistence failure message; cleared after a successful save. */
+	persistError: string | null;
+	/** Last purposes that failed to persist — used by retry UI. */
+	pendingRetry: ConsentPurposeInput | null;
 };
 
 let snapshot: ConsentSnapshot | null = null;
@@ -58,10 +72,7 @@ const listeners = new Set<(next: ConsentSnapshot) => void>();
 
 function isProductionRuntime(): boolean {
 	const variant = getActiveAppVariant();
-	if (variant === 'production') {
-		return true;
-	}
-	if (variant === 'qa') {
+	if (variant === 'production' || variant === 'qa') {
 		return true;
 	}
 	return typeof __DEV__ === 'boolean' ? !__DEV__ : true;
@@ -74,7 +85,13 @@ function readForceConsentUi(): boolean {
 	);
 }
 
-function buildSnapshot(state: PersistedPrivacyConsent): ConsentSnapshot {
+function buildSnapshot(
+	state: PersistedPrivacyConsent,
+	extras?: {
+		persistError?: string | null;
+		pendingRetry?: ConsentPurposeInput | null;
+	}
+): ConsentSnapshot {
 	const requirement = resolveConsentRequirement({
 		storeId: getActiveStoreId(),
 		isProductionRuntime: isProductionRuntime(),
@@ -87,7 +104,6 @@ function buildSnapshot(state: PersistedPrivacyConsent): ConsentSnapshot {
 	);
 	const yandexUserConsent = resolveYandexUserConsent(state, requirement);
 
-	// Store gates remain closed on Play until owner activation.
 	const adsAllowed = areStoreAdsEnabled() && policyAdsAllowed;
 	const analyticsAllowed =
 		areStoreAnalyticsEnabled() && policyAnalyticsAllowed;
@@ -106,6 +122,8 @@ function buildSnapshot(state: PersistedPrivacyConsent): ConsentSnapshot {
 			isQa: isQaAppVariant(),
 			forceUi: readForceConsentUi(),
 		}),
+		persistError: extras?.persistError ?? null,
+		pendingRetry: extras?.pendingRetry ?? null,
 	};
 }
 
@@ -116,11 +134,15 @@ function publish(next: ConsentSnapshot): void {
 	}
 }
 
-/** Apply Yandex privacy setters for the current snapshot (no initialize). */
+/** Push Yandex + AppMetrica privacy signals for the snapshot (no ads init). */
 export function applySdkPrivacySignals(next: ConsentSnapshot): void {
 	applyYandexLocationConsentDenied({ force: true });
-	// Always push an honest value. Pending / denied / unavailable → false.
 	applyYandexUserConsent(next.yandexUserConsent, { force: true });
+	setAnalyticsTransmissionEnabled(next.analyticsAllowed);
+	if (next.analyticsAllowed) {
+		// Once per process — safe under bootstrap + subscribe races.
+		Analytics.appOpen();
+	}
 }
 
 /**
@@ -131,9 +153,9 @@ export function bootstrapConsent(
 	settingsRepository: SettingsRepository
 ): ConsentSnapshot {
 	bindConsentSettings(settingsRepository);
-	// Fail closed signals before restore / init.
 	applyYandexLocationConsentDenied({ force: true });
 	applyYandexUserConsent(false, { force: true });
+	setAnalyticsTransmissionEnabled(false);
 
 	const raw = readPersistedPrivacyConsent();
 	const next = buildSnapshot(raw);
@@ -160,77 +182,115 @@ export function subscribeConsent(
 	};
 }
 
-/**
- * Persist purpose decisions. Withdrawals apply immediately; new grants
- * become active only after a successful write.
- */
-export async function saveConsentPurposes(input: {
-	ads: PurposeDecision | null;
-	personalization: PurposeDecision | null;
-	analytics: PurposeDecision | null;
-}): Promise<ConsentSnapshot> {
-	const generation = ++saveGeneration;
-	const previous = snapshot;
-
-	// Immediate fail-closed for withdrawals so a race cannot leave granted on.
+function applyImmediateWithdrawals(input: ConsentPurposeInput): void {
 	if (
 		input.personalization === 'denied' ||
-		input.personalization === null ||
-		input.ads === 'denied' ||
-		input.ads === null
+		input.personalization === null
 	) {
 		applyYandexLocationConsentDenied({ force: true });
 		applyYandexUserConsent(false, { force: true });
 	}
+	if (input.analytics === 'denied' || input.analytics === null) {
+		setAnalyticsTransmissionEnabled(false);
+	}
+}
 
-	const written = writePersistedPrivacyConsent(input);
+/**
+ * Persist purpose decisions. Withdrawals apply immediately; new grants
+ * become active only after a successful write. Persistence failures keep a
+ * retry payload and never newly enable SDKs.
+ */
+export async function saveConsentPurposes(
+	input: ConsentPurposeInput
+): Promise<ConsentSnapshot> {
+	const generation = ++saveGeneration;
+	const previous = snapshot;
+	const previousState =
+		previous?.state ?? readPersistedPrivacyConsent();
+
+	applyImmediateWithdrawals(input);
+
+	let written: PersistedPrivacyConsent;
+	try {
+		written = writePersistedPrivacyConsent(input);
+	} catch (err) {
+		const message =
+			err instanceof Error ? err.message : 'consent_persist_failed';
+		// Keep fail-closed signals already applied for withdrawals.
+		const failed = buildSnapshot(previousState, {
+			persistError: message,
+			pendingRetry: input,
+		});
+		// Do not enable new grants after a failed write.
+		applyYandexUserConsent(
+			resolveYandexUserConsent(previousState, failed.requirement),
+			{ force: true }
+		);
+		setAnalyticsTransmissionEnabled(failed.analyticsAllowed);
+		publish(failed);
+		return failed;
+	}
+
 	if (generation !== saveGeneration) {
-		// A newer save won the race — rebuild from disk.
 		const latest = buildSnapshot(readPersistedPrivacyConsent());
 		applySdkPrivacySignals(latest);
 		publish(latest);
 		return latest;
 	}
 
-	const next = buildSnapshot(written);
+	const next = buildSnapshot(written, {
+		persistError: null,
+		pendingRetry: null,
+	});
 	applySdkPrivacySignals(next);
 	publish(next);
 
-	// If write somehow lost grants relative to a concurrent withdraw, keep closed.
-	if (
-		previous &&
-		previous.yandexUserConsent &&
-		!next.yandexUserConsent
-	) {
+	if (previous?.yandexUserConsent && !next.yandexUserConsent) {
 		applyYandexUserConsent(false, { force: true });
+	}
+	if (previous?.analyticsAllowed && !next.analyticsAllowed) {
+		setAnalyticsTransmissionEnabled(false);
 	}
 	return next;
 }
 
-/** Acknowledge monetization notice (STANDARD / AVAILABILITY_FIRST). */
-export async function acknowledgeMonetizationNotice(options?: {
-	/** RuStore recommended default: enable analytics with notice Continue. */
-	grantAnalytics?: boolean;
-}): Promise<ConsentSnapshot> {
+/** Retry the last failed persistence payload. */
+export async function retryConsentPersist(): Promise<ConsentSnapshot> {
+	const retry = snapshot?.pendingRetry;
+	if (!retry) {
+		return (
+			snapshot ??
+			buildSnapshot(readPersistedPrivacyConsent(), {
+				persistError: 'consent_retry_missing',
+				pendingRetry: null,
+			})
+		);
+	}
+	return saveConsentPurposes(retry);
+}
+
+/**
+ * Acknowledge monetization notice only (ads availability).
+ * Does not grant personalization or analytics.
+ */
+export async function acknowledgeMonetizationNotice(): Promise<ConsentSnapshot> {
 	const current = snapshot?.state ?? readPersistedPrivacyConsent();
 	return saveConsentPurposes({
 		ads: 'granted',
 		personalization: current.personalization,
-		analytics:
-			options?.grantAnalytics === true
-				? 'granted'
-				: current.analytics,
+		analytics: current.analytics,
 	});
 }
 
-/** Record personalization + analytics for CONSENT_REQUIRED first-run. */
+/**
+ * CONSENT_REQUIRED first-run: notice is on-screen, so availability may be
+ * recorded together with explicit personalization + analytics choices.
+ */
 export async function completeConsentRequiredChoices(input: {
 	personalization: PurposeDecision;
 	analytics: PurposeDecision;
 }): Promise<ConsentSnapshot> {
 	return saveConsentPurposes({
-		// Availability follows the personalization decision under Option F
-		// (refuse still allows serving — ads stays granted for availability).
 		ads: 'granted',
 		personalization: input.personalization,
 		analytics: input.analytics,
@@ -249,23 +309,29 @@ export async function setAnalyticsDecision(
 	});
 }
 
-/** Grant or deny personalization without an ads kill switch. */
+/**
+ * Grant or deny personalization without inventing an ads availability grant
+ * and without an ads kill switch.
+ */
 export async function setPersonalizationDecision(
 	personalization: PurposeDecision
 ): Promise<ConsentSnapshot> {
 	const current = snapshot?.state ?? readPersistedPrivacyConsent();
 	return saveConsentPurposes({
-		ads: current.ads ?? 'granted',
+		ads: current.ads,
 		personalization,
 		analytics: current.analytics,
 	});
 }
 
-/** Withdraw optional purposes (personalization + analytics). Ads stay available. */
+/**
+ * Withdraw optional personalization + analytics.
+ * Does not invent ads='granted' when notice was never acknowledged.
+ */
 export async function withdrawOptionalConsent(): Promise<ConsentSnapshot> {
 	const current = snapshot?.state ?? readPersistedPrivacyConsent();
 	return saveConsentPurposes({
-		ads: current.ads ?? 'granted',
+		ads: current.ads,
 		personalization: 'denied',
 		analytics: 'denied',
 	});

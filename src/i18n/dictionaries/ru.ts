@@ -959,6 +959,9 @@ export const ru = {
 	'consent.analyticsToggle': 'Аналитика приложения',
 	'consent.withdraw': 'Отозвать опциональные согласия',
 	'consent.policyLink': 'Открыть политику конфиденциальности',
+	'consent.noticeControlsHint': 'Персонализацию рекламы и аналитику можно включить или отключить отдельно в разделе «Конфиденциальность».',
+	'consent.persistError': 'Не удалось сохранить выбор. Проверьте свободное место и повторите.',
+	'consent.retryPersist': 'Повторить сохранение',
 } as const
 
 export type MessageKey = keyof typeof ru

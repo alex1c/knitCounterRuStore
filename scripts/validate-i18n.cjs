@@ -167,7 +167,7 @@ const ok =
 	fallbackFailures.length === 0 &&
 	pluralFailures.length === 0 &&
 	leftover.length === 0 &&
-	ruKeys.length === 956
+	ruKeys.length === 959
 
 console.log(JSON.stringify({
 	ok,

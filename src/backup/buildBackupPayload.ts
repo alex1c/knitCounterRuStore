@@ -6,6 +6,7 @@
 
 import { uiT } from '@/i18n/runtime';
 import type { SqlDatabase } from '@/db/types';
+import { isPrivacyConsentSettingsKey } from '@/privacy/consent-persistence';
 import {
   BACKUP_FORMAT_VERSION,
   BACKUP_TABLE_ORDER,
@@ -82,7 +83,16 @@ export function buildBackupPayload(
   // File reads happen afterwards; imported managed documents are immutable.
   db.withTransaction(() => {
     for (const name of BACKUP_TABLE_ORDER) {
-      tables[name] = dumpTable(db, name);
+      const rows = dumpTable(db, name);
+      // Consent decisions must not travel with user archives (G2.5.4).
+      // Restore path also strips privacy.consent.* as defense in depth.
+      if (name === 'app_settings') {
+        tables[name] = rows.filter(
+          (row) => !isPrivacyConsentSettingsKey(String(row.key ?? ''))
+        );
+      } else {
+        tables[name] = rows;
+      }
     }
     tables.knitting_sessions = snapshotSessionsForBackup(
       tables.knitting_sessions,

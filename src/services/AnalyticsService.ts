@@ -13,7 +13,6 @@ import {
   APPMETRICA_API_KEY,
   getAppVersion,
 } from '@/monetization/config';
-import { getConsentSnapshot } from '@/privacy/consent-controller';
 
 type SafeAttrs = Record<string, string | number | boolean | undefined>;
 
@@ -29,23 +28,22 @@ function compactAttrs(attributes?: SafeAttrs): Record<string, string | number | 
 }
 
 let activated = false;
+/**
+ * Runtime transmission latch driven by first-party analytics purpose.
+ * Deny/withdraw calls AppMetrica.setDataSendingEnabled(false) so buffered
+ * reports are not uploaded. Grant re-enables sending. This does not claim
+ * deletion of vendor-side identifiers already stored by AppMetrica.
+ */
+let transmissionEnabled = false;
+/** Dedupes app_open within one JS process (bootstrap + consent subscribe). */
+let appOpenSentThisProcess = false;
 
 /**
- * Store gate + first-party analytics purpose.
- * Google Play stays no-op until optionalAnalyticsEnabled flips.
- * QA builds stay no-op via areStoreAnalyticsEnabled().
- * When consent has bootstrapped, analyticsAllowed must also be true.
+ * Store gate + explicit transmission latch.
+ * Google Play / QA stay no-op via areStoreAnalyticsEnabled().
  */
 function isNativeAnalyticsEnabled(): boolean {
-  if (!areStoreAnalyticsEnabled()) {
-    return false;
-  }
-  const consent = getConsentSnapshot();
-  if (!consent || !consent.ready) {
-    // Consent not restored yet — do not activate early.
-    return false;
-  }
-  return consent.analyticsAllowed;
+  return areStoreAnalyticsEnabled() && transmissionEnabled;
 }
 
 /** Test-only reset so QA / Play gate cases cannot inherit a previous activate. */
@@ -54,24 +52,63 @@ export function resetAnalyticsForTests(): void {
     return;
   }
   activated = false;
+  transmissionEnabled = false;
+  appOpenSentThisProcess = false;
 }
 
-/** Initializes AppMetrica once. Best-effort — never throws to callers. */
+/**
+ * Applies analytics purpose to the native AppMetrica SDK.
+ * - grant: activate (once) + setDataSendingEnabled(true) + resumeSession
+ * - deny/withdraw: setDataSendingEnabled(false) + pauseSession when activated
+ *
+ * Official RN API: setDataSendingEnabled stops statistics sending including
+ * reports already queued locally. It does not wipe the AppMetrica device
+ * identifier; uninstall / vendor deletion remain the wipe path.
+ */
+export function setAnalyticsTransmissionEnabled(enabled: boolean): void {
+  const allowed = enabled && areStoreAnalyticsEnabled();
+  try {
+    if (allowed) {
+      if (!activated) {
+        AppMetrica.activate({
+          apiKey: APPMETRICA_API_KEY,
+          sessionTimeout: 120,
+          logs: __DEV__,
+          // statisticsSending mirrors the transmission latch at activate time.
+          statisticsSending: true,
+        });
+        activated = true;
+      }
+      AppMetrica.setDataSendingEnabled(true);
+      AppMetrica.resumeSession();
+      transmissionEnabled = true;
+      return;
+    }
+
+    transmissionEnabled = false;
+    if (activated) {
+      AppMetrica.setDataSendingEnabled(false);
+      AppMetrica.pauseSession();
+    }
+  } catch {
+    transmissionEnabled = false;
+  }
+}
+
+/**
+ * Initializes AppMetrica once when transmission is already allowed.
+ * Prefer setAnalyticsTransmissionEnabled from the consent controller.
+ */
 export function initAnalytics(): void {
-  if (activated) return;
-  if (!isNativeAnalyticsEnabled()) {
+  if (!areStoreAnalyticsEnabled() || !transmissionEnabled) {
     return;
   }
-  try {
-    AppMetrica.activate({
-      apiKey: APPMETRICA_API_KEY,
-      sessionTimeout: 120,
-      logs: __DEV__,
-    });
-    activated = true;
-  } catch {
-    // Analytics must never break the app
-  }
+  setAnalyticsTransmissionEnabled(true);
+}
+
+/** True when native sending is currently allowed (tests / diagnostics). */
+export function isAnalyticsTransmissionEnabledForTests(): boolean {
+  return transmissionEnabled;
 }
 
 function report(eventName: string, attributes?: SafeAttrs): void {
@@ -80,9 +117,9 @@ function report(eventName: string, attributes?: SafeAttrs): void {
       return;
     }
     if (!activated) {
-      initAnalytics();
+      setAnalyticsTransmissionEnabled(true);
     }
-    if (!activated) {
+    if (!activated || !transmissionEnabled) {
       return;
     }
     AppMetrica.reportEvent(eventName, compactAttrs(attributes));
@@ -92,11 +129,24 @@ function report(eventName: string, attributes?: SafeAttrs): void {
 }
 
 export const Analytics = {
+  /**
+   * Reports app_open at most once per JS process to avoid bootstrap +
+   * consent-subscribe duplication.
+   */
   appOpen(): void {
+    if (appOpenSentThisProcess) {
+      return;
+    }
+    if (!isNativeAnalyticsEnabled()) {
+      return;
+    }
     report('app_open', {
       app_version: getAppVersion(),
       platform: Platform.OS,
     });
+    if (isNativeAnalyticsEnabled()) {
+      appOpenSentThisProcess = true;
+    }
   },
 
   projectCreated(): void {

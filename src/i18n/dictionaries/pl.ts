@@ -961,5 +961,8 @@ export const pl: MessageCatalog = {
 	'consent.analyticsToggle': 'Analityka aplikacji',
 	'consent.withdraw': 'Wycofaj zgody opcjonalne',
 	'consent.policyLink': 'Otwórz politykę prywatności',
+	'consent.noticeControlsHint': 'Personalizację reklam i analitykę możesz włączyć lub wyłączyć osobno w Prywatności.',
+	'consent.persistError': 'Nie udało się zapisać wyboru. Sprawdź wolne miejsce i spróbuj ponownie.',
+	'consent.retryPersist': 'Ponów zapis',
 
 }
