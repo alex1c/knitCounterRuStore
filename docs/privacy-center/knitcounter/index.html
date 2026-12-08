@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Privacy Policy — Knit Counter / Vyazalnya | ForestMusic</title>
+	<meta
+		name="description"
+		content="Privacy Policy for Vyazalnya (Knit Counter) by ForestMusic — RuStore and Google Play."
+	/>
+	<link rel="stylesheet" href="../privacy.css" />
+</head>
+<body>
+	<main class="privacy-page">
+		<p class="back">
+			<a href="https://forest-music.ru/privacy/">← Privacy Center</a>
+			·
+			<a href="./ru.html">Русский</a>
+		</p>
+		<article class="card">
+			<h1>Privacy Policy</h1>
+			<p class="meta">
+				App: <strong>Vyazalnya / «Вязальня»</strong> (Knit Counter)<br />
+				Package: <code>com.calculatorplatform.knitcounter</code><br />
+				Publisher: ForestMusic<br />
+				Effective date: <strong>8 December 2026</strong> (consent policy v2)<br />
+				Stores: RuStore and Google Play (when published)
+			</p>
+
+			<p>
+				This policy describes how the Android app and integrated Yandex SDKs
+				handle information. It matches the in-app first-party consent
+				implementation (policy version 2). It is not legal advice.
+			</p>
+
+			<h2>1. Developer and contact</h2>
+			<p>
+				Publisher: ForestMusic (individual developer Aleksey Ivanov).<br />
+				Website: <a href="https://forest-music.ru">https://forest-music.ru</a><br />
+				Privacy / support / deletion requests:
+				<a href="mailto:rustore-alex1c@yandex.ru">rustore-alex1c@yandex.ru</a>
+			</p>
+
+			<h2>2. Scope</h2>
+			<p>
+				This policy covers <code>com.calculatorplatform.knitcounter</code>
+				published by ForestMusic. Other ForestMusic titles have their own
+				policies when features differ.
+			</p>
+
+			<h2>3. Data stored on the device</h2>
+			<p>On your device the app may store, for example:</p>
+			<ul>
+				<li>projects, parts, row counters and increase/decrease rules;</li>
+				<li>yarn inventory and yarn attached to projects;</li>
+				<li>the knitting diary;</li>
+				<li>patterns and documents that you pick in the system file picker;</li>
+				<li>activation, onboarding, language/units, and first-party consent decisions;</li>
+				<li>the knitting timer and local session history.</li>
+			</ul>
+			<p>
+				There is no ForestMusic account and no ForestMusic cloud sync.
+				Project names, notes, counter values, yarn brands and pattern
+				contents are not sent in AppMetrica custom events.
+				Consent decisions (<code>privacy.consent.*</code>) are not included
+				in user backup exports.
+			</p>
+
+			<h2>4. What the app does not collect itself</h2>
+			<p>
+				The app does not request contacts, SMS, camera, microphone or location
+				permissions for its own features. The app does not read GPS coordinates.
+				Advertising location consent is always
+				<code>setLocationConsent(false)</code>.
+			</p>
+
+			<h2>5. Backups and picked files</h2>
+			<p>
+				A <code>.knitbackup</code> archive is created or restored only when you
+				ask for it. The file is shared through the system share sheet or document
+				picker. ForestMusic does not receive that file automatically.
+				Patterns and images are copied into app storage after you pick them.
+			</p>
+
+			<h2>6. Advertising availability, personalization, and analytics</h2>
+			<p>
+				The free app is ad-supported where advertising is lawfully permitted.
+				There is <strong>no</strong> voluntary “turn off all ads” switch.
+			</p>
+			<p>Three separate controls exist in the product:</p>
+			<ul>
+				<li>
+					<strong>Advertising availability</strong> — after a monetization
+					notice that the app is free because of ads. The notice is
+					<strong>not</strong> personalization consent and
+					<strong>not</strong> analytics consent.
+				</li>
+				<li>
+					<strong>Ad personalization</strong> — maps to Yandex Mobile Ads
+					<code>setUserConsent</code>. Personalization is granted only when you
+					explicitly allow it in Privacy settings (or in a regional consent
+					screen that asks for that choice). Refusing personalization does
+					<strong>not</strong> disable all lawful ads; the app may still request
+					ads with <code>setUserConsent(false)</code>.
+				</li>
+				<li>
+					<strong>App analytics (AppMetrica)</strong> — independently grantable
+					and withdrawable. Deny/withdraw stops sending via
+					<code>setDataSendingEnabled(false)</code> (including queued local
+					reports). This does not claim deletion of vendor-side device
+					identifiers.
+				</li>
+			</ul>
+
+			<h2>7. App analytics — AppMetrica</h2>
+			<p>
+				When analytics is allowed for the store build and you have granted the
+				analytics purpose, the app uses Yandex AppMetrica for technical usage
+				analytics and stability. Events are allowlisted (for example app open,
+				project lifecycle, counter use, calculators, document import, backup,
+				and ad lifecycle). Properties are technical enums, duration buckets and
+				app version — not project contents.
+			</p>
+			<p>
+				According to AppMetrica SDK documentation, a default configuration may
+				process device or advertising identifiers when the platform allows them,
+				IP address, device / OS / app version details, crash reports, diagnostics
+				and usage events. The app does not enable separate AppMetrica location
+				tracking. The vendor may process the IP address, including approximate
+				location derived from IP.
+			</p>
+			<p>
+				<a href="https://yandex.ru/legal/confidential/">Yandex Confidentiality Policy</a><br />
+				<a href="https://yandex.ru/legal/metrica_agreement/">AppMetrica / Metrica terms</a><br />
+				<a href="https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety">AppMetrica Google Play Data safety guidance</a>
+			</p>
+
+			<h2>8. Advertising — Yandex Mobile Ads</h2>
+			<p>
+				Where store ads are enabled, the app shows banner ads through Yandex
+				Mobile Ads SDK <strong>8.7.0</strong>. Google AdMob is not used for ad
+				serving. A Google-certified CMP / UMP is not required for this
+				Yandex-only demand. Occasional interstitial creatives remain disabled in
+				the current product configuration.
+			</p>
+			<p>
+				According to Mobile Ads SDK documentation, a default configuration may
+				collect the advertising ID and other device identifiers when the
+				permission is present; the SDK adds <code>AD_ID</code> by default.
+				Precise and approximate location are not collected by default unless the
+				developer enables <code>locationConsent</code> and obtains user consent
+				(this app keeps location consent false). Processing is for ad delivery
+				and measurement. SDK data is encrypted in transit.
+			</p>
+			<p>
+				<a href="https://yandex.ru/legal/confidential/">Yandex Confidentiality Policy</a><br />
+				<a href="https://yandex.ru/legal/mobileads_sdk_agreement/">Yandex Mobile Ads SDK agreement</a><br />
+				<a href="https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android">Yandex Ads Google Play Data safety guidance</a>
+			</p>
+
+			<h2>9. Sharing with third parties</h2>
+			<p>
+				The developer does not sell projects or calculations. Technical and
+				advertising data may be processed by Yandex under its policies. The
+				system share sheet sends a file only to the app you choose.
+			</p>
+
+			<h2>10. Retention and deletion</h2>
+			<ul>
+				<li>Local data stays on the device until you clear app data or uninstall.</li>
+				<li>
+					For data processed by Yandex, email
+					<a href="mailto:rustore-alex1c@yandex.ru">rustore-alex1c@yandex.ru</a>.
+					The developer will respond and point to Yandex channels where needed.
+					The developer cannot independently wipe all Yandex backends.
+				</li>
+			</ul>
+
+			<h2>11. Children</h2>
+			<p>
+				Vyazalnya is a general-audience utility and is not directed at children
+				as a primary audience.
+			</p>
+
+			<h2>12. Changes</h2>
+			<p>
+				We may update this policy when features or SDK practices change. The
+				effective date on this URL will be revised. Material consent or SDK
+				changes are published here before the related store release.
+			</p>
+		</article>
+	</main>
+</body>
+</html>
