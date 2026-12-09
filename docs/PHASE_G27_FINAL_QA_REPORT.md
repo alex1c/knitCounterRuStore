@@ -1,8 +1,8 @@
 # G2.7 / G2.7.1 final QA status
 
-**NOT READY FOR GOOGLE PLAY** — required installed-RuStore UI/data regression could not be completed.
+**READY FOR GOOGLE PLAY** — G2.7.2 artifact verification complete; no publication performed.
 
-Source tested/built: `fddb4ca73ca2faaa5893017dfc8c0eef45ed2890`, branch `feature/google-play-adaptation`. G2.7.1 test fixes are pushed. This closeout changes documentation only.
+Source tested/built: `fddb4ca73ca2faaa5893017dfc8c0eef45ed2890`, branch `feature/google-play-adaptation`. G2.7.1 test fixes are pushed. G2.7.2 source/artifact baseline: `a6fce026b0d96bc86c191e5e7d6611eccd897205`; final commit changes this report only.
 
 ## Automated checks
 
@@ -26,16 +26,38 @@ Device: OPPO CPH2687, serial 6af40c5. Google Play QA release APK built successfu
 - Exported backup to Documents and restored the same QA backup: success dialog. Backup contained 2 projects and 1 yarn; restore was confined to QA. Subsequently attached a synthetic single-page PDF and visually confirmed its actual page text in the app viewer.
 - QA APK packaged 64-bit library preliminary 16 KB check: 48 checked, 0 failed. Four unaligned experimental node_modules binaries were unused, not packaged. This is NOT a production AAB or bundletool compatibility result.
 
-## Stop condition: installed production-package baseline
+## G2.7.2 — isolation and accepted limitation
 
-The existing `com.calculatorplatform.knitcounter` package was not replaced, cleared or uninstalled. Version 1.1.0 (2), first install/last update 2026-12-06 19:41:47 remained unchanged. QA has a separate applicationId/provider authorities.
+The previous debug-package launch limitation is superseded by the owner-approved system-level isolation check. No repeat Jest or physical smoke was performed. No package was launched, installed, replaced, cleared or removed in G2.7.2; no Metro was started.
 
-When opened for required RuStore regression, the existing package reported `Unable to load script` (missing Metro/bundled JS). `dumpsys package` confirms `DEBUGGABLE`. It is an installed development build, so this is an environment/baseline limitation, not evidence that the QA build corrupted production data. No valid before/after UI/data comparison is possible from that broken baseline. Absence of the QA test-project name on an error screen is not treated as proof of isolation.
+OPPO package manager evidence:
 
-Do not claim that installed RuStore data was fully verified. No database reset, restore or edits were performed against that package. No Metro was started to substitute the candidate code into its runtime, and no replacement install was attempted.
+| Package | UID | Private data directory |
+| --- | ---: | --- |
+| com.calculatorplatform.knitcounter | 10588 | /data/user/0/com.calculatorplatform.knitcounter |
+| com.calculatorplatform.knitcounter.qa | 10589 | /data/user/0/com.calculatorplatform.knitcounter.qa |
 
-Production AAB build had been started after QA; it was explicitly cancelled once this mandatory regression limitation was identified. Fresh production prebuild had passed validation. No completed Google Play production AAB is delivered, published or declared ready.
+Each package registers nine authorities; sets are disjoint and every authority is prefixed by its own applicationId. This includes blob, sharing, filesystem, WebView, startup, AppMetrica and Yandex providers. Both packages coexist successfully. Production package lastUpdateTime remains 2026-12-06 19:41:47. No shared UID/data directory or provider collision was observed. FAST AVD was unnecessary.
 
-AAB path / size / SHA256 / signer / bundletool verification: **N/A — not completed**. Existing release artifacts remain unmodified. Resumption requires a valid, owner-provided installed-release baseline or an explicitly agreed alternative isolation check that preserves existing app data. No broader re-audit is required.
+Limitation: no byte-for-byte production database comparison or runtime walkthrough of the existing development package. Private sandbox separation is supported by distinct UIDs/dataDir and authorities; inability to launch the old DEBUGGABLE package is not a release blocker per G2.7.2 instruction.
 
-Local evidence: `.qa-tmp/g271/` (screenshots, selected XML, synthetic PDF and recovered installed QA APK). Do not publish device screenshots/XML without inspecting them for personal system UI. Production `android/` is currently generated; no Jest was run against a simultaneously changing native tree.
+## Signed Google Play production AAB
+
+Clean production prebuild completed before Gradle. Prebuild and release-stage config validation PASS. `app:bundleRelease` succeeded in 10m 46s using existing external production signing configuration. SDK, consent, gates and ad IDs are unchanged. Interstitial remains off.
+
+- Build source SHA: `a6fce026b0d96bc86c191e5e7d6611eccd897205` (same app code as tested fddb4ca).
+- File: `release-artifacts/google-play/knitcounter-googleplay-1.1.0-v2.aab`.
+- Size: **91996208 bytes** (87.73 MiB).
+- SHA256: `8f48931a3645eec8e3be6867041f5dcb8a996a8c0c475d9a77ff42e8b0b90369`.
+- Certificate SHA256: `C1:34:95:5E:85:FA:6F:E9:21:E9:93:34:E5:73:20:78:46:AF:6A:86:B6:D3:41:04:C7:48:90:AA:6C:F7:80:92`, matches recorded R3.4 release certificate.
+- Identity from bundletool manifest: `com.calculatorplatform.knitcounter`, versionCode **2**, versionName **1.1.0**, minSdk **24**, targetSdk **36**.
+- Manifest debuggable/testOnly: absent/false. Embedded Expo config: appVariant=production, storeId=googleplay, adsUseDemo=false, optionalAdsEnabled=true, optionalAnalyticsEnabled=true; qaApplicationId absent.
+- Production Play ad-unit mapping, honest consent controls and disabled interstitial checked by existing release validator; QA/demo literals in inactive shared code are not treated as an active QA configuration.
+- Bundletool 1.17.2 validate PASS; manifest and bundle config dumped.
+- Bundle config uses `PAGE_ALIGNMENT_16K`, uncompressed native libraries. Direct inspection of every PT_LOAD segment in all **48** bundled arm64-v8a/x86_64 ELF libraries: alignment >=16384. Existing native validator also PASS; four unused experimental node_modules binaries are not packaged.
+- `jarsigner -verify`: jar verified. Existing self-signed upload certificate/no timestamp warnings noted. This JDK also warns about JarInputStream ZIP-entry ordering; JarFile signature verification and bundletool validation succeeded. No signature digest failure was reported.
+- Permissions inspected: network/Wi-Fi, download, vibration, wake lock, AD_ID, install referrer, private dynamic receiver permission, legacy READ/WRITE_EXTERNAL_STORAGE (maxSdk 32). No location, camera, microphone, contacts, SYSTEM_ALERT_WINDOW or billing permission introduced.
+
+## Evidence and scope
+
+Local evidence `.qa-tmp/g272/`: isolation package dumps/JSON, build log, bundletool manifest/config, artifact-inspection JSON, native alignment log. Existing `.qa-tmp/g271/` contains prior accepted physical smoke evidence. AAB and SHA256 sidecar remain local release artifacts; only the report is committed. No AAB upload/publication or Console configuration changes were performed. Console submission declarations and Play signing/distribution acceptance remain owner/platform steps; READY here means the requested technical QA/build checks passed, not that Play has accepted or published the release.
