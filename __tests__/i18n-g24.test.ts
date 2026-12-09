@@ -90,7 +90,8 @@ describe('G2.4 international localization', () => {
     expect(result.ok).toBe(true);
     expect(result.placeholderMismatches).toEqual([]);
     for (const locale of APP_LOCALES) {
-      expect(Object.keys(catalogs[locale])).toHaveLength(936);
+      expect(Object.keys(catalogs[locale])).toHaveLength(961);
+      expect(Object.keys(catalogs[locale]).sort()).toEqual(Object.keys(catalogs.ru).sort());
       for (const key of SAMPLE_KEYS) {
         expect(catalogs[locale][key].length).toBeGreaterThan(0);
       }

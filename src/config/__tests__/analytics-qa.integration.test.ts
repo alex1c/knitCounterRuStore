@@ -13,6 +13,7 @@ import {
   Analytics,
   initAnalytics,
   resetAnalyticsForTests,
+  setAnalyticsTransmissionEnabled,
 } from '@/services/AnalyticsService';
 
 describe('AnalyticsService native gates', () => {
@@ -30,27 +31,34 @@ describe('AnalyticsService native gates', () => {
     setActiveAppVariantForTests(undefined);
   });
 
-  it('activates and reports AppMetrica for RuStore production', () => {
-    setActiveAppVariantForTests('production');
-    setActiveStoreIdForTests('rustore');
-    initAnalytics();
-    Analytics.appOpen();
-    expect(AppMetrica.activate).toHaveBeenCalled();
-    expect(AppMetrica.reportEvent).toHaveBeenCalled();
-  });
+  it.each(['rustore', 'googleplay'] as const)(
+    'requires analytics grant and honors withdrawal for %s production',
+    (store) => {
+      setActiveAppVariantForTests('production');
+      setActiveStoreIdForTests(store);
+      initAnalytics();
+      Analytics.appOpen();
+      expect(AppMetrica.activate).not.toHaveBeenCalled();
+      expect(AppMetrica.reportEvent).not.toHaveBeenCalled();
 
-  it('does not activate or report AppMetrica for Google Play production', () => {
-    setActiveAppVariantForTests('production');
-    setActiveStoreIdForTests('googleplay');
-    initAnalytics();
-    Analytics.appOpen();
-    expect(AppMetrica.activate).not.toHaveBeenCalled();
-    expect(AppMetrica.reportEvent).not.toHaveBeenCalled();
-  });
+      setAnalyticsTransmissionEnabled(true);
+      Analytics.appOpen();
+      expect(AppMetrica.activate).toHaveBeenCalledTimes(1);
+      expect(AppMetrica.setDataSendingEnabled).toHaveBeenCalledWith(true);
+      expect(AppMetrica.reportEvent).toHaveBeenCalledWith('app_open', expect.any(Object));
+
+      jest.clearAllMocks();
+      setAnalyticsTransmissionEnabled(false);
+      Analytics.projectCreated();
+      expect(AppMetrica.setDataSendingEnabled).toHaveBeenCalledWith(false);
+      expect(AppMetrica.reportEvent).not.toHaveBeenCalled();
+    }
+  );
 
   it('does not activate or report AppMetrica for RuStore QA', () => {
     setActiveAppVariantForTests('qa');
     setActiveStoreIdForTests('rustore');
+    setAnalyticsTransmissionEnabled(true);
     initAnalytics();
     Analytics.appOpen();
     Analytics.projectCreated();
@@ -61,6 +69,7 @@ describe('AnalyticsService native gates', () => {
   it('does not activate or report AppMetrica for Google Play QA', () => {
     setActiveAppVariantForTests('qa');
     setActiveStoreIdForTests('googleplay');
+    setAnalyticsTransmissionEnabled(true);
     initAnalytics();
     Analytics.appOpen();
     expect(AppMetrica.activate).not.toHaveBeenCalled();

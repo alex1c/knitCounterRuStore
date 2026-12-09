@@ -493,7 +493,11 @@ describe('R3.1.3 privacy screen', () => {
       path.join(__dirname, '../docs/privacy.md'),
       'utf8'
     );
-    expect(markdown).toContain('рекламный идентификатор');
+    expect(markdown).toContain('consent policy v2');
+    expect(markdown).toContain('setLocationConsent(false)');
+    expect(markdown).toContain('setUserConsent(false)');
+    expect(markdown).toContain('setDataSendingEnabled(false)');
+    expect(markdown).toContain('Interstitial в текущей конфигурации отключены');
     expect(markdown).toContain('https://yandex.ru/legal/confidential/');
     expect(markdown).toContain(
       'https://yandex.ru/legal/mobileads_sdk_agreement/'
